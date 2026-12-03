@@ -1,6 +1,6 @@
 ## Context
 
-Обычный удар и log поставлены #62. После #63 требования согласованы с P1/P2 change `boar-spear-wolf-clash`: новые работы ещё не реализованы и перечислены в его tasks.md, разделы 8–10. Ни Java, ни main specs на этапе планирования не меняются.
+Обычный удар и log поставлены #62. После #63 требования согласованы с P1/P2 change `boar-spear-wolf-clash`: реализация и проверки перечислены в его tasks.md (разделы 8–10) и verification-p1-p2.md. Planning PR #64 не менял Java; main specs остаются без sync до игровой приёмки.
 
 См. proposal.md. WorldSceneState уже вычисляет один атомарный TacticalAttackResult и ждёт commandActive/hunterRecovery. ClashFacts содержит причинную timeline, HP после каждого факта, маршруты, состояния фаз и stopReason. FirstScreen запускает playback только после принятой команды; ручной Desktop fixture создаёт этот экран.
 
