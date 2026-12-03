@@ -331,6 +331,8 @@ public final class WorldSceneState {
             case BRACE: return clash.braced ? 0 : spearConfig.getBraceQuanta();
             case LOWER_SPEAR: return clash.braced ? spearConfig.getLowerQuanta() : 0;
             case TURN: return direction == null ? 0 : Math.multiplyExact(spearConfig.getTurnQuanta(), clash.facing.stepsTo(direction));
+            case WAIT: return spearConfig.getProfile().isV2() && clash.braced && clash.wolf.getDeadline() > state.nowQuanta
+                ? spearConfig.getGuardLimitQuanta() : 0;
             default: return 0;
         }
     }
@@ -491,6 +493,7 @@ public final class WorldSceneState {
             this.target = target;
             this.direction = direction;
             this.duration = duration;
+            if (kind == Kind.WAIT) Math.addExact(before.nowQuanta, duration);
             hunter = kind == Kind.MOVE ? before.hunter.withTacticalPosition(grid.cellToWorldCenter(target)) : before.hunter;
             creature = before.creature;
             bite = before.biteTiming == null ? null : before.biteTiming.rebase(-before.nowQuanta);
@@ -500,8 +503,13 @@ public final class WorldSceneState {
                 wolf = before.clash.wolf;
                 cursor = before.clash.cursor;
                 contactGuard = before.clash.contactGuard;
-                if (before.clash.braced) record(EventType.STANCE_RELEASED);
-                if (wolf.getPhase() == WolfPhase.READY) planWolf(before.nowQuanta);
+                if (kind == Kind.WAIT) {
+                    braced = before.clash.braced;
+                    guardStart = 0;
+                } else {
+                    if (before.clash.braced) record(EventType.STANCE_RELEASED);
+                    if (wolf.getPhase() == WolfPhase.READY) planWolf(before.nowQuanta);
+                }
             }
         }
 
@@ -510,17 +518,18 @@ public final class WorldSceneState {
             if (terminal) stopReason = StopReason.TERMINAL;
             else if (commandActive() || hunterRecovery > 0) return false;
             else if (!braced) stopReason = StopReason.HUNTER_READY;
-            else if (leapResolved) stopReason = StopReason.LEAP_RESOLVED;
+            else if (leapResolved && !spearConfig.getProfile().isV2()) stopReason = StopReason.LEAP_RESOLVED;
             else if (flankFinished && newSideThreat()) stopReason = StopReason.SIDE_THREAT;
             else if (wolf.getDeadline() == 0) stopReason = StopReason.NO_ROUTE;
             else if (offset - guardStart >= spearConfig.getGuardLimitQuanta()
-                || (wolf.getDeadline() - before.nowQuanta) - guardStart > spearConfig.getGuardLimitQuanta()) {
+                || kind != Kind.WAIT
+                    && (wolf.getDeadline() - before.nowQuanta) - guardStart > spearConfig.getGuardLimitQuanta()) {
                 stopReason = StopReason.GUARD_LIMIT;
             }
             return stopReason != null;
         }
 
-        private boolean commandActive() { return !interrupted && offset < duration; }
+        private boolean commandActive() { return kind != Kind.WAIT && !interrupted && offset < duration; }
 
         private Long nextDeadline() {
             if (before.clash != null) {
@@ -530,6 +539,8 @@ public final class WorldSceneState {
                 if (kind == Kind.BREAKOUT && commandActive() && offset < QUANTA_PER_TICK) {
                     next = Math.min(next, QUANTA_PER_TICK);
                 }
+                // Граница осознанного ожидания — срок решения охотника, не событие волка.
+                if (kind == Kind.WAIT && offset < duration) next = Math.min(next, duration);
                 if (next == Long.MAX_VALUE || next <= offset) {
                     throw new IllegalStateException("Expected a future tactical deadline");
                 }
@@ -602,7 +613,7 @@ public final class WorldSceneState {
                 wolf = WolfTurn.ready(false, false);
                 record(EventType.WOLF_RECOVERY_ENDED);
             }
-            if (kind == Kind.BREAKOUT && !interrupted && offset == duration
+            if (kind == Kind.BREAKOUT && !interrupted && breakoutReady()
                 && breakoutEndSafe(creature.canDetect(hunter.getPosition()))) {
                 terminal = true;
                 return;
@@ -734,9 +745,10 @@ public final class WorldSceneState {
             recordClashFact(hit ? EventType.BITE : EventType.BITE_MISS, offset,
                 Collections.singletonList(creature.getPosition()), hit ? SpearClashState.Result.HIT : SpearClashState.Result.MISS,
                 consequence.getHunterRecovery(), consequence.getWolfRecovery());
-            // В v2 обычный удар переживает нелетальный укус; смерть отменяет его до дедлайна.
-            boolean keepsMeleeStrike = spearConfig.getProfile().isV2() && kind == Kind.ATTACK && !hunter.isDefeated();
-            if (hit && commandActive() && !keepsMeleeStrike) {
+            // Обычный укус наносит урон и recovery, но не останавливает эти действия живого охотника v2.
+            boolean keepsAction = spearConfig.getProfile().isV2() && !hunter.isDefeated()
+                && (kind == Kind.ATTACK || kind == Kind.TURN || kind == Kind.BREAKOUT);
+            if (hit && commandActive() && !keepsAction) {
                 interrupted = true;
                 record(kind == Kind.BREAKOUT ? EventType.BREAKOUT_INTERRUPTED : EventType.ACTION_INTERRUPTED);
             }
@@ -823,6 +835,11 @@ public final class WorldSceneState {
             return !canEngage(hunter, creature, endpointDetected) && !canContact(hunter, creature);
         }
 
+        private boolean breakoutReady() {
+            return before.clash != null && spearConfig.getProfile().isV2()
+                ? !commandActive() && hunterRecovery == 0 : offset == duration;
+        }
+
         private SceneSnapshot finish() {
             SceneMode mode = before.mode;
             boolean detected = before.detected;
@@ -834,7 +851,8 @@ public final class WorldSceneState {
                     outcome = Outcome.INTERRUPTED;
                 } else {
                     boolean endpointDetected = creature.canDetect(hunter.getPosition());
-                    boolean safe = breakoutEndSafe(endpointDetected);
+                    boolean safe = (before.clash == null || !spearConfig.getProfile().isV2() || breakoutReady())
+                        && breakoutEndSafe(endpointDetected);
                     outcome = safe ? Outcome.ESCAPED : Outcome.MOVED_STILL_TACTICAL;
                     if (safe) detected = endpointDetected;
                 }

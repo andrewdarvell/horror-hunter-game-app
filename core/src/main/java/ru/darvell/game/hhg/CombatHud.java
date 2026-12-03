@@ -72,7 +72,8 @@ final class CombatHud {
         if (!result.isAccepted()) return "Действие недоступно";
         ClashFacts clash = result.getClash();
         ClashFact last = clash.getLastContact();
-        String reason = stop(clash.getStopReason());
+        String reason = result.getKind() == TacticalAttackResult.Kind.WAIT
+            && clash.getStopReason() == SpearClashState.StopReason.GUARD_LIMIT ? "Ожидание завершено" : stop(clash.getStopReason());
         String end = reason.isEmpty() ? "" : " · " + reason;
         if (last == null) {
             String time = "Время: " + result.getDurationQuanta() + " кв.";

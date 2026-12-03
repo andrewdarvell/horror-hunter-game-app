@@ -13,6 +13,7 @@ import ru.darvell.game.hhg.domain.scene.WorldSceneState;
 import ru.darvell.game.hhg.domain.tactical.CellCoordinates;
 import ru.darvell.game.hhg.domain.tactical.Facing;
 import ru.darvell.game.hhg.domain.tactical.SpearClashConfig;
+import ru.darvell.game.hhg.domain.tactical.SpearCombatProfile;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.Kind;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult;
 import ru.darvell.game.hhg.domain.world.WorldGeometry;
@@ -239,6 +240,66 @@ class SpearClashPointerTest extends TacticalPointerTest {
             assertEquals(4, scene.getCreatureMaxHealth());
             assertEquals(3, scene.getTacticalTimeQuanta());
             up(); screen.hide(); bounds(800, 600);
+        }
+    }
+
+    @Test
+    void v2WaitPaysTimeWithoutWolfEventsAndRequiresFreshInputAfterPlayback() {
+        for (double delta : new double[]{.013, .2}) {
+            WorldGeometry geometry = WorldGeometry.empty();
+            WorldPosition wolf = new WorldPosition(12.5, .5);
+            // Далёкий дедлайн — fixture; параметры production-профиля не меняются.
+            SpearClashConfig config = new SpearClashConfig(Facing.E, 3, 2, 2, 2, 100,
+                35, 35, 30, SpearCombatProfile.v2());
+            WorldSceneState scene = new WorldSceneState(new HunterState(new WorldPosition(.5, .5), 1, .4, 6),
+                new CreaturePatrolState(Arrays.asList(wolf, wolf.translate(1, 0)),
+                    new CreatureBehaviorConfig(1, 1, 1, 1, 1, 2, 1.2, 10), .4, geometry, 4), grid, geometry, config);
+            scene.enterTactical();
+            scene.trySpearAction(Kind.BRACE, null);
+            assertEquals(2, scene.getTacticalTimeQuanta());
+            java.util.List<String> log = new java.util.ArrayList<>();
+            FirstScreen screen = screen(scene);
+            screen.setCombatDebugSink(result -> log.add(CombatDebugLog.format("V2", 3, result)));
+            screen.show(); ready(screen);
+            try {
+                button(screen, 0, 1);
+                assertEquals("", screen.spearPreviewText());
+                click(screen, 0);
+                assertTrue(screen.spearPreviewText().contains("Ожидание завершено"));
+                assertEquals(2, scene.getTacticalTimeQuanta());
+                assertTrue(log.isEmpty());
+                click(screen, 0);
+                TacticalAttackResult wait = scene.getLastResolution();
+                assertEquals(Kind.WAIT, wait.getKind());
+                assertEquals(10, wait.getEndQuanta());
+                assertTrue(wait.getClash().getTimeline().isEmpty());
+                assertTrue(scene.getSpearClashState().isBraced());
+                assertTrue(screen.isBusy());
+                screen.pause();
+                button(screen, 0, 0);
+                bounds(480, 800);
+                play(screen, delta);
+                button(screen, 0, 0);
+                assertSame(wait, scene.getLastResolution());
+                assertEquals("", screen.spearPreviewText());
+                assertEquals(1, log.size());
+                assertTrue(log.get(0).contains("command=WAIT planned=8q"));
+                assertTrue(log.get(0).contains("elapsed=8q"));
+                assertTrue(log.get(0).contains("wolfRemaining=90"));
+                assertTrue(log.get(0).contains("stop=GUARD_LIMIT control=AFTER_PLAYBACK"));
+                assertEquals(wolf, screen.getVisualCreaturePosition());
+                assertEquals(6, screen.visualHealth(true));
+                assertEquals(4, screen.visualHealth(false));
+                up();
+                click(screen, 0);
+                assertEquals(1, log.size());
+                click(screen, 0);
+                assertEquals(18, scene.getTacticalTimeQuanta());
+                assertEquals(2, log.size());
+                assertEquals(82, scene.getSpearClashState().getWolfRemaining());
+            } finally {
+                up(); screen.hide(); bounds(800, 600);
+            }
         }
     }
 }
