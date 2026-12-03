@@ -1,6 +1,6 @@
 # Проверка P1/P2 после planning PR #64
 
-База — main `9495bd5` с объединённым PR #64; implementation-ветка `feat/v2-p1-p2-combat`. Реализованы только P1/P2. Игровая приёмка владельца ожидается; sync в main specs и archive не выполнялись. P3–P5 остаются в исходном [playtest-followup.md](playtest-followup.md), побайтно совпадающем с коммитом `9399b21`.
+База — main `9495bd5` с объединённым PR #64; implementation-ветка `feat/v2-p1-p2-combat`, [PR #65](https://github.com/andrewdarvell/horror-hunter-game-app/pull/65). Реализованы только P1/P2. Игровая приёмка владельца ожидается; sync в main specs и archive не выполнялись. P3–P5 остаются в исходном [playtest-followup.md](playtest-followup.md), побайтно совпадающем с коммитом `9399b21`.
 
 ## Результат реализации
 
@@ -77,4 +77,4 @@ openspec validate --all --strict --no-interactive
 
 Debug APK собран в `android/build/outputs/apk/debug/android-debug.apk`. `adb devices -l` вернул пустой список. Android runtime, touch и смена ориентации на устройстве **не проверены**; Desktop resize/pointer и успешная сборка APK не выдаются за проверку устройства.
 
-Дальше владелец отдельно принимает P1/P2 в игре по F12/F16/F17 и оценивает управление. До этой приёмки changes остаются активными, main specs не синхронизируются и archive не выполняется.
+Все 13 технических задач P1/P2 выполнены (46/46 вместе с историческими задачами change). PR #65 содержит реализацию, результаты проверок, журнал и кадры. Дальше владелец отдельно принимает P1/P2 в игре по F12/F16/F17 и оценивает управление. До этой приёмки changes остаются активными, main specs не синхронизируются и archive не выполняется.

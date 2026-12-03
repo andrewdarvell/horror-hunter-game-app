@@ -22,7 +22,7 @@
 - [x] 10.1 Проверить F18: один блок combat log на весь принятый BRACE/WAIT/продолжающееся действие, включая WAIT без событий волка из F17 с elapsed и причиной границы; preview/render/resize/отказ не пишут блоков. Добавить полный новый журнал F12 и кадры playback/input gate.
 - [x] 10.2 Выполнить `./gradlew :domain:test :core:test :core:classes :lwjgl3:classes`; прежние `:lwjgl3:combatRhythmSmoke :lwjgl3:tacticalBreakoutSmoke :lwjgl3:creaturePursuitSmoke :lwjgl3:boarSpearWolfClashSmoke :lwjgl3:spearWolfV2Smoke :lwjgl3:v2MeleeSmoke`. Сравнить ordinary/regression эталоны и неизменность параметров, не переписывая их под v2.
 - [x] 10.3 Собрать `./gradlew :android:assembleDebug`; вручную проверить Desktop 800×600/480×800, resize, управление и F12/F16. Android runtime, touch и ориентацию проверять отдельно; при недоступности устройства явно указать ограничение.
-- [ ] 10.4 Выполнить strict validation обоих changes и `openspec validate --all --strict --no-interactive`; приложить новый отчёт, команды, результаты, ограничения и PR в main только P1/P2. Согласовать игровую приёмку владельцем отдельно; до неё не делать sync/archive.
+- [x] 10.4 Выполнить strict validation обоих changes и `openspec validate --all --strict --no-interactive`; приложить новый отчёт, команды, результаты, ограничения и PR в main только P1/P2. Согласовать игровую приёмку владельцем отдельно; до неё не делать sync/archive.
 
 ### Воспроизводимые сценарии F01–F18 (критерии приёмки)
 
