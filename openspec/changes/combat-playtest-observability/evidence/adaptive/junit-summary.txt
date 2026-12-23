@@ -1,0 +1,2 @@
+domain tests=277 failures/errors=0
+core tests=103 failures/errors=0

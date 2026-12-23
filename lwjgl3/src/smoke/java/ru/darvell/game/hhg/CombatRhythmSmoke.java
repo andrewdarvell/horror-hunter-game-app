@@ -75,7 +75,7 @@ public final class CombatRhythmSmoke extends ApplicationAdapter {
                 if(command[0]==0 && command[1]==0) {
                     if(!selecting) { cell(0,0); selecting=true; check(screen.hasSelectedTarget()); return; }
                     capture("risk-"+scenario);
-                    click(viewport.getScreenX()+10,Gdx.graphics.getHeight()-viewport.getScreenY()-viewport.getScreenHeight()+10);
+                    click(viewport.getScreenX()+10,Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10);
                     selecting=false;
                 } else cell(command[0],command[1]);
                 action++;
@@ -89,6 +89,7 @@ public final class CombatRhythmSmoke extends ApplicationAdapter {
                 check(scene.getMode()==SceneMode.EXPLORATION && scene.getPlacement()==null);
                 check(scene.getTacticalTimeUnits()==9 && scene.getHunterHealth()==4);
                 check(scene.getHunterPosition().equals(hunter));
+                verifyVictoryJournal();
                 screen.render(1f/60);
                 screen.updateScene(0,0,0,true);
                 check(scene.getMode()==SceneMode.TACTICAL && !scene.getPlacement().creatureCell().isPresent());
@@ -104,6 +105,21 @@ public final class CombatRhythmSmoke extends ApplicationAdapter {
         } catch(Throwable e) { failed=true; e.printStackTrace(); Gdx.app.exit(); }
     }
     public void resize(int w,int h) { if(screen!=null) screen.resize(w,h); }
+    private void verifyVictoryJournal() {
+        com.badlogic.gdx.math.Rectangle button=screen.combatLayout().debug(0);
+        click((int)button.x+10,Gdx.graphics.getHeight()-1-(int)button.y-10);
+        Object published=scene.getLastResolution();
+        screen.render(0);capture("p6-victory-journal-800x600");
+        StringBuilder longRow=new StringBuilder("Проверка длинной строки fixture: ");
+        for(int i=0;i<200;i++) longRow.append("перенос строки ");
+        longRow.append("КОНЕЦ_СТРОКИ");
+        screen.combatHistory().add(longRow.toString());
+        Gdx.graphics.setWindowedMode(480,800);screen.resize(480,800);screen.render(0);
+        for(int i=0;i<200;i++) Gdx.input.getInputProcessor().scrolled(0,1);
+        screen.render(0);capture("p6-victory-long-row-480x800");
+        check(scene.getLastResolution()==published && scene.getTacticalTimeUnits()==9);
+        Gdx.graphics.setWindowedMode(800,600);screen.resize(800,600);
+    }
     public void dispose() { if(screen!=null) screen.dispose(); }
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration config=new Lwjgl3ApplicationConfiguration();

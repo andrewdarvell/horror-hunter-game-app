@@ -107,7 +107,7 @@ public final class V2MeleeSmoke extends ApplicationAdapter {
     }
 
     private int buttonX() { return viewport.getScreenX() + 10; }
-    private int buttonY() { return Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight() + 10; }
+    private int buttonY() { return Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10; }
     private void click(int x, int y) {
         InputProcessor input = Gdx.input.getInputProcessor();
         input.touchDown(x, y, 0, Input.Buttons.LEFT);

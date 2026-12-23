@@ -1,0 +1,839 @@
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: /home/darvell/IdeaProjects/games/horror-hunter-game-app/lwjgl3/src/smoke/java/ru/darvell/game/hhg/CombatPlaytestObservabilitySmoke.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+RHYTHM 0 command=1 t=1 HP=4/2 phase=Укус через 1 ед. · все 8 соседних клеток с прямой видимостью. Отойдите за зону.
+RHYTHM 0 command=2 t=2 HP=4/2 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 0 command=3 t=3 HP=4/2 phase=Восстановление: 2 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 0 command=4 t=5 HP=4/1 phase=Укус через 1 ед. · все 8 соседних клеток с прямой видимостью. Отойдите за зону.
+RHYTHM 0 command=5 t=6 HP=4/1 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 0 command=6 t=7 HP=4/1 phase=Восстановление: 2 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 0 command=7 t=9 HP=4/0 phase=Цель повержена
+VICTORY_EXIT_SMOKE_OK automatic/hunter-only/history
+RHYTHM 1 command=1 t=1 HP=3/2 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=2 t=2 HP=3/2 phase=Восстановление: 2 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=3 t=3 HP=3/2 phase=Восстановление: 1 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=4 t=4 HP=3/2 phase=Укус через 1 ед. · все 8 соседних клеток с прямой видимостью. Отойдите за зону.
+RHYTHM 1 command=5 t=5 HP=2/2 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=6 t=6 HP=2/2 phase=Восстановление: 2 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=7 t=7 HP=2/2 phase=Восстановление: 1 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=8 t=8 HP=2/2 phase=Укус через 1 ед. · все 8 соседних клеток с прямой видимостью. Отойдите за зону.
+RHYTHM 1 command=9 t=9 HP=1/2 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=10 t=10 HP=1/2 phase=Восстановление: 2 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=11 t=11 HP=1/2 phase=Восстановление: 1 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 1 command=12 t=12 HP=1/2 phase=Укус через 1 ед. · все 8 соседних клеток с прямой видимостью. Отойдите за зону.
+RHYTHM 1 command=13 t=13 HP=0/2 phase=Охотник повержен
+RHYTHM 2 command=1 t=1 HP=3/2 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 2 command=2 t=2 HP=3/2 phase=Восстановление: 2 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 2 command=3 t=3 HP=3/2 phase=Восстановление: 1 ед. без укуса. Затем рядом начнётся подготовка.
+RHYTHM 2 command=4 t=5 HP=2/1 phase=Восстановление: 3 ед. без укуса. Затем рядом начнётся подготовка.
+COMBAT_RHYTHM_SMOKE_OK W/D/C
+BREAKOUT_SMOKE F1 HP=4 time=2 position=WorldPosition{x=4.5, y=0.5} mode=EXPLORATION
+BREAKOUT_SMOKE F2 HP=3 time=3 position=WorldPosition{x=4.5, y=0.5} mode=EXPLORATION
+BREAKOUT_SMOKE F3 HP=0 time=13 position=WorldPosition{x=1.5, y=0.5} mode=TACTICAL
+BREAKOUT_SMOKE F4 HP=4 time=0 position=WorldPosition{x=0.5, y=0.5} mode=TACTICAL
+BREAKOUT_SMOKE F5 HP=3 time=2 position=WorldPosition{x=3.5, y=0.5} mode=EXPLORATION
+BREAKOUT_SMOKE F6 HP=2 time=5 position=WorldPosition{x=-0.5, y=1.5} mode=TACTICAL
+BREAKOUT_SMOKE F7 HP=3 time=6 position=WorldPosition{x=3.5, y=0.5} mode=EXPLORATION
+BREAKOUT_SMOKE F8 HP=3 time=5 position=WorldPosition{x=0.5, y=4.5} mode=EXPLORATION
+BREAKOUT_SMOKE F9 HP=0 time=13 position=WorldPosition{x=-0.5, y=1.5} mode=TACTICAL
+TACTICAL_BREAKOUT_SMOKE_OK F1-F8/F6-death
+CREATURE_PURSUIT_SMOKE_OK demo-chase/escape/recontact/LOS/blocked-return/victory/resize/pointer
+SPEAR_SEED=3
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR REPEL/REPELLED q=6 HP=4/1 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=3.0, y=0.0} phase=RECOVERING/4 stop=HUNTER_READY cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=1
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR PASS/GRAZED_PAST q=8 HP=4/1 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=-1.0, y=1.0} phase=PREPARING/2 stop=HUNTER_READY cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,8:HUNTER_RECOVERY_ENDED,8:WOLF_RECOVERY_ENDED,8:LEAP_PREPARATION_STARTED
+SPEAR_SEED=0
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR CLOSE/BROKE_THROUGH q=10 HP=4/2 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=0.0} phase=PREPARING/2 stop=HUNTER_READY cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:WOLF_RECOVERY_ENDED,10:HUNTER_RECOVERY_ENDED,10:LEAP_PREPARATION_STARTED
+SPEAR_SEED=3
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR SIDE/HIT q=6 HP=3/2 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=0.0, y=1.0} phase=RECOVERING/2 stop=HUNTER_READY cursor=0 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=3
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR APPROACH/REPELLED q=10 HP=4/1 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=3.0, y=0.0} phase=RECOVERING/4 stop=HUNTER_READY cursor=1 events=2:BRACE_READY,2:WOLF_MOVED,2:WOLF_STEP_STARTED,4:WOLF_MOVED,4:LEAP_PREPARATION_STARTED,6:LEAP_LAUNCHED,8:LEAP_CONTACT,8:HUNTER_RECOVERY_STARTED,8:WOLF_RECOVERY_STARTED,10:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=3
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR FLANK/null q=4 HP=4/2 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=0.0, y=2.0} phase=PREPARING/2 stop=SIDE_THREAT cursor=0 events=2:BRACE_READY,2:WOLF_MOVED,2:WOLF_FLANK_STARTED,4:WOLF_MOVED,4:LEAP_PREPARATION_STARTED
+SPEAR_SEED=0
+SPEAR_PROFILE=REGRESSION HP=4/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR REPEAT/BROKE_THROUGH q=10 HP=4/2 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=0.0} phase=PREPARING/2 stop=HUNTER_READY cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:WOLF_RECOVERY_ENDED,10:HUNTER_RECOVERY_ENDED,10:LEAP_PREPARATION_STARTED
+SPEAR REPEAT/HIT q=16 HP=3/1 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=0.0} phase=RECOVERING/2 stop=HUNTER_READY cursor=1 events=12:LEAP_LAUNCHED,14:HIT,14:LEAP_CONTACT,14:HUNTER_RECOVERY_STARTED,14:WOLF_RECOVERY_STARTED,16:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=3
+SPEAR_PROFILE=REGRESSION HP=4/4,1/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR LETHAL_REPEL/REPELLED q=4 HP=4/0 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=3.0, y=0.0} phase=READY/0 stop=TERMINAL cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:TACTICAL_EXITED
+SPEAR_SEED=1
+SPEAR_PROFILE=REGRESSION HP=4/4,1/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR LETHAL_PASS/GRAZED_PAST q=4 HP=4/0 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=-1.0, y=1.0} phase=READY/0 stop=TERMINAL cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:TACTICAL_EXITED
+SPEAR_SEED=3
+SPEAR_PROFILE=REGRESSION HP=1/4,2/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR LETHAL_SIDE/HIT q=4 HP=0/2 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=0.0, y=1.0} phase=READY/0 stop=TERMINAL cursor=0 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT
+SPEAR_SEED=1
+SPEAR_PROFILE=REGRESSION HP=1/4,1/2 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR MUTUAL/GRAZED_PAST q=4 HP=1/0 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=-1.0, y=1.0} phase=READY/0 stop=TERMINAL cursor=1 events=2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:TACTICAL_EXITED
+BOAR_SPEAR_WOLF_CLASH_SMOKE_OK contacts/approach/flank/repeat/resize
+SPEAR_SEED=3
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR REPEL/REPELLED q=6 HP=6/3 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=3.0, y=0.0} phase=RECOVERING/2 stop=HUNTER_READY cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=1
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR PASS/GRAZED_PAST q=8 HP=5/3 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=-1.0, y=1.0} phase=PREPARING/1 stop=HUNTER_READY cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:WOLF_RECOVERY_ENDED,6:BITE_PREPARATION_STARTED,8:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=0
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR CLOSE/BROKE_THROUGH q=8 HP=5/4 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=0.0} phase=PREPARING/1 stop=HUNTER_READY cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,5:WOLF_RECOVERY_ENDED,5:BITE_PREPARATION_STARTED,8:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=3
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR SIDE/HIT q=6 HP=5/4 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=0.0, y=1.0} phase=RECOVERING/2 stop=HUNTER_READY cursor=0 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,6:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=3
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR APPROACH/REPELLED q=10 HP=6/3 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=3.0, y=0.0} phase=RECOVERING/2 stop=HUNTER_READY cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:WOLF_MOVED,2:WOLF_STEP_STARTED,4:WOLF_MOVED,4:LEAP_PREPARATION_STARTED,6:LEAP_LAUNCHED,8:LEAP_CONTACT,8:HUNTER_RECOVERY_STARTED,8:WOLF_RECOVERY_STARTED,10:HUNTER_RECOVERY_ENDED
+SPEAR_SEED=3
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR FLANK/HIT q=5 HP=5/4 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=1.0} phase=PREPARING/1 stop=HUNTER_READY cursor=0 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:WOLF_MOVED,2:BITE_PREPARATION_STARTED,3:BITE,3:HUNTER_RECOVERY_STARTED,3:WOLF_RECOVERY_STARTED,5:HUNTER_RECOVERY_ENDED,5:WOLF_RECOVERY_ENDED,5:BITE_PREPARATION_STARTED
+SPEAR_SEED=0
+SPEAR_PROFILE=V2 HP=6/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR REPEAT/BROKE_THROUGH q=8 HP=5/4 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=0.0} phase=PREPARING/1 stop=HUNTER_READY cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:HUNTER_RECOVERY_STARTED,4:WOLF_RECOVERY_STARTED,5:WOLF_RECOVERY_ENDED,5:BITE_PREPARATION_STARTED,8:HUNTER_RECOVERY_ENDED
+SPEAR REPEAT/HIT q=14 HP=3/3 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=1.0, y=0.0} phase=PREPARING/1 stop=HUNTER_READY cursor=1 events=9:BITE,9:HUNTER_RECOVERY_STARTED,9:WOLF_RECOVERY_STARTED,11:HUNTER_RECOVERY_ENDED,11:WOLF_RECOVERY_ENDED,11:BITE_PREPARATION_STARTED,12:HIT,12:BITE,12:HUNTER_RECOVERY_STARTED,12:WOLF_RECOVERY_STARTED,14:HUNTER_RECOVERY_ENDED,14:WOLF_RECOVERY_ENDED,14:BITE_PREPARATION_STARTED
+SPEAR_SEED=3
+SPEAR_PROFILE=V2 HP=6/6,1/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR LETHAL_REPEL/REPELLED q=4 HP=6/0 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=3.0, y=0.0} phase=READY/0 stop=TERMINAL cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:TACTICAL_EXITED
+SPEAR_SEED=1
+SPEAR_PROFILE=V2 HP=6/6,1/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR LETHAL_PASS/GRAZED_PAST q=4 HP=5/0 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=-1.0, y=1.0} phase=READY/0 stop=TERMINAL cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT,4:TACTICAL_EXITED
+SPEAR_SEED=3
+SPEAR_PROFILE=V2 HP=1/6,4/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR LETHAL_SIDE/HIT q=4 HP=0/4 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=0.0, y=1.0} phase=READY/0 stop=TERMINAL cursor=0 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT
+SPEAR_SEED=1
+SPEAR_PROFILE=V2 HP=1/6,1/4 PREPARE_Q=2 FLIGHT_Q=2 BITE_Q=1 WARNING_Q=1
+SPEAR MUTUAL/GRAZED_PAST q=4 HP=0/0 cells=WorldPosition{x=0.0, y=0.0}/WorldPosition{x=-1.0, y=1.0} phase=READY/0 stop=TERMINAL cursor=1 events=0:BRACE_PREPARATION_STARTED,2:BRACE_READY,2:LEAP_LAUNCHED,4:LEAP_CONTACT
+BOAR_SPEAR_WOLF_CLASH_SMOKE_OK contacts/approach/flank/repeat/resize
+COMBAT profile=V2 seed=0 q=0 command=ATTACK planned=4q
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=0, profile=V2)
+  q=1 BITE HP hunter=6->5 wolf=4->4 damage=1/0 contact=HIT motionStartQ=1 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=0, profile=V2)
+    known hunter=ATTACK until=4 recovery=null wolf=BITE until=1 contact=1 cause=
+  q=1 HUNTER_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=ATTACK until=4 recovery=3 wolf=BITE until=1 contact=1 cause=
+  q=1 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=4, profile=V2)
+    known hunter=ATTACK until=4 recovery=3 wolf=RECOVERING until=3 contact=null cause=
+  q=3 HUNTER_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=4, profile=V2)
+    known hunter=ATTACK until=4 recovery=null wolf=RECOVERING until=3 contact=null cause=
+  q=3 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=4, profile=V2)
+    known hunter=ATTACK until=4 recovery=null wolf=READY until=null contact=null cause=
+  q=3 BITE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=ATTACK until=4 recovery=null wolf=BITE until=4 contact=4 cause=
+  q=4 HIT HP hunter=5->5 wolf=4->3 damage=0/1 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=4 contact=4 cause=
+  q=4 BITE HP hunter=5->4 wolf=3->3 damage=1/0 contact=HIT motionStartQ=4 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=4 contact=4 cause=
+  q=4 HUNTER_RECOVERY_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+    known hunter=READY until=null recovery=6 wolf=BITE until=4 contact=4 cause=
+  q=4 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=7, profile=V2)
+    known hunter=READY until=null recovery=6 wolf=RECOVERING until=6 contact=null cause=
+  q=6 HUNTER_RECOVERY_ENDED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=7, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=6 contact=null cause=
+  q=6 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=7, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=6 BITE_PREPARATION_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=7 contact=7 cause=
+  q=6 outcome=HIT rejection=null elapsed=6q HP hunter=6->4 wolf=4->3 damage=2/1 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=0 q=6 command=ATTACK planned=4q
+  HP hunter=4 wolf=3 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+  q=7 BITE HP hunter=4->3 wolf=3->3 damage=1/0 contact=HIT motionStartQ=7 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+    known hunter=ATTACK until=10 recovery=null wolf=BITE until=7 contact=7 cause=
+  q=7 HUNTER_RECOVERY_STARTED HP hunter=3->3 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=ATTACK until=10 recovery=9 wolf=BITE until=7 contact=7 cause=
+  q=7 WOLF_RECOVERY_STARTED HP hunter=3->3 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=ATTACK until=10 recovery=9 wolf=RECOVERING until=9 contact=null cause=
+  q=9 HUNTER_RECOVERY_ENDED HP hunter=3->3 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=ATTACK until=10 recovery=null wolf=RECOVERING until=9 contact=null cause=
+  q=9 WOLF_RECOVERY_ENDED HP hunter=3->3 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=ATTACK until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=9 BITE_PREPARATION_STARTED HP hunter=3->3 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=ATTACK until=10 recovery=null wolf=BITE until=10 contact=10 cause=
+  q=10 HIT HP hunter=3->3 wolf=3->2 damage=0/1 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=10 contact=10 cause=
+  q=10 BITE HP hunter=3->2 wolf=2->2 damage=1/0 contact=HIT motionStartQ=10 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=10 contact=10 cause=
+  q=10 HUNTER_RECOVERY_STARTED HP hunter=2->2 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=12 wolf=BITE until=10 contact=10 cause=
+  q=10 WOLF_RECOVERY_STARTED HP hunter=2->2 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=12 wolf=RECOVERING until=12 contact=null cause=
+  q=12 HUNTER_RECOVERY_ENDED HP hunter=2->2 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=12 contact=null cause=
+  q=12 WOLF_RECOVERY_ENDED HP hunter=2->2 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=12 BITE_PREPARATION_STARTED HP hunter=2->2 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=13 contact=13 cause=
+  q=12 outcome=HIT rejection=null elapsed=6q HP hunter=4->2 wolf=3->2 damage=2/1 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=0 q=12 command=ATTACK planned=4q
+  HP hunter=2 wolf=2 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+  q=13 BITE HP hunter=2->1 wolf=2->2 damage=1/0 contact=HIT motionStartQ=13 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+    known hunter=ATTACK until=16 recovery=null wolf=BITE until=13 contact=13 cause=
+  q=13 HUNTER_RECOVERY_STARTED HP hunter=1->1 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=16, profile=V2)
+    known hunter=ATTACK until=16 recovery=15 wolf=BITE until=13 contact=13 cause=
+  q=13 WOLF_RECOVERY_STARTED HP hunter=1->1 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=16, profile=V2)
+    known hunter=ATTACK until=16 recovery=15 wolf=RECOVERING until=15 contact=null cause=
+  q=15 HUNTER_RECOVERY_ENDED HP hunter=1->1 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=16, profile=V2)
+    known hunter=ATTACK until=16 recovery=null wolf=RECOVERING until=15 contact=null cause=
+  q=15 WOLF_RECOVERY_ENDED HP hunter=1->1 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=16, profile=V2)
+    known hunter=ATTACK until=16 recovery=null wolf=READY until=null contact=null cause=
+  q=15 BITE_PREPARATION_STARTED HP hunter=1->1 wolf=2->2 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=16, profile=V2)
+    known hunter=ATTACK until=16 recovery=null wolf=BITE until=16 contact=16 cause=
+  q=16 HIT HP hunter=1->1 wolf=2->1 damage=0/1 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=16, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=16 contact=16 cause=
+  q=16 BITE HP hunter=1->0 wolf=1->1 damage=1/0 contact=HIT motionStartQ=16 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=16, profile=V2)
+    known hunter=DEFEATED until=null recovery=null wolf=BITE until=16 contact=null cause=
+  q=16 outcome=HIT rejection=null elapsed=4q HP hunter=2->0 wolf=2->1 damage=2/1 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=16, profile=V2)
+  stop=TERMINAL control=DISABLED_TERMINAL mode=TACTICAL->TACTICAL battle=DEFEAT
+V2_MELEE_SMOKE_OK commands=3 q=16 HP=0/1 preview/render/input-gate/resize
+COMBAT profile=V2 seed=2831069550922993898 q=0 command=BRACE planned=2q targetFacing=E
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=3.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=0 BRACE_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=PREPARING until=2 recovery=null wolf=PREPARING until=2 contact=4 cause=
+  q=2 BRACE_READY HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=PREPARING until=2 contact=4 cause=
+  q=2 LEAP_LAUNCHED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=IN_FLIGHT until=4 contact=4 cause=
+  q=4 LEAP_CONTACT HP hunter=6->5 wolf=4->3 damage=1/1 contact=GRAZED_PAST motionStartQ=2 route=[WorldPosition{x=3.0, y=0.0}, WorldPosition{x=2.0, y=0.0}, WorldPosition{x=1.0, y=0.0}, WorldPosition{x=1.0, y=1.0}, WorldPosition{x=0.0, y=1.0}, WorldPosition{x=-1.0, y=1.0}] contactIndex=1 consequenceRecovery=4/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=0, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=4 contact=4 cause=
+  q=4 HUNTER_RECOVERY_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=4, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=IN_FLIGHT until=4 contact=4 cause=
+  q=4 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=4, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=RECOVERING until=6 contact=null cause=
+  q=6 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=READY until=null contact=null cause=
+  q=6 BITE_PREPARATION_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=3, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=BITE until=9 contact=9 cause=
+  q=8 HUNTER_RECOVERY_ENDED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=9 contact=9 cause=
+  q=8 outcome=MOVE rejection=null elapsed=8q HP hunter=6->5 wolf=4->3 damage=1/1 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=3.0, y=0.0}->WorldPosition{x=-1.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=8 command=MOVE planned=2q
+  HP hunter=5 wolf=3 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+  q=9 BITE_MISS HP hunter=5->5 wolf=3->3 damage=0/0 contact=MISS motionStartQ=9 route=[WorldPosition{x=-1.0, y=1.0}] contactIndex=0 consequenceRecovery=0/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=MOVE until=10 recovery=null wolf=BITE until=9 contact=9 cause=
+  q=9 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=10 recovery=null wolf=RECOVERING until=11 contact=null cause=
+  q=10 outcome=MOVE rejection=null elapsed=2q HP hunter=5->5 wolf=3->3 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=1.0, y=-1.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=-1.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=10 command=MOVE planned=2q
+  HP hunter=5 wolf=3 hunterPosition=WorldPosition{x=1.0, y=-1.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  q=11 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=12 recovery=null wolf=READY until=null contact=null cause=
+  q=11 LEAP_PREPARATION_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=12 recovery=null wolf=PREPARING until=13 contact=15 cause=
+  q=12 outcome=MOVE rejection=null elapsed=2q HP hunter=5->5 wolf=3->3 damage=0/0 hunterPosition=WorldPosition{x=1.0, y=-1.0}->WorldPosition{x=2.0, y=-2.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=-1.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=12 command=MOVE planned=2q
+  HP hunter=5 wolf=3 hunterPosition=WorldPosition{x=2.0, y=-2.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  q=13 LEAP_LAUNCHED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=14 recovery=null wolf=IN_FLIGHT until=15 contact=15 cause=
+  q=14 outcome=MOVE rejection=null elapsed=2q HP hunter=5->5 wolf=3->3 damage=0/0 hunterPosition=WorldPosition{x=2.0, y=-2.0}->WorldPosition{x=3.0, y=-3.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=-1.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=14 command=MOVE planned=2q
+  HP hunter=5 wolf=3 hunterPosition=WorldPosition{x=3.0, y=-3.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  q=15 LEAP_MISSED HP hunter=5->5 wolf=3->3 damage=0/0 contact=MISS motionStartQ=13 route=[WorldPosition{x=-1.0, y=1.0}, WorldPosition{x=1.0, y=-1.0}] contactIndex=1 consequenceRecovery=0/4q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=2.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=16 recovery=null wolf=IN_FLIGHT until=15 contact=15 cause=
+  q=15 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=16 recovery=null wolf=RECOVERING until=19 contact=null cause=
+  q=16 outcome=MOVE rejection=null elapsed=2q HP hunter=5->5 wolf=3->3 damage=0/0 hunterPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=1.0, y=-1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=16 command=BRACE planned=8q targetFacing=NW
+  HP hunter=5 wolf=3 hunterPosition=WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=1.0, y=-1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  q=16 TURN_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=TURNING until=22 recovery=null wolf=RECOVERING until=19 contact=null cause=
+  q=19 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=TURNING until=22 recovery=null wolf=READY until=null contact=null cause=
+  q=19 LEAP_PREPARATION_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=TURNING until=22 recovery=null wolf=PREPARING until=21 contact=23 cause=
+  q=21 LEAP_LAUNCHED HP hunter=5->5 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=TURNING until=22 recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=
+  q=22 TURN_COMPLETED HP hunter=5->5 wolf=3->3 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=
+  q=22 BRACE_PREPARATION_STARTED HP hunter=5->5 wolf=3->3 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=PREPARING until=24 recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=
+  q=23 LEAP_CONTACT HP hunter=5->4 wolf=3->3 damage=1/0 contact=HIT motionStartQ=21 route=[WorldPosition{x=1.0, y=-1.0}, WorldPosition{x=3.0, y=-3.0}] contactIndex=1 consequenceRecovery=2/4q braceStage=PREPARING state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=PREPARING until=24 recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=
+  q=23 ACTION_INTERRUPTED HP hunter=4->4 wolf=3->3 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=PREPARING until=null recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=LEAP_CONTACT/HIT / PREPARING
+  q=23 HUNTER_RECOVERY_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=2, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=4.0, y=-4.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=25 wolf=IN_FLIGHT until=23 contact=23 cause=LEAP_CONTACT/HIT / PREPARING
+  q=23 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=25 wolf=RECOVERING until=27 contact=null cause=LEAP_CONTACT/HIT / PREPARING
+  q=25 HUNTER_RECOVERY_ENDED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=27 contact=null cause=LEAP_CONTACT/HIT / PREPARING
+  q=25 outcome=INTERRUPTED rejection=null elapsed=9q HP hunter=5->4 wolf=3->3 damage=1/0 hunterPosition=WorldPosition{x=4.0, y=-4.0}->WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=1.0, y=-1.0}->WorldPosition{x=3.0, y=-3.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=25 command=MOVE planned=2q
+  HP hunter=4 wolf=3 hunterPosition=WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  q=27 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=27 LEAP_PREPARATION_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=PREPARING until=29 contact=31 cause=
+  q=27 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=3->3 damage=0/0 hunterPosition=WorldPosition{x=4.0, y=-4.0}->WorldPosition{x=5.0, y=-5.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=3.0, y=-3.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=27 command=MOVE planned=2q
+  HP hunter=4 wolf=3 hunterPosition=WorldPosition{x=5.0, y=-5.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  q=29 LEAP_LAUNCHED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=31 contact=31 cause=
+  q=29 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=3->3 damage=0/0 hunterPosition=WorldPosition{x=5.0, y=-5.0}->WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=3.0, y=-3.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=29 command=ATTACK planned=4q
+  HP hunter=4 wolf=3 hunterPosition=WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  q=31 LEAP_BLOCKED HP hunter=4->4 wolf=3->3 damage=0/0 contact=BLOCKED motionStartQ=29 route=[WorldPosition{x=3.0, y=-3.0}] contactIndex=0 consequenceRecovery=0/4q state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=ATTACK until=33 recovery=null wolf=IN_FLIGHT until=31 contact=31 cause=
+  q=31 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=3->3 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=ATTACK until=33 recovery=null wolf=RECOVERING until=35 contact=null cause=
+  q=33 HIT HP hunter=4->4 wolf=3->2 damage=0/1 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=35 contact=null cause=
+  q=33 outcome=HIT rejection=null elapsed=4q HP hunter=4->4 wolf=3->2 damage=0/1 hunterPosition=WorldPosition{x=4.0, y=-4.0}->WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=3.0, y=-3.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=33 command=MOVE planned=2q
+  HP hunter=4 wolf=2 hunterPosition=WorldPosition{x=4.0, y=-4.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  q=35 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=35 LEAP_PREPARATION_STARTED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=PREPARING until=37 contact=39 cause=
+  q=35 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=2->2 damage=0/0 hunterPosition=WorldPosition{x=4.0, y=-4.0}->WorldPosition{x=5.0, y=-5.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=3.0, y=-3.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=35 command=MOVE planned=2q
+  HP hunter=4 wolf=2 hunterPosition=WorldPosition{x=5.0, y=-5.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  q=37 LEAP_LAUNCHED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=37 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=2->2 damage=0/0 hunterPosition=WorldPosition{x=5.0, y=-5.0}->WorldPosition{x=6.0, y=-6.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=3.0, y=-3.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=37 command=BRACE planned=2q targetFacing=NW
+  HP hunter=4 wolf=2 hunterPosition=WorldPosition{x=6.0, y=-6.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+  q=37 BRACE_PREPARATION_STARTED HP hunter=4->4 wolf=2->2 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=PREPARING until=39 recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=39 BRACE_READY HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=BRACED until=47 recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=39 LEAP_MISSED HP hunter=4->4 wolf=2->2 damage=0/0 contact=MISS motionStartQ=37 route=[WorldPosition{x=3.0, y=-3.0}, WorldPosition{x=4.0, y=-4.0}] contactIndex=1 consequenceRecovery=0/4q state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=5.0, y=-5.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=BRACED until=47 recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=39 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=BRACED until=47 recovery=null wolf=RECOVERING until=43 contact=null cause=
+  q=43 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=BRACED until=47 recovery=null wolf=READY until=null contact=null cause=
+  q=43 LEAP_PREPARATION_STARTED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=BRACED until=47 recovery=null wolf=PREPARING until=45 contact=47 cause=
+  q=45 LEAP_LAUNCHED HP hunter=4->4 wolf=2->2 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=26, profile=V2)
+    known hunter=BRACED until=47 recovery=null wolf=IN_FLIGHT until=47 contact=47 cause=
+  q=47 LEAP_CONTACT HP hunter=4->4 wolf=2->1 damage=0/1 contact=REPELLED motionStartQ=45 route=[WorldPosition{x=4.0, y=-4.0}, WorldPosition{x=5.0, y=-5.0}, WorldPosition{x=4.0, y=-4.0}] contactIndex=1 consequenceRecovery=2/4q state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=26, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=47 contact=47 cause=
+  q=47 HUNTER_RECOVERY_STARTED HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=2, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=READY until=null recovery=49 wolf=IN_FLIGHT until=47 contact=47 cause=
+  q=47 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=READY until=null recovery=49 wolf=RECOVERING until=51 contact=null cause=
+  q=49 HUNTER_RECOVERY_ENDED HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=51 contact=null cause=
+  q=49 outcome=MOVE rejection=null elapsed=12q HP hunter=4->4 wolf=2->1 damage=0/1 hunterPosition=WorldPosition{x=6.0, y=-6.0}->WorldPosition{x=6.0, y=-6.0} wolfPosition=WorldPosition{x=3.0, y=-3.0}->WorldPosition{x=4.0, y=-4.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=2831069550922993898 q=49 command=BRACE planned=2q targetFacing=NW
+  HP hunter=4 wolf=1 hunterPosition=WorldPosition{x=6.0, y=-6.0} wolfPosition=WorldPosition{x=4.0, y=-4.0}
+  before SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+  q=49 BRACE_PREPARATION_STARTED HP hunter=4->4 wolf=1->1 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=PREPARING until=51 recovery=null wolf=RECOVERING until=51 contact=null cause=
+  q=51 BRACE_READY HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=BRACED until=59 recovery=null wolf=RECOVERING until=51 contact=null cause=
+  q=51 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=BRACED until=59 recovery=null wolf=READY until=null contact=null cause=
+  q=51 LEAP_PREPARATION_STARTED HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=BRACED until=59 recovery=null wolf=PREPARING until=53 contact=55 cause=
+  q=53 LEAP_LAUNCHED HP hunter=4->4 wolf=1->1 damage=0/0 state=SpearClashState(facing=NW, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=50, profile=V2)
+    known hunter=BRACED until=59 recovery=null wolf=IN_FLIGHT until=55 contact=55 cause=
+  q=55 LEAP_CONTACT HP hunter=4->4 wolf=1->0 damage=0/1 contact=REPELLED motionStartQ=53 route=[WorldPosition{x=4.0, y=-4.0}, WorldPosition{x=5.0, y=-5.0}, WorldPosition{x=4.0, y=-4.0}] contactIndex=1 consequenceRecovery=2/4q state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=6.0, y=-6.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=3, bite=false, contactGuard=50, profile=V2)
+    known hunter=READY until=null recovery=null wolf=DEFEATED until=null contact=null cause=
+  q=55 TACTICAL_EXITED HP hunter=4->4 wolf=0->0 damage=0/0 state=SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=3, bite=false, contactGuard=50, profile=V2)
+    known hunter=READY until=null recovery=null wolf=DEFEATED until=null contact=null cause=
+  q=55 outcome=MOVE rejection=null elapsed=6q HP hunter=4->4 wolf=1->0 damage=0/1 hunterPosition=WorldPosition{x=6.0, y=-6.0}->WorldPosition{x=6.0, y=-6.0} wolfPosition=WorldPosition{x=4.0, y=-4.0}->WorldPosition{x=4.0, y=-4.0}
+  next SpearClashState(facing=NW, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=3, bite=false, contactGuard=50, profile=V2)
+  stop=TERMINAL control=EXPLORATION_AFTER_PLAYBACK mode=TACTICAL->EXPLORATION battle=VICTORY
+V2_FOLLOWUP_TRACE_OK seed=2831069550922993898 q=55 HP=4/0 commands=13
+COMBAT profile=V2 seed=3 q=0 command=BRACE planned=2q targetFacing=E
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=12.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=11.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=0 BRACE_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=11.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=PREPARING until=2 recovery=null wolf=STEPPING until=2 contact=null cause=
+  q=2 BRACE_READY HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=0, jumpTarget=null, stepTarget=WorldPosition{x=11.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=2 contact=null cause=
+  q=2 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=0 route=[WorldPosition{x=12.0, y=0.0}, WorldPosition{x=11.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=2 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=10.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=4 contact=null cause=
+  q=4 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=2 route=[WorldPosition{x=11.0, y=0.0}, WorldPosition{x=10.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=4 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=9.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=6 contact=null cause=
+  q=6 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=4 route=[WorldPosition{x=10.0, y=0.0}, WorldPosition{x=9.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=6 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=8.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=8 contact=null cause=
+  q=8 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=6 route=[WorldPosition{x=9.0, y=0.0}, WorldPosition{x=8.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=8 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=7.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=10 contact=null cause=
+  q=10 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=8 route=[WorldPosition{x=8.0, y=0.0}, WorldPosition{x=7.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=10 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=6.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=12 contact=null cause=
+  q=10 outcome=MOVE rejection=null elapsed=10q HP hunter=6->6 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=12.0, y=0.0}->WorldPosition{x=7.0, y=0.0}
+  next SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=6.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  stop=GUARD_LIMIT control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=3 q=10 command=WAIT planned=8q
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=7.0, y=0.0}
+  before SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=6.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=12 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=10 route=[WorldPosition{x=7.0, y=0.0}, WorldPosition{x=6.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=18 recovery=null wolf=READY until=null contact=null cause=
+  q=12 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=5.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=18 recovery=null wolf=STEPPING until=14 contact=null cause=
+  q=14 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=12 route=[WorldPosition{x=6.0, y=0.0}, WorldPosition{x=5.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=18 recovery=null wolf=READY until=null contact=null cause=
+  q=14 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=4.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=18 recovery=null wolf=STEPPING until=16 contact=null cause=
+  q=16 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=14 route=[WorldPosition{x=5.0, y=0.0}, WorldPosition{x=4.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=18 recovery=null wolf=READY until=null contact=null cause=
+  q=16 WOLF_STEP_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=3.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=18 recovery=null wolf=STEPPING until=18 contact=null cause=
+  q=18 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=16 route=[WorldPosition{x=4.0, y=0.0}, WorldPosition{x=3.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=18 recovery=null wolf=READY until=null contact=null cause=
+  q=18 LEAP_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=18 recovery=null wolf=PREPARING until=20 contact=22 cause=
+  q=18 outcome=MOVE rejection=null elapsed=8q HP hunter=6->6 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=7.0, y=0.0}->WorldPosition{x=3.0, y=0.0}
+  next SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  stop=GUARD_LIMIT control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=3 q=18 command=WAIT planned=8q
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=3.0, y=0.0}
+  before SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=20 LEAP_LAUNCHED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=26 recovery=null wolf=IN_FLIGHT until=22 contact=22 cause=
+  q=22 LEAP_CONTACT HP hunter=6->6 wolf=4->3 damage=0/1 contact=REPELLED motionStartQ=20 route=[WorldPosition{x=3.0, y=0.0}, WorldPosition{x=2.0, y=0.0}, WorldPosition{x=3.0, y=0.0}] contactIndex=1 consequenceRecovery=2/4q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAIT until=26 recovery=null wolf=IN_FLIGHT until=22 contact=22 cause=
+  q=22 HUNTER_RECOVERY_STARTED HP hunter=6->6 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=25, profile=V2)
+    known hunter=WAIT until=26 recovery=24 wolf=IN_FLIGHT until=22 contact=22 cause=
+  q=22 WOLF_RECOVERY_STARTED HP hunter=6->6 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=25, profile=V2)
+    known hunter=WAIT until=26 recovery=24 wolf=RECOVERING until=26 contact=null cause=
+  q=24 HUNTER_RECOVERY_ENDED HP hunter=6->6 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=25, profile=V2)
+    known hunter=WAIT until=26 recovery=null wolf=RECOVERING until=26 contact=null cause=
+  q=24 outcome=MOVE rejection=null elapsed=6q HP hunter=6->6 wolf=4->3 damage=0/1 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=3.0, y=0.0}->WorldPosition{x=3.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=25, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+V2_FOLLOWUP_SMOKE_OK trace/WAIT/log/input-gate/resize q=24 HP=6/3
+COMBAT profile=V2 seed=-4026542528460249369 q=0 command=BRACE planned=2q targetFacing=E
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=3.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=0 BRACE_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=PREPARING until=2 recovery=null wolf=PREPARING until=2 contact=4 cause=
+  q=2 BRACE_READY HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=PREPARING until=2 contact=4 cause=
+  q=2 LEAP_LAUNCHED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=IN_FLIGHT until=4 contact=4 cause=
+  q=4 LEAP_CONTACT HP hunter=6->5 wolf=4->4 damage=1/0 contact=BROKE_THROUGH motionStartQ=2 route=[WorldPosition{x=3.0, y=0.0}, WorldPosition{x=2.0, y=0.0}, WorldPosition{x=1.0, y=0.0}] contactIndex=1 consequenceRecovery=4/1q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=0, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=4 contact=4 cause=
+  q=4 HUNTER_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=4, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=IN_FLIGHT until=4 contact=4 cause=
+  q=4 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=4, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=RECOVERING until=5 contact=null cause=
+  q=5 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=3, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=READY until=null contact=null cause=
+  q=5 BITE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=3, wolfPhase=PREPARING, wolfRemaining=4, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=8 wolf=BITE until=9 contact=9 cause=
+  q=8 HUNTER_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=9 contact=9 cause=
+  q=8 outcome=MOVE rejection=null elapsed=8q HP hunter=6->5 wolf=4->4 damage=1/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=3.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=8 command=MOVE planned=2q
+  HP hunter=5 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+  q=9 BITE_MISS HP hunter=5->5 wolf=4->4 damage=0/0 contact=MISS motionStartQ=9 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=0/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=MOVE until=10 recovery=null wolf=BITE until=9 contact=9 cause=
+  q=9 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=MOVE until=10 recovery=null wolf=RECOVERING until=11 contact=null cause=
+  q=10 outcome=MOVE rejection=null elapsed=2q HP hunter=5->5 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=10 command=BRACE planned=2q targetFacing=E
+  HP hunter=5 wolf=4 hunterPosition=WorldPosition{x=0.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+  q=10 BRACE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=PREPARING until=12 recovery=null wolf=RECOVERING until=11 contact=null cause=
+  q=11 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=9, profile=V2)
+    known hunter=PREPARING until=12 recovery=null wolf=READY until=null contact=null cause=
+  q=11 BITE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=PREPARING until=12 recovery=null wolf=BITE until=12 contact=12 cause=
+  q=12 BRACE_READY HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=BRACED until=20 recovery=null wolf=BITE until=12 contact=12 cause=
+  q=12 BITE HP hunter=5->4 wolf=4->4 damage=1/0 contact=HIT motionStartQ=12 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=9, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=12 contact=12 cause=
+  q=12 HUNTER_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+    known hunter=READY until=null recovery=14 wolf=BITE until=12 contact=12 cause=
+  q=12 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=READY until=null recovery=14 wolf=RECOVERING until=14 contact=null cause=
+  q=14 HUNTER_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=14 contact=null cause=
+  q=14 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=14 BITE_PREPARATION_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=15 contact=15 cause=
+  q=14 outcome=MOVE rejection=null elapsed=4q HP hunter=5->4 wolf=4->4 damage=1/0 hunterPosition=WorldPosition{x=0.0, y=1.0}->WorldPosition{x=0.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=14 command=MOVE planned=2q
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=0.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+  q=15 BITE_MISS HP hunter=4->4 wolf=4->4 damage=0/0 contact=MISS motionStartQ=15 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=0/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+    known hunter=MOVE until=16 recovery=null wolf=BITE until=15 contact=15 cause=
+  q=15 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=16 recovery=null wolf=RECOVERING until=17 contact=null cause=
+  q=16 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=1.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=16 command=MOVE planned=2q
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  q=17 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=18 recovery=null wolf=READY until=null contact=null cause=
+  q=17 WOLF_STEP_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=0.0, y=1.0}, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=18 recovery=null wolf=STEPPING until=19 contact=null cause=
+  q=18 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=-1.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=1, jumpTarget=null, stepTarget=WorldPosition{x=0.0, y=1.0}, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=18 command=MOVE planned=2q
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=-1.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=1, jumpTarget=null, stepTarget=WorldPosition{x=0.0, y=1.0}, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  q=19 WOLF_MOVED HP hunter=4->4 wolf=4->4 damage=0/0 motionStartQ=17 route=[WorldPosition{x=1.0, y=0.0}, WorldPosition{x=0.0, y=1.0}] contactIndex=1 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=20 recovery=null wolf=READY until=null contact=null cause=
+  q=19 LEAP_PREPARATION_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=20 recovery=null wolf=PREPARING until=21 contact=23 cause=
+  q=20 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=-2.0, y=1.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=0.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=20 command=MOVE planned=2q
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=-2.0, y=1.0} wolfPosition=WorldPosition{x=0.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  q=21 LEAP_LAUNCHED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=22 recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=
+  q=22 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=-2.0, y=1.0}->WorldPosition{x=-2.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=1.0}->WorldPosition{x=0.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=22 command=MOVE planned=2q
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=-2.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  q=23 LEAP_MISSED HP hunter=4->4 wolf=4->4 damage=0/0 contact=MISS motionStartQ=21 route=[WorldPosition{x=0.0, y=1.0}, WorldPosition{x=-1.0, y=1.0}] contactIndex=1 consequenceRecovery=0/4q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=-2.0, y=1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=24 recovery=null wolf=IN_FLIGHT until=23 contact=23 cause=
+  q=23 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=MOVE until=24 recovery=null wolf=RECOVERING until=27 contact=null cause=
+  q=24 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=-2.0, y=0.0}->WorldPosition{x=-1.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=1.0}->WorldPosition{x=-1.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=24 command=MOVE planned=2q
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=-1.0, y=0.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  q=26 outcome=MOVE rejection=null elapsed=2q HP hunter=4->4 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=-1.0, y=0.0}->WorldPosition{x=-2.0, y=-1.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=-1.0, y=1.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=26 command=BRACE planned=2q targetFacing=E
+  HP hunter=4 wolf=4 hunterPosition=WorldPosition{x=-2.0, y=-1.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+  q=26 BRACE_PREPARATION_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=PREPARING until=28 recovery=null wolf=RECOVERING until=27 contact=null cause=
+  q=27 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=PREPARING until=28 recovery=null wolf=READY until=null contact=null cause=
+  q=27 WOLF_STEP_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=-2.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=PREPARING until=28 recovery=null wolf=STEPPING until=29 contact=null cause=
+  q=28 BRACE_READY HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=1, jumpTarget=null, stepTarget=WorldPosition{x=-2.0, y=0.0}, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=BRACED until=36 recovery=null wolf=STEPPING until=29 contact=null cause=
+  q=29 WOLF_MOVED HP hunter=4->4 wolf=4->4 damage=0/0 motionStartQ=27 route=[WorldPosition{x=-1.0, y=1.0}, WorldPosition{x=-2.0, y=0.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=15, profile=V2)
+    known hunter=BRACED until=36 recovery=null wolf=READY until=null contact=null cause=
+  q=29 BITE_PREPARATION_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+    known hunter=BRACED until=36 recovery=null wolf=BITE until=30 contact=30 cause=
+  q=30 BITE HP hunter=4->3 wolf=4->4 damage=1/0 contact=HIT motionStartQ=30 route=[WorldPosition{x=-2.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=15, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=30 contact=30 cause=
+  q=30 HUNTER_RECOVERY_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=33, profile=V2)
+    known hunter=READY until=null recovery=32 wolf=BITE until=30 contact=30 cause=
+  q=30 WOLF_RECOVERY_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=READY until=null recovery=32 wolf=RECOVERING until=32 contact=null cause=
+  q=32 HUNTER_RECOVERY_ENDED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=32 contact=null cause=
+  q=32 WOLF_RECOVERY_ENDED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=32 BITE_PREPARATION_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=33, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=33 contact=33 cause=
+  q=32 outcome=MOVE rejection=null elapsed=6q HP hunter=4->3 wolf=4->4 damage=1/0 hunterPosition=WorldPosition{x=-2.0, y=-1.0}->WorldPosition{x=-2.0, y=-1.0} wolfPosition=WorldPosition{x=-1.0, y=1.0}->WorldPosition{x=-2.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=33, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=32 command=MOVE planned=2q
+  HP hunter=3 wolf=4 hunterPosition=WorldPosition{x=-2.0, y=-1.0} wolfPosition=WorldPosition{x=-2.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=33, profile=V2)
+  q=33 BITE_MISS HP hunter=3->3 wolf=4->4 damage=0/0 contact=MISS motionStartQ=33 route=[WorldPosition{x=-2.0, y=0.0}] contactIndex=0 consequenceRecovery=0/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=-2.0, y=-1.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=true, contactGuard=33, profile=V2)
+    known hunter=MOVE until=34 recovery=null wolf=BITE until=33 contact=33 cause=
+  q=33 WOLF_RECOVERY_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=MOVE until=34 recovery=null wolf=RECOVERING until=35 contact=null cause=
+  q=34 outcome=MOVE rejection=null elapsed=2q HP hunter=3->3 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=-2.0, y=-1.0}->WorldPosition{x=-3.0, y=-2.0} wolfPosition=WorldPosition{x=-2.0, y=0.0}->WorldPosition{x=-2.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=34 command=MOVE planned=2q
+  HP hunter=3 wolf=4 hunterPosition=WorldPosition{x=-3.0, y=-2.0} wolfPosition=WorldPosition{x=-2.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+  q=35 WOLF_RECOVERY_ENDED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=MOVE until=36 recovery=null wolf=READY until=null contact=null cause=
+  q=35 LEAP_PREPARATION_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=MOVE until=36 recovery=null wolf=PREPARING until=37 contact=39 cause=
+  q=36 outcome=MOVE rejection=null elapsed=2q HP hunter=3->3 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=-3.0, y=-2.0}->WorldPosition{x=-4.0, y=-2.0} wolfPosition=WorldPosition{x=-2.0, y=0.0}->WorldPosition{x=-2.0, y=0.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=36 command=BRACE planned=2q targetFacing=E
+  HP hunter=3 wolf=4 hunterPosition=WorldPosition{x=-4.0, y=-2.0} wolfPosition=WorldPosition{x=-2.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+  q=36 BRACE_PREPARATION_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=PREPARING until=38 recovery=null wolf=PREPARING until=37 contact=39 cause=
+  q=37 LEAP_LAUNCHED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=PREPARING until=38 recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=38 BRACE_READY HP hunter=3->3 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=1, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=1, bite=false, contactGuard=33, profile=V2)
+    known hunter=BRACED until=46 recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=39 LEAP_CONTACT HP hunter=3->2 wolf=4->3 damage=1/1 contact=GRAZED_PAST motionStartQ=37 route=[WorldPosition{x=-2.0, y=0.0}, WorldPosition{x=-3.0, y=-1.0}, WorldPosition{x=-4.0, y=0.0}, WorldPosition{x=-5.0, y=-1.0}, WorldPosition{x=-6.0, y=-2.0}] contactIndex=1 consequenceRecovery=4/2q state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=33, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=39 HUNTER_RECOVERY_STARTED HP hunter=2->2 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=4, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=READY until=null recovery=43 wolf=IN_FLIGHT until=39 contact=39 cause=
+  q=39 WOLF_RECOVERY_STARTED HP hunter=2->2 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=4, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=READY until=null recovery=43 wolf=RECOVERING until=41 contact=null cause=
+  q=41 WOLF_RECOVERY_ENDED HP hunter=2->2 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=READY until=null recovery=43 wolf=READY until=null contact=null cause=
+  q=41 LEAP_PREPARATION_STARTED HP hunter=2->2 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=READY until=null recovery=43 wolf=PREPARING until=43 contact=45 cause=
+  q=43 LEAP_LAUNCHED HP hunter=2->2 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=45 contact=45 cause=
+  q=43 HUNTER_RECOVERY_ENDED HP hunter=2->2 wolf=3->3 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=45 contact=45 cause=
+  q=43 outcome=MOVE rejection=null elapsed=7q HP hunter=3->2 wolf=4->3 damage=1/1 hunterPosition=WorldPosition{x=-4.0, y=-2.0}->WorldPosition{x=-4.0, y=-2.0} wolfPosition=WorldPosition{x=-2.0, y=0.0}->WorldPosition{x=-6.0, y=-2.0}
+  next SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=-4026542528460249369 q=43 command=BRACE planned=6q targetFacing=N
+  HP hunter=2 wolf=3 hunterPosition=WorldPosition{x=-4.0, y=-2.0} wolfPosition=WorldPosition{x=-6.0, y=-2.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+  q=43 TURN_STARTED HP hunter=2->2 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=TURNING until=47 recovery=null wolf=IN_FLIGHT until=45 contact=45 cause=
+  q=45 LEAP_CONTACT HP hunter=2->1 wolf=3->3 damage=1/0 contact=HIT motionStartQ=43 route=[WorldPosition{x=-6.0, y=-2.0}, WorldPosition{x=-5.0, y=-2.0}] contactIndex=1 consequenceRecovery=2/4q braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=44, profile=V2)
+    known hunter=TURNING until=47 recovery=null wolf=IN_FLIGHT until=45 contact=45 cause=
+  q=45 HUNTER_RECOVERY_STARTED HP hunter=1->1 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=TURNING until=47 recovery=47 wolf=IN_FLIGHT until=45 contact=45 cause=
+  q=45 WOLF_RECOVERY_STARTED HP hunter=1->1 wolf=3->3 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=TURNING until=47 recovery=47 wolf=RECOVERING until=49 contact=null cause=
+  q=47 TURN_COMPLETED HP hunter=1->1 wolf=3->3 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=WAITING_RECOVERY until=47 recovery=null wolf=RECOVERING until=49 contact=null cause=
+  q=47 HUNTER_RECOVERY_ENDED HP hunter=1->1 wolf=3->3 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=RECOVERING until=49 contact=null cause=
+  q=47 BRACE_PREPARATION_STARTED HP hunter=1->1 wolf=3->3 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=PREPARING until=49 recovery=null wolf=RECOVERING until=49 contact=null cause=
+  q=49 BRACE_READY HP hunter=1->1 wolf=3->3 damage=0/0 state=SpearClashState(facing=N, braced=true, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=BRACED until=57 recovery=null wolf=RECOVERING until=49 contact=null cause=
+  q=49 WOLF_RECOVERY_ENDED HP hunter=1->1 wolf=3->3 damage=0/0 state=SpearClashState(facing=N, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+    known hunter=BRACED until=57 recovery=null wolf=READY until=null contact=null cause=
+  q=49 BITE_PREPARATION_STARTED HP hunter=1->1 wolf=3->3 damage=0/0 state=SpearClashState(facing=N, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=true, contactGuard=48, profile=V2)
+    known hunter=BRACED until=57 recovery=null wolf=BITE until=50 contact=50 cause=
+  q=50 BITE HP hunter=1->0 wolf=3->3 damage=1/0 contact=HIT motionStartQ=50 route=[WorldPosition{x=-5.0, y=-2.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=-4.0, y=-2.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=true, contactGuard=48, profile=V2)
+    known hunter=DEFEATED until=null recovery=null wolf=BITE until=50 contact=null cause=
+  q=50 outcome=MOVE rejection=null elapsed=7q HP hunter=2->0 wolf=3->3 damage=2/0 hunterPosition=WorldPosition{x=-4.0, y=-2.0}->WorldPosition{x=-4.0, y=-2.0} wolfPosition=WorldPosition{x=-6.0, y=-2.0}->WorldPosition{x=-5.0, y=-2.0}
+  next SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=2, bite=false, contactGuard=48, profile=V2)
+  stop=TERMINAL control=DISABLED_TERMINAL mode=TACTICAL->TACTICAL battle=DEFEAT
+COMBAT profile=V2 seed=3 q=0 command=BRACE planned=6q targetFacing=N
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=3.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=3, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=0 TURN_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=3, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=TURNING until=4 recovery=null wolf=IN_FLIGHT until=3 contact=3 cause=
+  q=3 LEAP_CONTACT HP hunter=6->5 wolf=4->4 damage=1/0 contact=HIT motionStartQ=1 route=[WorldPosition{x=0.0, y=3.0}, WorldPosition{x=0.0, y=2.0}, WorldPosition{x=0.0, y=1.0}] contactIndex=2 consequenceRecovery=2/4q braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=TURNING until=4 recovery=null wolf=IN_FLIGHT until=3 contact=3 cause=
+  q=3 HUNTER_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=TURNING until=4 recovery=5 wolf=IN_FLIGHT until=3 contact=3 cause=
+  q=3 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=TURNING until=4 recovery=5 wolf=RECOVERING until=7 contact=null cause=
+  q=4 TURN_COMPLETED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=N, braced=false, hunterRecovery=1, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=WAITING_RECOVERY until=5 recovery=5 wolf=RECOVERING until=7 contact=null cause=
+  q=4 BRACE_WAITING_RECOVERY HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=N, braced=false, hunterRecovery=1, wolfPhase=RECOVERING, wolfRemaining=3, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=WAITING_RECOVERY until=5 recovery=5 wolf=RECOVERING until=7 contact=null cause=
+  q=5 HUNTER_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=RECOVERING until=7 contact=null cause=
+  q=5 BRACE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=PREPARING until=7 recovery=null wolf=RECOVERING until=7 contact=null cause=
+  q=7 BRACE_READY HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=true, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=BRACED until=15 recovery=null wolf=RECOVERING until=7 contact=null cause=
+  q=7 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=6, profile=V2)
+    known hunter=BRACED until=15 recovery=null wolf=READY until=null contact=null cause=
+  q=7 BITE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=6, profile=V2)
+    known hunter=BRACED until=15 recovery=null wolf=BITE until=8 contact=8 cause=
+  q=8 BITE HP hunter=5->4 wolf=4->4 damage=1/0 contact=HIT motionStartQ=8 route=[WorldPosition{x=0.0, y=1.0}] contactIndex=0 consequenceRecovery=2/2q state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=6, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=8 contact=8 cause=
+  q=8 HUNTER_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=10 wolf=BITE until=8 contact=8 cause=
+  q=8 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=10 wolf=RECOVERING until=10 contact=null cause=
+  q=10 HUNTER_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=10 contact=null cause=
+  q=10 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=10 BITE_PREPARATION_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 state=SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=11 contact=11 cause=
+  q=10 outcome=MOVE rejection=null elapsed=10q HP hunter=6->4 wolf=4->4 damage=2/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=3.0}->WorldPosition{x=0.0, y=1.0}
+  next SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=11, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=3 q=0 command=BRACE planned=10q targetFacing=W
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=0, profile=V2)
+  q=0 TURN_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=0, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=BITE until=1 contact=1 cause=
+  q=1 BITE HP hunter=6->5 wolf=4->4 damage=1/0 contact=HIT motionStartQ=1 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=0, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=BITE until=1 contact=1 cause=
+  q=1 HUNTER_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=TURNING until=8 recovery=3 wolf=BITE until=1 contact=1 cause=
+  q=1 WOLF_RECOVERY_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=4, profile=V2)
+    known hunter=TURNING until=8 recovery=3 wolf=RECOVERING until=3 contact=null cause=
+  q=3 HUNTER_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=4, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=RECOVERING until=3 contact=null cause=
+  q=3 WOLF_RECOVERY_ENDED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=4, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=READY until=null contact=null cause=
+  q=3 BITE_PREPARATION_STARTED HP hunter=5->5 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=BITE until=4 contact=4 cause=
+  q=4 BITE HP hunter=5->4 wolf=4->4 damage=1/0 contact=HIT motionStartQ=4 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=4, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=BITE until=4 contact=4 cause=
+  q=4 HUNTER_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+    known hunter=TURNING until=8 recovery=6 wolf=BITE until=4 contact=4 cause=
+  q=4 WOLF_RECOVERY_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=7, profile=V2)
+    known hunter=TURNING until=8 recovery=6 wolf=RECOVERING until=6 contact=null cause=
+  q=6 HUNTER_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=7, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=RECOVERING until=6 contact=null cause=
+  q=6 WOLF_RECOVERY_ENDED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=7, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=READY until=null contact=null cause=
+  q=6 BITE_PREPARATION_STARTED HP hunter=4->4 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=BITE until=7 contact=7 cause=
+  q=7 BITE HP hunter=4->3 wolf=4->4 damage=1/0 contact=HIT motionStartQ=7 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=7, profile=V2)
+    known hunter=TURNING until=8 recovery=null wolf=BITE until=7 contact=7 cause=
+  q=7 HUNTER_RECOVERY_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=TURNING until=8 recovery=9 wolf=BITE until=7 contact=7 cause=
+  q=7 WOLF_RECOVERY_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=TURNING until=8 recovery=9 wolf=RECOVERING until=9 contact=null cause=
+  q=8 TURN_COMPLETED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=W, braced=false, hunterRecovery=1, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=WAITING_RECOVERY until=9 recovery=9 wolf=RECOVERING until=9 contact=null cause=
+  q=8 BRACE_WAITING_RECOVERY HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=W, braced=false, hunterRecovery=1, wolfPhase=RECOVERING, wolfRemaining=1, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=WAITING_RECOVERY until=9 recovery=9 wolf=RECOVERING until=9 contact=null cause=
+  q=9 HUNTER_RECOVERY_ENDED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=RECOVERING until=9 contact=null cause=
+  q=9 WOLF_RECOVERY_ENDED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=READY until=null contact=null cause=
+  q=9 BRACE_PREPARATION_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=10, profile=V2)
+    known hunter=PREPARING until=11 recovery=null wolf=READY until=null contact=null cause=
+  q=9 BITE_PREPARATION_STARTED HP hunter=3->3 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=PREPARING until=11 recovery=null wolf=BITE until=10 contact=10 cause=
+  q=10 BITE HP hunter=3->2 wolf=4->4 damage=1/0 contact=HIT motionStartQ=10 route=[WorldPosition{x=1.0, y=0.0}] contactIndex=0 consequenceRecovery=2/2q braceStage=PREPARING state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=PREPARING until=11 recovery=null wolf=BITE until=10 contact=10 cause=
+  q=10 ACTION_INTERRUPTED HP hunter=2->2 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=10, profile=V2)
+    known hunter=PREPARING until=null recovery=null wolf=BITE until=10 contact=10 cause=BITE / PREPARING
+  q=10 HUNTER_RECOVERY_STARTED HP hunter=2->2 wolf=4->4 damage=0/0 state=SpearClashState(facing=W, braced=false, hunterRecovery=2, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=12 wolf=BITE until=10 contact=10 cause=BITE / PREPARING
+  q=10 WOLF_RECOVERY_STARTED HP hunter=2->2 wolf=4->4 damage=0/0 state=SpearClashState(facing=W, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=12 wolf=RECOVERING until=12 contact=null cause=BITE / PREPARING
+  q=12 HUNTER_RECOVERY_ENDED HP hunter=2->2 wolf=4->4 damage=0/0 state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=12 contact=null cause=BITE / PREPARING
+  q=12 WOLF_RECOVERY_ENDED HP hunter=2->2 wolf=4->4 damage=0/0 state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=null wolf=READY until=null contact=null cause=BITE / PREPARING
+  q=12 BITE_PREPARATION_STARTED HP hunter=2->2 wolf=4->4 damage=0/0 state=SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+    known hunter=READY until=null recovery=null wolf=BITE until=13 contact=13 cause=BITE / PREPARING
+  q=12 outcome=INTERRUPTED rejection=null elapsed=12q HP hunter=6->2 wolf=4->4 damage=4/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=0.0}->WorldPosition{x=1.0, y=0.0}
+  next SpearClashState(facing=W, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=13, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=3 q=0 command=BRACE planned=2q targetFacing=E
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=1.0}
+  before SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=0 BRACE_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=PREPARING until=2 recovery=null wolf=RECOVERING until=2 contact=null cause=
+  q=2 BRACE_READY HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=RECOVERING until=2 contact=null cause=
+  q=2 WOLF_RECOVERY_ENDED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=2 WOLF_FLANK_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=STEPPING, wolfRemaining=2, jumpTarget=null, stepTarget=WorldPosition{x=0.0, y=2.0}, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=STEPPING until=4 contact=null cause=
+  q=4 WOLF_MOVED HP hunter=6->6 wolf=4->4 damage=0/0 motionStartQ=2 route=[WorldPosition{x=1.0, y=1.0}, WorldPosition{x=0.0, y=2.0}] contactIndex=1 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=READY until=null contact=null cause=
+  q=4 LEAP_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=10 recovery=null wolf=PREPARING until=6 contact=8 cause=
+  q=4 outcome=MOVE rejection=null elapsed=4q HP hunter=6->6 wolf=4->4 damage=0/0 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=1.0, y=1.0}->WorldPosition{x=0.0, y=2.0}
+  next SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  stop=SIDE_THREAT control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+COMBAT profile=V2 seed=3 q=4 command=BRACE planned=4q targetFacing=NE
+  HP hunter=6 wolf=4 hunterPosition=WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=2.0}
+  before SpearClashState(facing=E, braced=true, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+  q=4 STANCE_RELEASED HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACE until=8 recovery=null wolf=PREPARING until=6 contact=8 cause=
+  q=4 TURN_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=TURNING state=SpearClashState(facing=E, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=TURNING until=6 recovery=null wolf=PREPARING until=6 contact=8 cause=
+  q=6 TURN_COMPLETED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=NE, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=PREPARING until=6 contact=8 cause=
+  q=6 LEAP_LAUNCHED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=WAITING_RECOVERY state=SpearClashState(facing=NE, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=WAITING_RECOVERY until=null recovery=null wolf=IN_FLIGHT until=8 contact=8 cause=
+  q=6 BRACE_PREPARATION_STARTED HP hunter=6->6 wolf=4->4 damage=0/0 braceStage=PREPARING state=SpearClashState(facing=NE, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=2, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=PREPARING until=8 recovery=null wolf=IN_FLIGHT until=8 contact=8 cause=
+  q=8 BRACE_READY HP hunter=6->6 wolf=4->4 damage=0/0 state=SpearClashState(facing=NE, braced=true, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=0, bite=false, contactGuard=0, profile=V2)
+    known hunter=BRACED until=16 recovery=null wolf=IN_FLIGHT until=8 contact=8 cause=
+  q=8 LEAP_CONTACT HP hunter=6->6 wolf=4->3 damage=0/1 contact=REPELLED motionStartQ=6 route=[WorldPosition{x=0.0, y=2.0}, WorldPosition{x=0.0, y=1.0}, WorldPosition{x=0.0, y=2.0}] contactIndex=1 consequenceRecovery=2/4q state=SpearClashState(facing=NE, braced=false, hunterRecovery=0, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=1, bite=false, contactGuard=0, profile=V2)
+    known hunter=READY until=null recovery=null wolf=IN_FLIGHT until=8 contact=8 cause=
+  q=8 HUNTER_RECOVERY_STARTED HP hunter=6->6 wolf=3->3 damage=0/0 state=SpearClashState(facing=NE, braced=false, hunterRecovery=2, wolfPhase=IN_FLIGHT, wolfRemaining=0, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=1, bite=false, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=10 wolf=IN_FLIGHT until=8 contact=8 cause=
+  q=8 WOLF_RECOVERY_STARTED HP hunter=6->6 wolf=3->3 damage=0/0 state=SpearClashState(facing=NE, braced=false, hunterRecovery=2, wolfPhase=RECOVERING, wolfRemaining=4, jumpTarget=null, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=1, bite=false, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=10 wolf=RECOVERING until=12 contact=null cause=
+  q=10 HUNTER_RECOVERY_ENDED HP hunter=6->6 wolf=3->3 damage=0/0 state=SpearClashState(facing=NE, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=1, bite=false, contactGuard=11, profile=V2)
+    known hunter=READY until=null recovery=null wolf=RECOVERING until=12 contact=null cause=
+  q=10 outcome=MOVE rejection=null elapsed=6q HP hunter=6->6 wolf=4->3 damage=0/1 hunterPosition=WorldPosition{x=0.0, y=0.0}->WorldPosition{x=0.0, y=0.0} wolfPosition=WorldPosition{x=0.0, y=2.0}->WorldPosition{x=0.0, y=2.0}
+  next SpearClashState(facing=NE, braced=false, hunterRecovery=0, wolfPhase=RECOVERING, wolfRemaining=2, jumpTarget=null, stepTarget=null, flankUsed=true, noRoute=false, randomCursor=1, bite=false, contactGuard=11, profile=V2)
+  stop=HUNTER_READY control=AFTER_PLAYBACK mode=TACTICAL->TACTICAL battle=ONGOING
+V2_P5_SMOKE_OK G03/G06/G10/G14 phases/log/input-gate/resize
+TRACE файл /home/darvell/IdeaProjects/games/horror-hunter-game-app/assets/../lwjgl3/build/p6-artifacts/traces/2026-12-23T15-05-37.414185493Z-v2--4026542528460249369-92f4f37a-3d28-40dc-a949-40dc57c7b1bb.trace
+COMPACT v2 seed=-4026542528460249369 q0 BRACE база 6q направление=N
+Начало H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=3.0, y=0.0} HP 6/4
+q0 Охотник · Поворот [TURN_STARTED]
+q2 Волк · Волк прыгнул [LEAP_LAUNCHED]
+q4 Охотник · Поворот завершён [TURN_COMPLETED]; Волк · Контакт прыжка [LEAP_CONTACT] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]; Охотник · Ожидание восстановления [BRACE_WAITING_RECOVERY]
+q6 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Охотник · Подготовка рогатины [BRACE_PREPARATION_STARTED]
+q8 Охотник · Рогатина выставлена [BRACE_READY]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+q9 Волк · Укус −1 [BITE] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]
+q11 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+Конец H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=12, profile=V2) HP 4/4 elapsed=11q HUNTER_READY · Можно действовать после показа
+COMBAT_PLAYTEST_OBSERVABILITY_SMOKE_OK screenshots=/home/darvell/IdeaProjects/games/horror-hunter-game-app/assets/../lwjgl3/build/p6-artifacts

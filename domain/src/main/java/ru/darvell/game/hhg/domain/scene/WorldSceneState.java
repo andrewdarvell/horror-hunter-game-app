@@ -7,6 +7,8 @@ import ru.darvell.game.hhg.domain.combat.timeline.CombatTimeline;
 import ru.darvell.game.hhg.domain.tactical.CellCoordinates;
 import ru.darvell.game.hhg.domain.tactical.TacticalExitResult;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult;
+import ru.darvell.game.hhg.domain.tactical.CombatObservation;
+import ru.darvell.game.hhg.domain.tactical.CombatIntent;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.Outcome;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.Kind;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.RejectionReason;
@@ -344,6 +346,44 @@ public final class WorldSceneState {
         }
     }
 
+    public CombatIntent describeIntent(Kind kind, Facing direction, CellCoordinates target) {
+        long price;
+        if (kind == Kind.ATTACK) price = attackAvailability(target) == Outcome.HIT ? 4 : 0;
+        else if (kind == Kind.MOVE) price = validateMove(target, state.hunter, state.creature) == TacticalMoveResult.SUCCESS ? 2 : 0;
+        else if (kind == Kind.BREAKOUT) {
+            if (state.mode != SceneMode.TACTICAL || breakoutRejection(target, state.hunter, state.creature) != null) return null;
+            long dx = (long)target.getX() - state.placement.getHunterCell().getX();
+            long dy = (long)target.getY() - state.placement.getHunterCell().getY();
+            price = (dx * dx + dy * dy == 4 ? 2 : 3) * QUANTA_PER_TICK;
+        } else price = spearActionQuanta(kind, direction);
+        if (price <= 0) return null;
+        long turn = 0;
+        if (state.clash != null && (kind == Kind.TURN || kind == Kind.BRACE && spearConfig.getProfile().isV2())) {
+            Facing chosen = direction == null ? state.clash.facing : direction;
+            turn = Math.multiplyExact(spearConfig.getTurnQuanta(), state.clash.facing.stepsTo(chosen));
+            direction = chosen;
+        }
+        return new CombatIntent(kind, direction, turn, price);
+    }
+
+    public CombatObservation getCombatObservation() {
+        ClashTiming c = state.clash;
+        long now = state.nowQuanta;
+        String phase = c == null ? state.biteTiming == null ? "READY"
+            : state.biteTiming.phase == Phase.PREPARING ? "BITE" : state.biteTiming.phase.name()
+            : c.wolf.getPhase() == WolfPhase.PREPARING && c.wolf.isBite() ? "BITE" : c.wolf.getPhase().name();
+        Long until = c == null ? state.biteTiming == null || state.biteTiming == BiteTiming.READY ? null
+            : state.biteTiming.deadline : c.wolf.getDeadline() == 0 ? null : c.wolf.getDeadline();
+        Long contact = c != null ? c.wolf.getLeap() == null ? null : c.wolf.getContact()
+            : "BITE".equals(phase) ? until : null;
+        return new CombatObservation(now, state.hunter.getHealth(), state.creature.getHealth(),
+            state.hunter.getPosition(), state.creature.getPosition(), c == null ? null : c.facing,
+            c != null && c.braced, state.hunter.isDefeated()?"DEFEATED":c!=null && c.braced?"BRACED":"READY",
+            null, null, state.creature.isDefeated()?"DEFEATED":phase,
+            state.creature.isDefeated()?null:until,
+            state.hunter.isDefeated() || state.creature.isDefeated()?null:contact, "");
+    }
+
     private long bracePrice(Facing from, boolean braced, Facing target) {
         if (!spearConfig.getProfile().isV2()) return braced ? 0 : spearConfig.getBraceQuanta();
         Facing destination = target == null ? from : target;
@@ -502,6 +542,7 @@ public final class WorldSceneState {
     /** Тактический расчёт использует относительные сроки до фактической остановки. */
     private final class TacticalTransition {
         private final SceneSnapshot before;
+        private final CombatObservation initialObservation;
         private final Kind kind;
         private final CellCoordinates target;
         private final long duration;
@@ -530,10 +571,12 @@ public final class WorldSceneState {
         private boolean flankFinished;
         private boolean leapResolved;
         private StopReason stopReason;
+        private String observationCause = "";
 
         private TacticalTransition(SceneSnapshot before, Kind kind, CellCoordinates target, Facing direction,
                                    long duration) {
             this.before = before;
+            initialObservation = getCombatObservation();
             this.kind = kind;
             this.target = target;
             directedBrace = kind == Kind.BRACE && before.clash != null && spearConfig.getProfile().isV2();
@@ -833,6 +876,8 @@ public final class WorldSceneState {
                     || ordinaryBite && (kind == Kind.ATTACK || kind == Kind.BREAKOUT));
             if (survives) return;
             interrupted = true;
+            observationCause = (ordinaryBite ? "BITE" : "LEAP_CONTACT/HIT")
+                + (hunter.isDefeated() ? " / смерть" : "") + " / " + braceStage;
             record(kind == Kind.BREAKOUT ? EventType.BREAKOUT_INTERRUPTED : EventType.ACTION_INTERRUPTED);
             braceStage = BraceStage.NONE;
         }
@@ -877,7 +922,7 @@ public final class WorldSceneState {
         }
 
         private void record(EventType type) {
-            if (before.clash == null) events.add(new Event(type, offset));
+            if (before.clash == null) events.add(new Event(type, offset, observation()));
             else recordClashFact(type, offset, Collections.emptyList(), null, 0, 0);
         }
 
@@ -894,7 +939,37 @@ public final class WorldSceneState {
             long now = Math.addExact(before.nowQuanta, offset);
             clashFacts.add(new ClashFact(type, offset, clashTiming().view(now, Math.max(0, hunterRecovery - offset), spearConfig.getProfile().getId()),
                 motionStart, route, contact, hunterDuration, wolfDuration, contactIndex,
-                hunter.getHealth(), creature.getHealth(), braceStage));
+                hunter.getHealth(), creature.getHealth(), braceStage, observation()));
+        }
+
+        private Long observedAt(long relative) {
+            if (relative < offset || relative > Long.MAX_VALUE - before.nowQuanta) return null;
+            return before.nowQuanta + relative;
+        }
+
+        private CombatObservation observation() {
+            long now = Math.addExact(before.nowQuanta, offset);
+            boolean dead = hunter.isDefeated();
+            String hPhase = dead ? "DEFEATED" : braceStage != BraceStage.NONE ? braceStage.name()
+                : !interrupted && offset < duration ? kind.name() : braced ? "BRACED" : "READY";
+            Long hUntil = dead || interrupted ? null : braceStage == BraceStage.WAITING_RECOVERY
+                ? observedAt(hunterRecovery) : braceStage != BraceStage.NONE ? observedAt(stageDeadline)
+                : offset < duration ? observedAt(duration) : braced && guardStart >= 0
+                    && guardStart <= Long.MAX_VALUE - spearConfig.getGuardLimitQuanta()
+                    ? observedAt(guardStart + spearConfig.getGuardLimitQuanta()) : null;
+            String wPhase = creature.isDefeated() ? "DEFEATED" : wolf == null
+                ? bite == null ? "READY" : bite.phase == Phase.PREPARING ? "BITE" : bite.phase.name()
+                : wolf.getPhase() == WolfPhase.PREPARING && wolf.isBite() ? "BITE" : wolf.getPhase().name();
+            Long wUntil = creature.isDefeated() ? null : wolf == null
+                ? bite == null || bite == BiteTiming.READY ? null : observedAt(bite.deadline)
+                : wolf.getDeadline() == 0 ? null : wolf.getDeadline();
+            Long contact = dead || creature.isDefeated() ? null : wolf == null
+                ? bite != null && bite.phase == Phase.PREPARING ? wUntil : null
+                : wolf.getLeap() == null ? null : wolf.getContact();
+            return new CombatObservation(now, hunter.getHealth(), creature.getHealth(), hunter.getPosition(),
+                creature.getPosition(), facing, braced, hPhase, hUntil,
+                !dead && hunterRecovery > offset ? observedAt(hunterRecovery) : null, wPhase, wUntil, contact,
+                observationCause);
         }
 
         private ClashTiming clashTiming() {
@@ -951,7 +1026,7 @@ public final class WorldSceneState {
                 before.hunter.getHealth(), hunter.getHealth(), before.creature.getHealth(), creature.getHealth(),
                 offset, before.biteView(), bite == null ? null : bite.viewAt(offset), events,
                 kind, lateBlock, duration, before.hunter.getPosition(), hunter.getPosition(),
-                before.mode, mode, facts, before.nowQuanta);
+                before.mode, mode, facts, before.nowQuanta, initialObservation);
             return new SceneSnapshot(hunter, creature, mode, now, scheduled, result, detected, engaged, clash);
         }
     }

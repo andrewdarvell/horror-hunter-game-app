@@ -63,6 +63,12 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         }
     }
 
+    private DesktopCombatTrace trace;
+    private CombatDebugLog.Mode logMode=CombatDebugLog.Mode.COMPACT;
+    private boolean playbackDebug;
+    private double quantumSeconds=.25;
+    private java.nio.file.Path traceDirectory=java.nio.file.Paths.get(System.getProperty("user.home"),".horror-hunter","playtest","traces");
+
     private final boolean manual;
     private FirstScreen screen;
     private FitViewport viewport;
@@ -88,6 +94,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     private void reset() {
         if (randomSeed) launchSeed = new java.util.Random().nextLong();
         System.out.println("SPEAR_SEED=" + (manual ? launchSeed : scenario.seed));
+        if(trace!=null) trace.close();
         if (screen != null) screen.dispose();
         WorldGeometry geometry = scenario == Scenario.FLANK
             ? new WorldGeometry(Collections.singletonList(new StaticAabb(.9, -.1, .2, .2))) : WorldGeometry.empty();
@@ -108,8 +115,23 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         screen = new FirstScreen(scene, grid, geometry, viewport, new ShapeRenderer());
         if (manual) {
             final long seed = launchSeed;
-            screen.setCombatDebugSink(result -> System.out.print(
-                CombatDebugLog.format(config.getProfile().getId().name(), seed, result)));
+            trace=new DesktopCombatTrace(traceDirectory,config.getProfile().getId().name(),seed,logMode,
+                "H="+hunter.getPosition()+" HP="+hunter.getHealth()+"/"+hunter.getMaxHealth()
+                +" W="+wolf.getPosition()+" HP="+wolf.getHealth()+"/"+wolf.getMaxHealth()
+                +" geometry="+geometry.getObstacles().stream().map(o -> o.getX()+","+o.getY()+","+o.getWidth()+","+o.getHeight()).collect(Collectors.joining(";"))+" config="+config.getProfile().getId()
+                +" turn="+config.getTurnQuanta()+" brace="+config.getBraceQuanta()
+                +" prepare="+config.getPreparationQuanta()+" flight="+config.getFlightQuanta()
+                +" warning="+config.getProfile().getWarning()+" wolfStep="+config.getWolfStepQuanta()
+                +" lower="+config.getLowerQuanta()+" guard="+config.getGuardLimitQuanta()
+                +" reach="+config.getMinReachCells()+"/"+config.getMaxReachCells()+" angle="+config.getHalfAngleDegrees()
+                +" grid="+grid.getOriginX()+","+grid.getOriginY()+","+grid.getCellSize()
+                +" weights="+config.getWeights().getOutcomes()
+                +" consequences="+Arrays.stream(Result.values()).map(r -> r+"="+config.getProfile().consequence(r)).collect(Collectors.joining(";"))
+                +" bite="+config.getProfile().bite(true)+"/"+config.getProfile().bite(false), System.out::print);
+            screen.setCombatDebugSink(trace);
+            screen.setCombatModeSink(trace::modeChanged);
+            screen.configurePlaytest(playbackDebug,true);
+            screen.setVisualQuantumSeconds(quantumSeconds);
         }
         screen.show();
         screen.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -263,7 +285,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     }
 
     private void confirmAttack() {
-        click(viewport.getScreenX() + 10, Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight() + 10);
+        click(viewport.getScreenX() + 10, Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10);
     }
 
     private void click(int x, int y) {
@@ -289,16 +311,33 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     }
 
     @Override public void resize(int width, int height) { if (screen != null) screen.resize(width, height); }
-    @Override public void dispose() { if (screen != null) screen.dispose(); }
+    @Override public void dispose() { if(trace!=null) trace.close(); if (screen != null) screen.dispose(); }
 
     public static void main(String[] args) {
+        java.util.List<String> selectors=new java.util.ArrayList<>();
+        CombatDebugLog.Mode logMode=CombatDebugLog.Mode.COMPACT;
+        boolean debug=false;
+        double quantum=.25;
+        java.nio.file.Path directory=java.nio.file.Paths.get(System.getProperty("user.home"),".horror-hunter","playtest","traces");
+        for(String arg:args) {
+            if(arg.startsWith("--visual-quantum-ms=")) quantum=Double.parseDouble(arg.substring(20))/1000;
+            else if(arg.equals("--playback-debug")) debug=true;
+            else if(arg.equals("--log=compact")) logMode=CombatDebugLog.Mode.COMPACT;
+            else if(arg.equals("--log=trace")) logMode=CombatDebugLog.Mode.TRACE;
+            else if(arg.startsWith("--trace-dir=")) directory=java.nio.file.Paths.get(arg.substring(12));
+            else if(arg.startsWith("--")) throw new IllegalArgumentException("Unknown option "+arg);
+            else selectors.add(arg);
+        }
+        args=selectors.toArray(new String[0]);
+        if(args.length>1) throw new IllegalArgumentException("Use one fixture selector");
+        final String selector=args.length==0?"":args[0];
         boolean regression = args.length == 1 && args[0].startsWith("regression:");
         if (regression) args[0] = args[0].substring("regression:".length());
         Scenario scenario = Scenario.REPEL;
         boolean automatedV2 = args.length == 1 && args[0].equals("v2-smoke");
         boolean manual = args.length == 1 && !automatedV2;
         if (manual) {
-            scenario = Arrays.stream(Scenario.values()).filter(value -> value.argument.equals(args[0])).findFirst()
+            scenario = Arrays.stream(Scenario.values()).filter(value -> value.argument.equals(selector.startsWith("regression:")?selector.substring(11):selector)).findFirst()
                 .orElse(Scenario.REPEL);
         } else if (args.length != 0 && !automatedV2) {
             throw new IllegalArgumentException("Use one fixture argument");
@@ -308,11 +347,12 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         configuration.setWindowedMode(800, 600);
         configuration.disableAudio(true);
         BoarSpearWolfClashSmoke app = new BoarSpearWolfClashSmoke(scenario, manual);
+        app.quantumSeconds=quantum; app.logMode=logMode; app.playbackDebug=debug; app.traceDirectory=directory;
         app.manualV2 = automatedV2 || (manual && !regression);
         app.manualMelee = manual && args[0].equals("melee");
         app.randomSeed = manual && args[0].equals("random");
         app.launchSeed = app.manualMelee ? 0 : scenario.seed;
-        if (manual && !app.randomSeed && !app.manualMelee && Arrays.stream(Scenario.values()).noneMatch(v -> v.argument.equals(args[0]))) {
+        if (manual && !app.randomSeed && !app.manualMelee && Arrays.stream(Scenario.values()).noneMatch(v -> v.argument.equals(selector.startsWith("regression:")?selector.substring(11):selector))) {
             app.launchSeed = Long.parseLong(args[0]);
         }
         new Lwjgl3Application(app, configuration);

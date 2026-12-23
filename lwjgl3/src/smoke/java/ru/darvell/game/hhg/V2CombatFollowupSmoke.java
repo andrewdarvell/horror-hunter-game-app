@@ -134,7 +134,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
             world(wolf.getX(), wolf.getY());
             check(screen.hasSelectedTarget(), "Attack target");
             click(viewport.getScreenX() + 10,
-                Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight() + 10);
+                Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10);
         } else {
             int moveIndex = command <= 4 ? command - 1 : command <= 7 ? command - 2 : command - 3;
             int[] move = MOVES[moveIndex];
@@ -260,7 +260,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
 
     private void pressBlockedInput() {
         Gdx.input.getInputProcessor().touchDown(viewport.getScreenX() + 10,
-            Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight() + 10,
+            Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10,
             0, Input.Buttons.LEFT);
     }
 

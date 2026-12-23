@@ -22,6 +22,32 @@ import ru.darvell.game.hhg.domain.world.WorldPosition;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpearClashPointerTest extends TacticalPointerTest {
+    @Test void longWaitFightKeepsBoundedHistoryAndAcceptsOnlyFreshCommands() {
+        WorldGeometry geometry=WorldGeometry.empty(); WorldPosition wolf=new WorldPosition(12.5,.5);
+        WorldSceneState scene=new WorldSceneState(new HunterState(new WorldPosition(.5,.5),1,.4,6),
+            new CreaturePatrolState(Arrays.asList(wolf,wolf.translate(1,0)),
+                new CreatureBehaviorConfig(1,1,1,1,1,2,1.2,10),.4,geometry,4),grid,geometry,
+            new SpearClashConfig(Facing.E,3,2,100000,2,100000,35,35,30,SpearCombatProfile.v2()));
+        scene.enterTactical(); scene.trySpearAction(Kind.BRACE,null);
+        FirstScreen screen=screen(scene); final int[] blocks={0};
+        screen.setCombatDebugSink(r->blocks[0]++); screen.show(); ready(screen);
+        try {
+            for(int i=0;i<250;i++) {
+                long before=scene.getTacticalTimeQuanta();
+                click(screen,0); assertEquals(before,scene.getTacticalTimeQuanta());
+                click(screen,0); assertTrue(screen.isBusy());
+                assertTrue(scene.getLastResolution().getClash().getTimeline().isEmpty());
+                while(!screen.combatPlayback().complete()) screen.stepPlayback();
+                assertEquals(before+8,scene.getTacticalTimeQuanta());
+            }
+            assertEquals(250,blocks[0]);
+            assertEquals(200,screen.combatHistory().size());
+            assertTrue(screen.combatHistory().removed()>0);
+            assertEquals(6,scene.getHunterHealth()); assertEquals(0,scene.getSpearClashState().getRandomCursor());
+            screen.combatHistory().scroll(-1); screen.combatHistory().latest();
+            assertEquals(0,screen.combatHistory().unread());
+        } finally { screen.hide(); }
+    }
     private WorldSceneState clash(int wolfHp) {
         WorldGeometry geometry = WorldGeometry.empty();
         WorldPosition wolf = new WorldPosition(3.5, .5);
@@ -64,7 +90,7 @@ class SpearClashPointerTest extends TacticalPointerTest {
         button(screen, 0, 1);
         assertEquals("", screen.spearPreviewText());
         button(screen, 0, 0);
-        assertTrue(screen.spearPreviewText().contains("Прорвался вплотную"));
+        assertTrue(screen.spearPreviewText().contains("База 2q"));
         assertEquals(0, scene.getSpearClashState().getRandomCursor());
         button(screen, 0, 0);
         assertEquals(0, scene.getTacticalTimeQuanta());
@@ -102,7 +128,7 @@ class SpearClashPointerTest extends TacticalPointerTest {
         ready(screen);
         try {
             click(screen, 0);
-            assertTrue(screen.spearPreviewText().contains("Прорвался вплотную"));
+            assertTrue(screen.spearPreviewText().contains("База 2q"));
             for (int i = 0; i < 40; i++) tick(screen, delta);
             assertEquals(0, scene.getTacticalTimeQuanta());
             assertEquals(0, scene.getSpearClashState().getRandomCursor());
@@ -167,11 +193,11 @@ class SpearClashPointerTest extends TacticalPointerTest {
         assertEquals(0, scene.getTacticalTimeQuanta());
         down(0, 1);
         up();
-        assertTrue(screen.spearPreviewText().contains("4 кв."));
+        assertTrue(screen.spearPreviewText().contains("База 4q"));
         screen.pause();
         assertEquals("", screen.spearPreviewText());
         click(screen, 0);
-        assertTrue(screen.spearPreviewText().contains("Прорвался вплотную"));
+        assertTrue(screen.spearPreviewText().contains("База 2q"));
         scene.tryMoveHunterTo(new CellCoordinates(0, 1));
         click(screen, 0);
         assertEquals(2, scene.getTacticalTimeQuanta());
@@ -352,7 +378,7 @@ class SpearClashPointerTest extends TacticalPointerTest {
                 button(screen, 0, 1);
                 assertEquals("", screen.spearPreviewText());
                 click(screen, 0);
-                assertTrue(screen.spearPreviewText().contains("Ожидание завершено"));
+                assertTrue(screen.spearPreviewText().contains("База 8q"));
                 assertEquals(2, scene.getTacticalTimeQuanta());
                 assertTrue(log.isEmpty());
                 click(screen, 0);

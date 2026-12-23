@@ -1,0 +1,8 @@
+gradle.projectsEvaluated {
+ def desktop=gradle.rootProject.project(':lwjgl3')
+ desktop.tasks.register('p6ReferenceTrace', JavaExec) {
+  dependsOn desktop.tasks.named('compileCombatRhythmSmoke')
+  classpath=desktop.sourceSets.main.runtimeClasspath + desktop.files(desktop.layout.buildDirectory.dir('classes/smoke'))
+  mainClass='ru.darvell.game.hhg.domain.scene.P6ReferenceTrace'
+ }
+}

@@ -28,18 +28,26 @@ public final class TacticalAttackResult {
     public static final class Event {
         private final EventType type;
         private final long offsetQuanta;
+        private final CombatObservation observation;
         public Event(EventType type, int offset) {
             this(type, Math.multiplyExact((long) offset, 2));
         }
         public Event(EventType type, long offsetQuanta) {
+            this(type, offsetQuanta, null);
+        }
+        public Event(EventType type, long offsetQuanta, CombatObservation observation) {
+            this.observation = observation;
             if (type == null || offsetQuanta < 1) throw new IllegalArgumentException("Invalid event");
             this.type = type;
             this.offsetQuanta = offsetQuanta;
         }
+        public CombatObservation getObservation() { return observation; }
         public EventType getType() { return type; }
         public int getOffset() { return wholeTicks(offsetQuanta); }
         public long getOffsetQuanta() { return offsetQuanta; }
     }
+    private final CombatObservation initialObservation;
+    public CombatObservation getInitialObservation() { return initialObservation; }
     private final Kind kind;
     private final RejectionReason rejectionReason;
     private final long plannedDurationQuanta;
@@ -69,6 +77,7 @@ public final class TacticalAttackResult {
         int hunterHealth;
         int wolfHealth;
         BraceStage braceStage;
+        CombatObservation observation;
 
         public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
                          List<WorldPosition> route, SpearClashState.Result contact,
@@ -81,6 +90,15 @@ public final class TacticalAttackResult {
                          List<WorldPosition> route, SpearClashState.Result contact,
                          long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
                          BraceStage braceStage) {
+            this(type, offset, state, motionStart, route, contact, hunterRecovery, wolfRecovery,
+                contactIndex, hunterHealth, wolfHealth, braceStage, null);
+        }
+
+        public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
+                         List<WorldPosition> route, SpearClashState.Result contact,
+                         long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
+                         BraceStage braceStage, CombatObservation observation) {
+            this.observation = observation;
             this.braceStage = braceStage;
             this.contactIndex = contactIndex;
             this.hunterHealth = hunterHealth;
@@ -167,6 +185,18 @@ public final class TacticalAttackResult {
                                Kind kind, RejectionReason rejectionReason, long plannedDurationQuanta,
                                WorldPosition positionBefore, WorldPosition positionAfter, SceneMode modeBefore,
                                SceneMode modeAfter, ClashFacts clash, long startQuanta) {
+        this(outcome, hunterBefore, hunterAfter, creatureBefore, creatureAfter, durationQuanta,
+            biteBefore, biteAfter, events, kind, rejectionReason, plannedDurationQuanta, positionBefore,
+            positionAfter, modeBefore, modeAfter, clash, startQuanta, null);
+    }
+
+    public TacticalAttackResult(Outcome outcome, int hunterBefore, int hunterAfter,
+                               int creatureBefore, int creatureAfter, long durationQuanta,
+                               PrototypeBiteState biteBefore, PrototypeBiteState biteAfter, List<Event> events,
+                               Kind kind, RejectionReason rejectionReason, long plannedDurationQuanta,
+                               WorldPosition positionBefore, WorldPosition positionAfter, SceneMode modeBefore,
+                               SceneMode modeAfter, ClashFacts clash, long startQuanta, CombatObservation initialObservation) {
+        this.initialObservation = initialObservation;
         if (durationQuanta < 0 || plannedDurationQuanta < 0) throw new IllegalArgumentException("Negative duration");
         Math.addExact(startQuanta, durationQuanta);
         this.startQuanta = startQuanta;

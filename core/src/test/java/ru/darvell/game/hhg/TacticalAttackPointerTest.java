@@ -62,7 +62,7 @@ class TacticalAttackPointerTest extends TacticalPointerTest {
             new CreaturePatrolState(Arrays.asList(new WorldPosition(1.5,.5),new WorldPosition(1.5,1.5)), new CreatureBehaviorConfig(1, 4, 3, 2, 2, .01, .005, .5), .1,WorldGeometry.empty()),grid,WorldGeometry.empty());
         s.enterTactical(); return s;
     }
-    void button() { handler.touchDown(viewport.getScreenX()+10,height-viewport.getScreenY()-viewport.getScreenHeight()+10,0,Input.Buttons.LEFT); }
+    void button() { com.badlogic.gdx.math.Rectangle b=new CombatUiLayout(width,height,false,false).action(0,0,3); handler.touchDown((int)b.x+10,height-1-(int)b.y-10,0,Input.Buttons.LEFT); }
     @Test void selectionReleaseButtonBusyAndDefeat() {
         WorldSceneState scene=combat(); FirstScreen s=screen(scene); s.show(); ready(s);
         down(1,0); assertTrue(s.hasSelectedTarget()); assertEquals(0,scene.getTacticalTimeUnits());

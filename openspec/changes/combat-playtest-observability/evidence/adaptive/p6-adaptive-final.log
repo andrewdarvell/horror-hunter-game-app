@@ -1,0 +1,36 @@
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: /home/darvell/IdeaProjects/games/horror-hunter-game-app/lwjgl3/src/smoke/java/ru/darvell/game/hhg/CombatPlaytestObservabilitySmoke.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+TRACE файл /home/darvell/IdeaProjects/games/horror-hunter-game-app/lwjgl3/build/p6-artifacts/traces/2026-12-23T18-44-57.205748668Z-v2--4026542528460249369-467def09-c110-464a-b7d0-665652c85631.trace
+COMPACT v2 seed=-4026542528460249369 q0 BRACE база 6q направление=N
+Начало H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=3.0, y=0.0} HP 6/4
+q0 Охотник · Поворот [TURN_STARTED]
+q2 Волк · Волк прыгнул [LEAP_LAUNCHED]
+q4 Охотник · Поворот завершён [TURN_COMPLETED]; Волк · Контакт прыжка [LEAP_CONTACT] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]; Охотник · Ожидание восстановления [BRACE_WAITING_RECOVERY]
+q6 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Охотник · Подготовка рогатины [BRACE_PREPARATION_STARTED]
+q8 Охотник · Рогатина выставлена [BRACE_READY]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+q9 Волк · Укус −1 [BITE] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]
+q11 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+Конец H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=12, profile=V2) HP 4/4 elapsed=11q HUNTER_READY · Можно действовать после показа
+COMPACT v2 seed=-4026542528460249369 q11 ATTACK база 4q направление=null
+Начало H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} HP 4/4
+q12 Волк · Укус −1 [BITE] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]
+q14 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+q15 Охотник · Удар −1 [HIT] · ΔHP 0/-1; Волк · Укус −1 [BITE] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]
+q17 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+Конец H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=18, profile=V2) HP 2/3 elapsed=6q HUNTER_READY · Можно действовать после показа
+COMPACT v2 seed=-4026542528460249369 q17 ATTACK база 4q направление=null
+Начало H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} HP 2/3
+q18 Волк · Укус −1 [BITE] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]
+q20 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+q21 Охотник · Удар −1 [HIT] · ΔHP 0/-1; Волк · Укус −1 [BITE] HIT · ΔHP -1/0
+Конец H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=READY, wolfRemaining=0, jumpTarget=null, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=false, contactGuard=21, profile=V2) HP 0/2 elapsed=4q TERMINAL · Поражение · ввод закрыт
+TRACE файл /home/darvell/IdeaProjects/games/horror-hunter-game-app/lwjgl3/build/p6-artifacts/traces/2026-12-23T18-44-58.606525607Z-v2--4026542528460249369-ac6b1829-1212-4069-9c15-aa8a5aa255c5.trace
+COMBAT_PLAYTEST_OBSERVABILITY_SMOKE_OK screenshots=/home/darvell/IdeaProjects/games/horror-hunter-game-app/assets/../lwjgl3/build/p6-artifacts
