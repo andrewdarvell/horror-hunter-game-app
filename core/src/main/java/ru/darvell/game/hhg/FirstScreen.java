@@ -83,6 +83,10 @@ public class FirstScreen implements Screen {
     private BitmapFont hudFont;
     private final CombatHistory history = new CombatHistory();
     private CombatPlayback playback;
+    private final CombatTimeScale.Window timeWindow=new CombatTimeScale.Window();
+    private double visualQuantumSeconds=.09;
+    void setVisualQuantumSeconds(double value) { if(!isBusy() && Double.isFinite(value) && value>0) visualQuantumSeconds=value; }
+    CombatUiLayout combatLayout() { return new CombatUiLayout(Gdx.graphics.getWidth(),Gdx.graphics.getHeight(),timeScaleVisible,historyExpanded); }
     private boolean playbackDebug, timeScaleVisible, historyExpanded;
     private boolean playbackPaused, presentationPointer;
     private int dragY;
@@ -100,7 +104,7 @@ public class FirstScreen implements Screen {
             double before=playback.seconds();
             playback.step(history);
             if(transition!=null) { transition.advance(playback.seconds()-before); if(transition.isComplete()) transition=null; }
-            attackDisplay=playback.remaining();
+            attackDisplay=playback.remaining()*visualQuantumSeconds/.09;
             selectVisualPositions();
         }
     }
@@ -155,23 +159,16 @@ public class FirstScreen implements Screen {
             && y >= top && y < (long) top + viewport.getScreenHeight();
     }
 
-    private boolean inAttackButton(int x, int y) {
-        int left = viewport.getScreenX();
-        int top = Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight();
-        return selectedTarget != null && viewport.getScreenWidth() >= 48 && viewport.getScreenHeight() >= 48
-            && x >= left && x < left + Math.min(220, viewport.getScreenWidth()) && y >= top && y < top + 48;
+    private boolean inAttackButton(int x,int y) {
+        return selectedTarget!=null && contains(combatLayout().action(0,0,3),x,y);
     }
 
-    Rectangle breakoutButtonBounds() { return breakoutBounds(0, true); }
+    Rectangle breakoutButtonBounds() { return breakoutSelecting?null:breakoutBounds(0, true); }
     Rectangle breakoutCancelBounds() { return breakoutSelecting ? breakoutBounds(54, false) : null; }
     Rectangle breakoutConfirmBounds() { return breakoutSelecting ? breakoutBounds(54, true) : null; }
     private Rectangle breakoutBounds(int offset, boolean right) {
-        int width = viewport.getScreenWidth();
-        if (!pointerReady || scene.getMode() != SceneMode.TACTICAL || width < 96
-            || viewport.getScreenHeight() < offset + 48) return null;
-        int half = width / 2;
-        return new Rectangle(viewport.getScreenX() + (right ? half : 0), viewport.getScreenY() + offset,
-            Math.min(220, right ? width - half : half), 48);
+        if(!pointerReady || scene.getMode()!=SceneMode.TACTICAL) return null;
+        return combatLayout().action(right?2:1,0,3);
     }
     private boolean contains(Rectangle r, int x, int y) {
         int sy = Gdx.graphics.getHeight() - 1 - y;
@@ -195,12 +192,10 @@ public class FirstScreen implements Screen {
     Rectangle spearButtonBounds(int column) {
         SpearClashState clash = scene.getSpearClashState();
         if (!pointerReady || clash == null || scene.getMode() != SceneMode.TACTICAL || scene.getHunterHealth() == 0
-            || breakoutSelecting || viewport.getScreenHeight() < 170
+            || breakoutSelecting || Gdx.graphics.getWidth()<192
             || column == 1 && clash.getProfile() == SpearCombatProfile.Id.V2 && !clash.isBraced()
             || column == 0 && clash.isBraced() && clash.getProfile() != SpearCombatProfile.Id.V2) return null;
-        int width = viewport.getScreenWidth() / 3;
-        if (width < 64) return null;
-        return new Rectangle(viewport.getScreenX() + width * column, viewport.getScreenY() + 54, width, 48);
+        return combatLayout().action(column,1,3);
     }
 
     private Kind spearActionAt(int column) {
@@ -307,6 +302,7 @@ public class FirstScreen implements Screen {
     }
 
     private void playResolution(TacticalAttackResult result, double minimumSeconds) {
+        timeWindow.reset();
         logPublishedResolution(result);
         message = "";
         attackDisplayDuration = result.getClash() == null ? minimumSeconds
@@ -314,6 +310,7 @@ public class FirstScreen implements Screen {
         playback = new CombatPlayback(result, attackDisplayDuration);
         playback.paused=playbackPaused;
         playback.speed=playbackSpeed;
+        attackDisplayDuration *= visualQuantumSeconds/.09;
         attackDisplay = attackDisplayDuration;
         attackJustCreated = true;
         selectVisualPositions();
@@ -323,10 +320,13 @@ public class FirstScreen implements Screen {
         return SpearPlayback.combatQuanta(result.getClash(), playbackSeconds());
     }
 
-    double playbackSeconds() { return attackDisplayDuration - attackDisplay; }
+    double playbackSeconds() { return (attackDisplayDuration - attackDisplay) * .09 / visualQuantumSeconds; }
 
     int visualHealth(boolean hunter) {
         TacticalAttackResult result = scene.getLastResolution();
+        if(attackDisplay>0 && playback!=null && playback.visible()!=null && result!=null
+            && (result.getClash()==null || result.getClash().getBefore().getProfile()==SpearCombatProfile.Id.V2))
+            return hunter?playback.visible().getHunterHealth():playback.visible().getWolfHealth();
         if (attackDisplay > 0 && result != null && result.getClash() != null) {
             return SpearPlayback.health(result, playbackSeconds(), hunter);
         }
@@ -370,7 +370,7 @@ public class FirstScreen implements Screen {
             primaryDown = true;
             if(presentationDown(x,y)) { presentationPointer=true; dragY=y; return true; }
             if (inputLocked() || pointerModeChanged) return true;
-            if (!pointerReady || !insideViewport(x, y)) return true;
+            if (!pointerReady) return true;
             Rectangle modeBounds = modeButtonBounds();
             int screenY = Gdx.graphics.getHeight() - 1 - y;
             if (modeBounds != null && x >= modeBounds.x && x < modeBounds.x + modeBounds.width
@@ -410,6 +410,7 @@ public class FirstScreen implements Screen {
                 } else message = reason(result.getOutcome());
                 return true;
             }
+            if(!contains(combatLayout().field,x,y)) return true;
             CellCoordinates target = TacticalCellPicker.pick(viewport, tacticalGrid, x, y,
                 Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), pointerReady);
             if (target == null) return true;
@@ -514,6 +515,13 @@ public class FirstScreen implements Screen {
             Gdx.app.log("Tactical entry", "Entry rejected: " + outcome);
         }
         updateDebugControls();
+        if(scene.getMode()==SceneMode.TACTICAL || history.size()>0) {
+            Rectangle field=combatLayout().field;
+            viewport.setScreenBounds((int)field.x,(int)field.y,(int)field.width,Math.max(1,(int)field.height));
+            camera.viewportWidth=20;
+            camera.viewportHeight=20*Math.max(1,field.height)/Math.max(1,field.width);
+            camera.update();
+        }
         viewport.apply();
         followHunter();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) && !inputLocked()) clearSelection();
@@ -547,7 +555,7 @@ public class FirstScreen implements Screen {
                 scene.getHunterPosition(), scene.getCreaturePosition());
             transitionJustCreated = true;
         }
-        double visualDelta = safeDelta * playbackSpeed;
+        double visualDelta = safeDelta * playbackSpeed * .09/visualQuantumSeconds;
         if (playbackPaused && (attackDisplay>0 || transition!=null)) visualDelta=0;
         if (transition != null) {
             // Интервал до создания transition не относится к его первому кадру.
@@ -560,8 +568,8 @@ public class FirstScreen implements Screen {
                 attackJustCreated = false;
                 playback.advance(0,history);
             } else {
-                playback.advance(safeDelta,history);
-                attackDisplay = playback.remaining();
+                playback.advance(safeDelta*.09/visualQuantumSeconds,history);
+                attackDisplay = playback.remaining()*visualQuantumSeconds/.09;
                 if (attackDisplay == 0) showResolution(scene.getLastResolution());
             }
         }
@@ -752,6 +760,7 @@ public class FirstScreen implements Screen {
     }
 
     Rectangle modeButtonBounds() {
+        if(scene.getMode()==SceneMode.TACTICAL) return pointerReady && !breakoutSelecting?combatLayout().action(1,0,3):null;
         int width = viewport.getScreenWidth(), height = viewport.getScreenHeight();
         if (isShowingVictory() || !pointerReady || width < 48 || height < (selectedTarget == null ? 48 : 108)) return null;
         return new Rectangle(viewport.getScreenX(), viewport.getScreenY(), Math.min(width, scene.getMode() == SceneMode.TACTICAL && width >= 96 ? Math.min(MODE_BUTTON_WIDTH, width / 2) : MODE_BUTTON_WIDTH), 48);
@@ -804,7 +813,7 @@ public class FirstScreen implements Screen {
         hudBatch.begin();
         float textWidth = Math.max(1, viewport.getScreenWidth() - 8);
         Rectangle modeBounds = modeButtonBounds();
-        if (modeBounds != null) {
+        if (modeBounds != null && scene.getMode()!=SceneMode.TACTICAL && history.size()==0) {
             boolean tactical = scene.getMode() == SceneMode.TACTICAL;
             String restriction = tactical ? exitReason(scene.exitTacticalAvailability()) : "";
             hudFont.setColor(isBusy() || !restriction.isEmpty() ? Color.LIGHT_GRAY : Color.YELLOW);
@@ -886,14 +895,8 @@ public class FirstScreen implements Screen {
         hudBatch.end();
     }
 
-    private Rectangle presentationBar() {
-        return new Rectangle(viewport.getScreenX(), Gdx.graphics.getHeight()-112,
-            viewport.getScreenWidth(),48);
-    }
-    private Rectangle journalArea() {
-        Rectangle bar=presentationBar();
-        return new Rectangle(bar.x,viewport.getScreenY()+112,bar.width,Math.max(0,bar.y-viewport.getScreenY()-114));
-    }
+    private Rectangle presentationBar() { return combatLayout().debug; }
+    private Rectangle journalArea() { return combatLayout().journal; }
     private boolean presentationDown(int x,int y) {
         Rectangle bar=presentationBar();
         Rectangle screenBar=new Rectangle(bar.x,Gdx.graphics.getHeight()-bar.y-bar.height,bar.width,bar.height);
@@ -927,85 +930,123 @@ public class FirstScreen implements Screen {
     private float text(String value,float x,float y,float width) {
         return y-hudFont.draw(hudBatch,value,x,y,width,8,true).height-5;
     }
+    private String shortPhase(String phase) {
+        if(phase.equals("DEFEATED")) return "Повержен";
+        if(phase.contains("RECOVER") || phase.contains("Recovery")) return "Восст.";
+        if(phase.contains("TURN") || phase.equals("Поворот")) return "Поворот";
+        if(phase.contains("PREPAR") || phase.contains("Подготов")) return "Подгот.";
+        if(phase.contains("FLIGHT")) return "Полёт";
+        if(phase.equals("BITE")) return "Укус";
+        if(phase.equals("BRACED")) return "Стойка";
+        if(phase.equals("READY")) return "Готов";
+        return phase;
+    }
+    private void clip(Rectangle area) {
+        hudBatch.flush();
+        Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_SCISSOR_TEST);
+        com.badlogic.gdx.graphics.glutils.HdpiUtils.glScissor((int)area.x,(int)area.y,(int)area.width,(int)area.height);
+    }
+    private void unclip() { hudBatch.flush(); Gdx.gl.glDisable(com.badlogic.gdx.graphics.GL20.GL_SCISSOR_TEST); }
     private void drawCombatPresentation(float left,float top,float width) {
-        CombatObservation state=visibleObservation();
-        long now=visibleNow();
-        hudFont.getData().setScale(.8f);
-        hudFont.setColor(Color.WHITE);
-        float y=text("q"+now+" · HP "+visualHealth(true)+"/"+scene.getHunterMaxHealth()
-            +" · Волк "+visualHealth(false)+"/"+scene.getCreatureMaxHealth(),left,top,width);
-        y=text("Охотник · "+state.getHunterPhase()+" "+until(state.getHunterUntil(),now)
-            +(state.getRecoveryUntil()==null?"":" · Recovery "+until(state.getRecoveryUntil(),now)),left,y,width);
-        y=text((state.getFacing()==null?"":"Направление "+state.getFacing()+" · "+(state.isBraced()?"Стойка":"Опущена")+" · ")
-            +"Волк "+state.getWolfPhase()+" "+until(state.getWolfUntil(),now),left,y,width);
-        y=text("Контакт "+until(state.getContactAt(),now)
-            +("BITE".equals(state.getWolfPhase())?" · Укус не перехватывается рогатиной":""),left,y,width);
+        CombatUiLayout layout=combatLayout();
+        CombatObservation state=visibleObservation(); long now=visibleNow();
         CombatIntent intent=chosenIntent();
-        if(intent!=null) {
-            y=text(neutralPrice(intent)+(intent.getDirection()==null?"":" · "+intent.getDirection()),left,y,width);
-            if(!timeScaleVisible && selectedSpearAction==Kind.BRACE) y=text(spearPreviewText(),left,y,width);
-        }
-        Rectangle bar=presentationBar();
-        String[] labels={"Журнал","Шкала",playbackPaused?"Пуск":"Пауза","Пакет","x"+playbackSpeed,"К концу"};
-        for(int i=0;i<6;i++) {
-            if(i>=2 && i<=4 && !playbackDebug) continue;
-            hudFont.setColor(Color.LIGHT_GRAY);
-            text("["+labels[i]+"]",bar.x+i*bar.width/6+2,bar.y+31,bar.width/6-4);
-        }
-        Rectangle area=journalArea();
-        y=Math.min(y,bar.y-5);
-        if(timeScaleVisible) {
-            CombatTimeScale scale=CombatTimeScale.from(state,now,intent);
-            y=text("Сейчас q"+now+" -> q"+scale.end,left,y,width);
-            for(CombatTimeScale.Track track:scale.tracks) {
-                StringBuilder line=new StringBuilder(track.name);
-                for(CombatTimeScale.Segment seg:track.segments)
-                line.append(" · ").append(seg.selected?"Выбрано ":"Выполняется ").append(seg.phase).append(" q")
-                        .append(seg.start).append("–").append(seg.end);
-                if(track.segments.isEmpty()) line.append(" · Далее неизвестно");
-                y=text(line.toString(),left,y,width);
-            }
-            drawScale(scale,left,y,width);
-            y-=35;
-        }
-        hudFont.setColor(Color.CYAN);
-        String controlStatus=isBusy()?"Показ продолжается"+(playbackPaused?" · Пауза":"")
-            :state.getRecoveryUntil()!=null && state.getRecoveryUntil()>now
-                ?"Ввод закрыт: recovery ещё "+(state.getRecoveryUntil()-now)+"q"
-                :scene.getLastResolution()==null?"Выбор действия":CombatDebugLog.stop(scene.getLastResolution());
-        y=text(controlStatus,left,y,width);
-        hudFont.setColor(Color.WHITE);
-        if(history.removed()>0 || history.unread()>0)
-            y=text("Пропущено "+history.removed()+" пакетов · Новых "+history.unread(),left,y,width);
-        boolean firstPacket=true;
-        outer: for(String packet:history.visible(historyExpanded)) {
-            String[] lines=packet.split("\n",-1);
-            for(int i=firstPacket && historyExpanded?history.lineOffset():0;i<lines.length;i++) {
-                GlyphLayout layout=new GlyphLayout(hudFont,lines[i],Color.WHITE,width,8,true);
-                if(y-layout.height<area.y+5) break outer;
-                y=text(lines[i],left,y,width);
-            }
-            firstPacket=false;
-        }
         hudFont.getData().setScale(1);
-        if(!isBusy() && scene.getMode()==SceneMode.TACTICAL && scene.getHunterHealth()>0) {
-            drawSpearButtons();
-            Rectangle b=breakoutButtonBounds();
-            if(b!=null) drawModeLine("[ Прорыв ]",b,32);
-            if(breakoutSelecting) {
-                Rectangle c=breakoutConfirmBounds(),cancel=breakoutCancelBounds();
-                if(c!=null) drawModeLine("[ Подтвердить ]",c,32);
-                if(cancel!=null) drawModeLine("[ Отмена ]",cancel,32);
+        hudFont.setColor(Color.WHITE);
+        clip(layout.status);
+        float y=layout.status.y+layout.status.height-4;
+        y=text("q"+now+"  Охотник "+visualHealth(true)+"/"+scene.getHunterMaxHealth()
+            +"  Волк "+visualHealth(false)+"/"+scene.getCreatureMaxHealth(),4,y,layout.status.width-8);
+        y=text(shortPhase(state.getHunterPhase())+" "+until(state.getHunterUntil(),now)+"  "+state.getFacing()
+            +" / "+(state.isBraced()?"Стойка":"Опущена")
+            +(state.getRecoveryUntil()==null?"":"  R q"+state.getRecoveryUntil()),4,y,layout.status.width-8);
+        text("Волк "+shortPhase(state.getWolfPhase())+" "+until(state.getWolfUntil(),now)+" Контакт "+until(state.getContactAt(),now),4,y,layout.status.width-8);
+        unclip();
+        if(timeScaleVisible) {
+            CombatTimeScale scale=timeWindow.update(state,now,intent);
+            clip(layout.timeline);
+            drawScale(scale,72,layout.timeline.y+layout.timeline.height-34,layout.timeline.width-80);
+            y=layout.timeline.y+layout.timeline.height-3;
+            long span=scale.end-scale.now;
+            long step=1;
+            while(span/step>6 && step<=Long.MAX_VALUE/2) step*=2;
+            for(long q=scale.now;q<=scale.end;) {
+                float tickX=72+(float)scale.position(q)*(layout.timeline.width-80);
+                text("q"+q,Math.min(tickX,layout.timeline.width-42),y,80);
+                if(q>Long.MAX_VALUE-step) break;
+                q+=step;
             }
-            if(selectedTarget!=null) hudFont.draw(hudBatch,"[ Атаковать · 4q ]",left,top,width,8,true);
+            if(scale.contact!=null) text("Контакт q"+scale.contact,72,layout.timeline.y+16,layout.timeline.width-80);
+            if(intent!=null && intent.getKind()==Kind.BRACE) {
+                long ready=now+intent.getDurationQuanta();
+                text("Базовая готовность q"+ready,layout.timeline.width/2,layout.timeline.y+16,layout.timeline.width/2-4);
+            }
+            for(int i=0;i<scale.tracks.size();i++) {
+                CombatTimeScale.Track track=scale.tracks.get(i);
+                text(track.name,2,y-30-i*30,70);
+                for(CombatTimeScale.Segment seg:track.segments) {
+                    if(seg.parallel) continue;
+                    float x=72+(float)scale.position(seg.start)*(layout.timeline.width-80);
+                    float segmentWidth=(float)(scale.position(seg.end)-scale.position(seg.start))*(layout.timeline.width-80);
+                    String label=(seg.selected?"*":"")+shortPhase(seg.phase)+" "+seg.start+"–"+seg.end;
+                    hudFont.draw(hudBatch,label,
+                        x,y-12-i*30,0,label.length(),
+                        Math.max(1,segmentWidth),8,false,"...");
+                }
+            }
+            unclip();
         }
+        clip(layout.actions);
+        if(scene.getMode()==SceneMode.TACTICAL && scene.getHunterHealth()>0) {
+            drawSpearButtons();
+            drawModeLine(selectedTarget==null?"[ Выбрать цель ]":"[ ATTACK ]",layout.action(0,0,3),32);
+            drawModeLine(breakoutSelecting?"[ Отмена ]":"[ Выход · T ]",layout.action(1,0,3),32);
+            drawModeLine(breakoutSelecting?"[ Подтвердить ]":"[ BREAKOUT ]",layout.action(2,0,3),32);
+        }
+        unclip();
+        clip(layout.journal);
+        y=layout.journal.y+layout.journal.height-3;
+        y=text(isBusy()?"Показ"+(playbackPaused?" · Пауза":""):scene.getLastResolution()==null?"Выбор действия":CombatDebugLog.stop(scene.getLastResolution()),4,y,layout.journal.width-8);
+        if(historyExpanded && (history.removed()>0 || history.unread()>0))
+            y=text("Удалено пакетов: "+history.removed()+" · Новых: "+history.unread(),4,y,layout.journal.width-8);
+        if(intent!=null) {
+            String description=neutralPrice(intent);
+            if(!timeScaleVisible && selectedSpearAction==Kind.BRACE) description=spearPreviewText();
+            else if(!timeScaleVisible && selectedTarget!=null) description+=" · "+CombatHud.risk(scene.previewAttackCreature(selectedTarget));
+            else if(!timeScaleVisible && breakoutSelecting && breakoutTarget!=null) description+=" · "+breakoutPreviewText();
+            y=text(description,4,y,layout.journal.width-8);
+        }
+        if(historyExpanded) {
+            boolean first=true;
+            for(String packet:history.visible(true)) {
+                String[] lines=packet.split("\n",-1);
+                for(int i=first?history.lineOffset():0;i<lines.length;i++) y=text(lines[i],4,y,layout.journal.width-8);
+                first=false;
+                if(y<layout.journal.y) break;
+            }
+        }
+        unclip();
+        String[] labels={"Журнал","Шкала",playbackPaused?"Пуск":"Пауза","Пакет","x"+playbackSpeed,"К концу"};
+        clip(layout.debug);
+        for(int i=0;i<6;i++) if(i<2 || i==5 || playbackDebug) drawModeLine(labels[i],layout.debug(i),32);
+        unclip();
     }
     private void drawScale(CombatTimeScale scale,float x,float y,float width) {
         hudBatch.end();
         shapeRenderer.setProjectionMatrix(hudBatch.getProjectionMatrix());
+        double visualNow=playback!=null && !playback.complete()?playback.fractionalNow():visibleNow();
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        for(int row=0;row<scale.tracks.size();row++) for(CombatTimeScale.Segment segment:scale.tracks.get(row).segments) {
+            float begin=x+(float)scale.position(segment.start)*width;
+            double reached=Math.max(segment.start,Math.min(segment.end,visualNow));
+            float finish=x+(float)((reached-scale.now)/(double)Math.max(1,scale.end-scale.now))*width;
+            shapeRenderer.setColor(Color.DARK_GRAY);
+            shapeRenderer.rect(begin,y-row*30+(segment.parallel?8:0),Math.max(0,finish-begin),7);
+        }
+        shapeRenderer.end();
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         for(int row=0;row<scale.tracks.size();row++) {
-            float base=y-row*15;
+            float base=y-row*30;
             shapeRenderer.setColor(Color.GRAY);
             shapeRenderer.line(x,base,x+width,base);
             for(CombatTimeScale.Segment segment:scale.tracks.get(row).segments) {
@@ -1020,12 +1061,21 @@ public class FirstScreen implements Screen {
                 shapeRenderer.rect(from,base+(segment.parallel?5:0),Math.max(0,to-from),5);
             }
         }
+        double visual=playback!=null && !playback.complete()?playback.fractionalNow():visibleNow();
+        float cursor=x+(float)((visual-scale.now)/(double)Math.max(1,scale.end-scale.now))*width;
         shapeRenderer.setColor(Color.WHITE);
-        shapeRenderer.line(x,y+10,x,y-22);
+        shapeRenderer.line(cursor,y+12,cursor,y-48);
         if(scale.contact!=null) {
             shapeRenderer.setColor(Color.WHITE);
             float contact=x+(float)scale.position(scale.contact)*width;
             shapeRenderer.line(contact,y+10,contact,y-22);
+        }
+        CombatIntent selected=chosenIntent();
+        if(selected!=null && selected.getKind()==Kind.BRACE && visibleNow()<=Long.MAX_VALUE-selected.getDurationQuanta()) {
+            long ready=visibleNow()+selected.getDurationQuanta();
+            float marker=x+(float)scale.position(ready)*width;
+            shapeRenderer.setColor(Color.LIGHT_GRAY);
+            shapeRenderer.line(marker,y+10,marker,y-48);
         }
         shapeRenderer.end();
         shapeRenderer.setProjectionMatrix(camera.combined);

@@ -66,6 +66,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     private DesktopCombatTrace trace;
     private CombatDebugLog.Mode logMode=CombatDebugLog.Mode.COMPACT;
     private boolean playbackDebug;
+    private double quantumSeconds=.25;
     private java.nio.file.Path traceDirectory=java.nio.file.Paths.get(System.getProperty("user.home"),".horror-hunter","playtest","traces");
 
     private final boolean manual;
@@ -117,13 +118,20 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
             trace=new DesktopCombatTrace(traceDirectory,config.getProfile().getId().name(),seed,logMode,
                 "H="+hunter.getPosition()+" HP="+hunter.getHealth()+"/"+hunter.getMaxHealth()
                 +" W="+wolf.getPosition()+" HP="+wolf.getHealth()+"/"+wolf.getMaxHealth()
-                +" geometry="+geometry+" config="+config.getProfile().getId()
+                +" geometry="+geometry.getObstacles().stream().map(o -> o.getX()+","+o.getY()+","+o.getWidth()+","+o.getHeight()).collect(Collectors.joining(";"))+" config="+config.getProfile().getId()
                 +" turn="+config.getTurnQuanta()+" brace="+config.getBraceQuanta()
                 +" prepare="+config.getPreparationQuanta()+" flight="+config.getFlightQuanta()
-                +" warning="+config.getProfile().getWarning(), System.out::print);
+                +" warning="+config.getProfile().getWarning()+" wolfStep="+config.getWolfStepQuanta()
+                +" lower="+config.getLowerQuanta()+" guard="+config.getGuardLimitQuanta()
+                +" reach="+config.getMinReachCells()+"/"+config.getMaxReachCells()+" angle="+config.getHalfAngleDegrees()
+                +" grid="+grid.getOriginX()+","+grid.getOriginY()+","+grid.getCellSize()
+                +" weights="+config.getWeights().getOutcomes()
+                +" consequences="+Arrays.stream(Result.values()).map(r -> r+"="+config.getProfile().consequence(r)).collect(Collectors.joining(";"))
+                +" bite="+config.getProfile().bite(true)+"/"+config.getProfile().bite(false), System.out::print);
             screen.setCombatDebugSink(trace);
             screen.setCombatModeSink(trace::modeChanged);
             screen.configurePlaytest(playbackDebug,true);
+            screen.setVisualQuantumSeconds(quantumSeconds);
         }
         screen.show();
         screen.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -277,7 +285,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     }
 
     private void confirmAttack() {
-        click(viewport.getScreenX() + 10, Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight() + 10);
+        click(viewport.getScreenX() + 10, Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10);
     }
 
     private void click(int x, int y) {
@@ -309,9 +317,11 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         java.util.List<String> selectors=new java.util.ArrayList<>();
         CombatDebugLog.Mode logMode=CombatDebugLog.Mode.COMPACT;
         boolean debug=false;
+        double quantum=.25;
         java.nio.file.Path directory=java.nio.file.Paths.get(System.getProperty("user.home"),".horror-hunter","playtest","traces");
         for(String arg:args) {
-            if(arg.equals("--playback-debug")) debug=true;
+            if(arg.startsWith("--visual-quantum-ms=")) quantum=Double.parseDouble(arg.substring(20))/1000;
+            else if(arg.equals("--playback-debug")) debug=true;
             else if(arg.equals("--log=compact")) logMode=CombatDebugLog.Mode.COMPACT;
             else if(arg.equals("--log=trace")) logMode=CombatDebugLog.Mode.TRACE;
             else if(arg.startsWith("--trace-dir=")) directory=java.nio.file.Paths.get(arg.substring(12));
@@ -337,7 +347,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         configuration.setWindowedMode(800, 600);
         configuration.disableAudio(true);
         BoarSpearWolfClashSmoke app = new BoarSpearWolfClashSmoke(scenario, manual);
-        app.logMode=logMode; app.playbackDebug=debug; app.traceDirectory=directory;
+        app.quantumSeconds=quantum; app.logMode=logMode; app.playbackDebug=debug; app.traceDirectory=directory;
         app.manualV2 = automatedV2 || (manual && !regression);
         app.manualMelee = manual && args[0].equals("melee");
         app.randomSeed = manual && args[0].equals("random");

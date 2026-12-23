@@ -12,6 +12,28 @@ import ru.darvell.game.hhg.domain.world.WorldPosition;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CombatPresentationModelTest {
+    @Test void windowDoesNotSlideWithCursorAndBoundsNeverOverlap() {
+        CombatTimeScale.Window window=new CombatTimeScale.Window();
+        CombatObservation state=state(10,14L,"PREPARING",12L);
+        CombatTimeScale first=window.update(state,10,null);
+        CombatTimeScale next=window.update(state,11,null);
+        assertEquals(first.now,next.now); assertEquals(first.end,next.end);
+        assertEquals(10,next.tracks.get(1).segments.get(0).start);
+        for(int[] size:new int[][]{{800,600},{1280,720},{480,800}}) {
+            CombatUiLayout ui=new CombatUiLayout(size[0],size[1],true,true);
+            com.badlogic.gdx.math.Rectangle[] panels={ui.status,ui.timeline,ui.field,ui.actions,ui.journal,ui.debug};
+            for(int i=0;i<panels.length;i++) {
+                assertTrue(panels[i].height>0);
+                for(int j=i+1;j<panels.length;j++) assertFalse(panels[i].overlaps(panels[j]));
+            }
+            for(int row=0;row<2;row++) for(int col=0;col<3;col++) {
+                com.badlogic.gdx.math.Rectangle button=ui.action(col,row,3);
+                assertTrue(button.x>=ui.actions.x && button.x+button.width<=ui.actions.width+.001f);
+                assertTrue(button.y>=ui.actions.y && button.y+button.height<=ui.actions.y+ui.actions.height);
+                assertTrue(ui.action(col,row,3).height>=48);
+            }
+        }
+    }
     @Test void allFacingPairsPreserveBaseStagesAndTrackListCanGrow() {
         for(Facing from:Facing.values()) for(Facing to:Facing.values()) {
             long turn=from.stepsTo(to)*2;

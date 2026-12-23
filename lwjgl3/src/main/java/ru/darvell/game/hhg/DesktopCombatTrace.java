@@ -13,6 +13,16 @@ import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult;
 
 /** Локальный sink: отказ диска не выходит в симуляцию или presentation. */
 public final class DesktopCombatTrace implements Consumer<TacticalAttackResult>, AutoCloseable {
+    interface Storage {
+        void createDirectories(Path directory) throws IOException;
+        BufferedWriter open(Path file) throws IOException;
+    }
+    private static final Storage LOCAL=new Storage() {
+        public void createDirectories(Path directory) throws IOException { Files.createDirectories(directory); }
+        public BufferedWriter open(Path path) throws IOException {
+            return Files.newBufferedWriter(path,StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE);
+        }
+    };
     private final String profile;
     private final long seed;
     private final CombatDebugLog.Mode mode;
@@ -24,13 +34,17 @@ public final class DesktopCombatTrace implements Consumer<TacticalAttackResult>,
 
     public DesktopCombatTrace(Path directory,String profile,long seed,CombatDebugLog.Mode mode,
                               String initial,Consumer<String> console) {
+        this(directory,profile,seed,mode,initial,console,LOCAL);
+    }
+    DesktopCombatTrace(Path directory,String profile,long seed,CombatDebugLog.Mode mode,
+                       String initial,Consumer<String> console,Storage storage) {
         this.profile=profile; this.seed=seed; this.mode=mode; this.console=console;
         try {
-            Files.createDirectories(directory);
+            storage.createDirectories(directory);
             for(;;) {
-                path=directory.resolve(Instant.now().toString().replace(':','-')+"-"+profile+"-"+seed+"-"+UUID.randomUUID()+".trace").toAbsolutePath();
+                path=directory.resolve(Instant.now().toString().replace(':','-')+"-"+profile+"-"+seed+"-"+UUID.randomUUID()+".trace").toAbsolutePath().normalize();
                 try {
-                    writer=Files.newBufferedWriter(path,StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE);
+                    writer=storage.open(path);
                     break;
                 } catch(java.nio.file.FileAlreadyExistsException collision) { /* выбрать новое имя */ }
             }
@@ -58,8 +72,8 @@ public final class DesktopCombatTrace implements Consumer<TacticalAttackResult>,
         String trace=CombatDebugLog.format(profile,seed,result);
         if(writer!=null) try { writer.write(trace); writer.flush(); }
             catch(IOException | SecurityException error) { fail(error); }
-        console.accept(failed?trace:CombatDebugLog.format(profile,seed,result,mode));
         if(result.isHunterDefeated() || result.isCreatureDefeated()) { terminal=true; close(); }
+        console.accept(failed?trace:CombatDebugLog.format(profile,seed,result,mode));
     }
     public Path getPath() { return path; }
     @Override public void close() {

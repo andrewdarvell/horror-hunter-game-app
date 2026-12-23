@@ -20,7 +20,8 @@ class CombatHudTest extends TacticalPointerTest {
         assertTrue(CombatHud.phase(scene).contains("8 соседних"));
         down(1,0); up(); assertTrue(CombatHud.risk(scene.previewAttackCreature(new CellCoordinates(1,0))).contains("−1"));
         int top=height-viewport.getScreenY()-viewport.getScreenHeight();
-        handler.touchDown(viewport.getScreenX()+10,top+10,0,0); up();
+        com.badlogic.gdx.math.Rectangle action=s.combatLayout().action(0,0,3);
+        handler.touchDown((int)action.x+10,height-1-(int)action.y-10,0,0); up();
         PrototypeBiteState state=scene.getBiteState(); Object result=scene.getLastResolution();
         down(0,1); up(); tick(s,0); tick(s,Double.NaN); tick(s,.24);
         assertEquals(state,scene.getBiteState()); assertSame(result,scene.getLastResolution());

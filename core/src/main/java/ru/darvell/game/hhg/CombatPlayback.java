@@ -99,8 +99,14 @@ final class CombatPlayback {
     double remaining() { return Math.max(0, duration - seconds); }
     boolean complete() { return seconds >= duration && finished; }
     long now() {
+        return result.getStartQuanta()+(long)relativeQuanta();
+    }
+    double fractionalNow() {
+        return result.getStartQuanta()+relativeQuanta();
+    }
+    private double relativeQuanta() {
         double q = result.getClash() == null ? duration == 0 ? 0 : seconds / duration * result.getDurationQuanta()
             : SpearPlayback.combatQuanta(result.getClash(), seconds);
-        return result.getStartQuanta() + Math.min(result.getDurationQuanta(), (long) q);
+        return Math.min(result.getDurationQuanta(),q);
     }
 }

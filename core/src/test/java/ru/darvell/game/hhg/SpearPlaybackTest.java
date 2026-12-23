@@ -10,6 +10,78 @@ import ru.darvell.game.hhg.domain.world.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpearPlaybackTest {
+    @Test void savedPlaytestsF12AndG10KeepPublishedResultsAcrossPresentationModes() {
+        for(boolean f12:new boolean[]{true,false}) {
+            WorldSceneState scene=v2(f12?2831069550922993898L:-4026542528460249369L,new WorldPosition(3,0),6,4);
+            java.util.List<TacticalAttackResult> trace=new java.util.ArrayList<>();
+            trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+            if(f12) {
+                for(int[] move:new int[][]{{1,-1},{2,-2},{3,-3},{4,-4}}) {
+                    scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution());
+                }
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.TURN,Facing.NW));
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                for(int[] move:new int[][]{{5,-5},{4,-4}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
+                trace.add(scene.tryAttackCreature(new CellCoordinates(3,-3)));
+                for(int[] move:new int[][]{{5,-5},{6,-6}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                assertEquals(55,scene.getTacticalTimeQuanta()); assertEquals(4,scene.getHunterHealth()); assertEquals(0,scene.getCreatureHealth());
+            } else {
+                scene.tryMoveHunterTo(new CellCoordinates(0,1)); trace.add(scene.getLastResolution());
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                for(int[] move:new int[][]{{0,0},{-1,1},{-2,1},{-2,0},{-1,0},{-2,-1}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                for(int[] move:new int[][]{{-3,-2},{-4,-2}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                assertEquals(43,scene.getTacticalTimeQuanta());
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,Facing.N));
+                assertEquals(50,scene.getTacticalTimeQuanta()); assertEquals(0,scene.getHunterHealth()); assertEquals(3,scene.getCreatureHealth());
+            }
+            TacticalAttackResult published=scene.getLastResolution();
+            for(TacticalAttackResult r:trace) {
+                java.util.List<String> expected=null;
+                for(double speed:new double[]{1,.5,.25}) for(boolean stepping:new boolean[]{false,true}) {
+                    CombatPlayback cursor=new CombatPlayback(r,SpearPlayback.duration(r)); cursor.speed=speed;
+                    CombatHistory history=new CombatHistory(); cursor.advance(0,history);
+                    int guard=0;
+                    while(!cursor.complete() && guard++<20000) {
+                        if(stepping) cursor.step(history); else cursor.advance(.03,history);
+                        CombatTimeScale.from(cursor.visible(),cursor.now(),null);
+                    }
+                    assertTrue(cursor.complete());
+                    if(expected==null) expected=history.snapshot(); else assertEquals(expected,history.snapshot());
+                    for(CombatDebugLog.Mode mode:CombatDebugLog.Mode.values()) assertFalse(CombatDebugLog.format("V2",0,r,mode).isEmpty());
+                }
+            }
+            assertSame(published,scene.getLastResolution());
+        }
+    }
+    @Test void playbackMatrixProducesIdenticalPacketsAtEverySpeedAndStep() {
+        java.util.List<TacticalAttackResult> results=new java.util.ArrayList<>();
+        for(long seed:new long[]{3,1,0}) results.add(result(seed,2,false));
+        results.add(result(3,2,true));
+        results.add(v2(3,new WorldPosition(0,3),6,4).trySpearAction(TacticalAttackResult.Kind.BRACE,Facing.N));
+        for(TacticalAttackResult r:results) {
+            java.util.List<String> expected=null;
+            for(double speed:new double[]{1,.5,.25}) for(boolean step:new boolean[]{false,true}) {
+                CombatPlayback cursor=new CombatPlayback(r,SpearPlayback.duration(r));
+                cursor.speed=speed;
+                CombatHistory history=new CombatHistory();
+                cursor.paused=true; cursor.advance(100,history);
+                assertEquals(r.getStartQuanta(),cursor.now());
+                cursor.paused=false;
+                int guard=0;
+                while(!cursor.complete() && guard++<10000) {
+                    if(step) cursor.step(history); else cursor.advance(.013,history);
+                }
+                assertTrue(cursor.complete());
+                java.util.List<String> actual=history.snapshot();
+                if(expected==null) expected=actual; else assertEquals(expected,actual);
+                assertEquals(r.getEndQuanta(),cursor.now());
+            }
+        }
+    }
     private TacticalAttackResult result(long seed, int wolfHp, boolean side) {
         WorldGeometry geometry = WorldGeometry.empty();
         WorldPosition wolf = side ? new WorldPosition(0, 3) : new WorldPosition(3, 0);

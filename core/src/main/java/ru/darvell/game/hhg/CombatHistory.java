@@ -40,6 +40,7 @@ final class CombatHistory {
         return Collections.unmodifiableList(new ArrayList<>(packets.subList(start, packets.size())));
     }
     int size() { return packets.size(); }
+    List<String> snapshot() { return Collections.unmodifiableList(new ArrayList<>(packets)); }
     long removed() { return removed; }
     int unread() { return unread; }
 }

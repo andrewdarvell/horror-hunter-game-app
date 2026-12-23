@@ -6,7 +6,7 @@
 
 ## Выполненные проверки
 
-- JUnit: 274 domain, 78 core, ошибок нет. Новые проверки охватывают cursor/paused step/повторный render, compact formatter, 64 пары Facing, общий масштаб трёх дорожек, границу Long.MAX_VALUE и ограничение истории.
+- JUnit: 274 domain, 82 core, ошибок нет. Новые проверки охватывают cursor/paused step/повторный render, compact formatter, 64 пары Facing, общий масштаб трёх дорожек, границу Long.MAX_VALUE и ограничение истории.
 - Семь прежних Desktop smoke прошли через X11: combatRhythm, tacticalBreakout, creaturePursuit, boarSpearWolfClash, spearWolfV2, v2Melee, v2CombatFollowup. Их лог — `evidence/desktop-check.log`.
 - Новый Desktop smoke прошёл через X11: реальный pointer выбора и подтверждения BRACE N, пауза/step, неизменность времени и cursor домена, resize 800×600 → 480×800, TRACE-файл.
 - APK собран: `android/build/outputs/apk/debug/android-debug.apk`. Проверка touch на физическом Android не выполнялась.
@@ -21,11 +21,11 @@
 
 ## Незакрытая приёмка
 
-Нужны полные P6 replay F12/G10 на всех сочетаниях скорости, pause/step, COMPACT/TRACE и шкалы; сравнение с зафиксированной базой #67 по всем значениям. Существующий regression smoke сам по себе не доказывает H15/H25.
+Полные F12 и G10 проверены в core replay-матрице ×1/×0.5/×0.25 и step: опубликованные результаты и история пакетов совпадают, F12 завершается q55 HP 4/0, G10 — q50 HP 0/3. Остаётся расширенная ordinary-матрица с теми же UI-переключателями и отдельная сверка всех наблюдаемых полей с базой #67.
 
-Нужны автоматические fault-injection проверки create/open/write/flush/close/collision Desktop writer, проверка полного начального снимка и жизненного цикла файлов при restart/re-entry. Текущий writer использует случайное уникальное имя с CREATE_NEW; искусственные отказы ещё не покрыты.
+Fault-injection create/open/write/flush/close/collision проверен production smoke; каждый accepted result даёт один console-блок, отказ не меняет опубликованный результат. Два реальных файла с одним seed имеют разные пути; предыдущий файл не изменяется. Exit/re-entry пишет маркеры в текущий файл. Заголовок manual launcher дополнен геометрией, grid, весами и последствиями профиля.
 
-Нужны проверка длинного журнала после победы/поражения, всех вариантов pointer ownership в portrait и исправление возможного пересечения выбора ATTACK с постоянным HUD. Проверка 200 пакетов модели не заменяет эти UI-сценарии.
+Общий CombatUiLayout разделяет статусы, ось, поле, actions, journal и debug; ATTACK вынесен из HUD, bounds используются для pointer/clipping. Реальный smoke проверяет поражение и прокрутку после него в portrait. Ещё нужны длинная история с wrapped строками, отдельная UI-проверка победы с раскрытым журналом и полный набор ATTACK/BREAKOUT на всех размерах.
 
 Нужны окончательные отметки готовности/границ на шкале, проверка текстовой доступности всех стадий и устранение любого clipping длинных пакетов. Текущая прокрутка проходит по строкам событий; wrapped строки ещё требуют отдельной проверки.
 
@@ -45,3 +45,16 @@ env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 ./gradlew \
 OPENSPEC_TELEMETRY=0 /tmp/hhg-p5-openspec/node_modules/.bin/openspec validate --changes --strict --no-interactive
 OPENSPEC_TELEMETRY=0 /tmp/hhg-p5-openspec/node_modules/.bin/openspec validate --all --strict --no-interactive
 ```
+
+
+## Уточнение по ручному playtest владельца
+
+Добавлены стабильное начало временного окна и сохранение начала сегментов между раскрытыми пакетами, дробный cursor, пройденная часть, деления q, маркеры контакта/базовой готовности. Следующий план AI по-прежнему не поступает в модель шкалы. Параллельное recovery имеет отдельную полосу. Показ HP v2/ordinary привязан к пакету для устранения расхождения из-за округления секунд на контакте.
+
+Manual Desktop: 250 мс/q по умолчанию, `--visual-quantum-ms=90` для прежнего темпа. Множители playback сохраняются. Результаты симуляции не используют этот параметр.
+
+Новые кадры: `evidence/layout-01-scale-selected.png`, `layout-02-step-history.png`, `layout-03-portrait-journal.png`, `layout-04-contact-landscape.png`, `layout-05-completed-portrait.png`, `layout-06-completed-wide.png`, `layout-07-terminal-wide.png`, `layout-08-terminal-portrait-scrolled.png`.
+
+Checklist: 2/14 полностью закрыты (debug playback и Desktop writer). Остальные задачи не считаются выполненными только на основании компиляции или частичных сценариев. Техническая приёмка H01–H25 не завершена, PR остаётся draft.
+
+Проверен длинный бой через production pointer: 250 подтверждённых WAIT, один console sink на команду, 200 пакетов в памяти, счётчик удалённых, неизменные HP и RNG cursor. Прогон после layout: `evidence/p6-checked-current.log`; отдельные terminal/long-history проверки — соответствующие логи evidence.

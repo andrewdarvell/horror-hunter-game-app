@@ -59,12 +59,14 @@ class TacticalExitPointerTest extends TacticalPointerTest {
             handler.touchDown(x,y,0,Input.Buttons.LEFT);up();
             assertEquals(SceneMode.EXPLORATION,scene.getMode());
             scene.enterTactical();
+            ready(screen);
             down(5,0);up();assertTrue(screen.hasSelectedTarget());
-            handler.touchDown(x,y,0,Input.Buttons.LEFT);up();
+            handler.touchDown(10,10,0,Input.Buttons.LEFT);up();
             assertEquals(SceneMode.TACTICAL,scene.getMode());
-            assertFalse(screen.hasSelectedTarget(),"Outside-button click must reach map handling");
+            assertTrue(screen.hasSelectedTarget(),"Панель не должна пропускать pointer к полю");
             assertEquals(0,scene.getTacticalTimeUnits());
             assertEquals(ru.darvell.game.hhg.domain.tactical.TacticalExitResult.SUCCESS,scene.tryExitTactical());
+            screen.pause();
             // Letterbox fields must also never activate the control.
             if (viewport.getScreenX()>0) {
                 handler.touchDown(viewport.getScreenX()-1,y,0,Input.Buttons.LEFT);up();

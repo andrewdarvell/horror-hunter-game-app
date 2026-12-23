@@ -94,6 +94,8 @@ class TacticalPointerTest {
     void up() { handler.touchUp(0,0,0,Input.Buttons.LEFT); }
     void tick(FirstScreen s,double dt) { s.updateScene(1,1,dt,false); }
     void ready(FirstScreen s) {
+        com.badlogic.gdx.math.Rectangle field=s.combatLayout().field;
+        viewport.setScreenBounds((int)field.x,(int)field.y,(int)field.width,(int)field.height);
         // Численная установка bounds заменяет только OpenGL apply в resize.
         try { java.lang.reflect.Field f=FirstScreen.class.getDeclaredField("pointerReady"); f.setAccessible(true); f.set(s,true); }
         catch(Exception e) { throw new AssertionError(e); }

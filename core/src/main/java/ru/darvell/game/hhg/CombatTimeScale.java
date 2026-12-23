@@ -8,6 +8,43 @@ import ru.darvell.game.hhg.domain.tactical.CombatObservation;
 
 /** Модель принимает только известный снимок и базовое намерение. */
 final class CombatTimeScale {
+    /** Окно сохраняет начало оси и начало стадий между раскрытыми пакетами. */
+    static final class Window {
+        private Long start;
+        private long end;
+        private CombatTimeScale previous;
+        void reset() { start=null; previous=null; }
+        CombatTimeScale update(CombatObservation state,long now,CombatIntent intent) {
+            CombatTimeScale fresh=from(state,state.getTime(),intent);
+            if(start==null) { start=now; end=fresh.end; }
+            end=Math.max(end,fresh.end);
+            List<Track> tracks=new ArrayList<>();
+            for(Track track:fresh.tracks) {
+                List<Segment> segments=new ArrayList<>();
+                for(Segment segment:track.segments) {
+                    long begin=segment.start;
+                    if(previous!=null && !segment.selected) for(Track old:previous.tracks)
+                        if(old.id.equals(track.id)) for(Segment prior:old.segments)
+                            if(prior.phase.equals(segment.phase) && prior.end==segment.end
+                                && prior.parallel==segment.parallel) begin=prior.start;
+                    segments.add(new Segment(segment.phase,begin,segment.end,segment.selected,segment.parallel));
+                }
+                if(previous!=null && intent==null) for(Track old:previous.tracks) if(old.id.equals(track.id)) {
+                    for(Segment prior:old.segments) {
+                        if(prior.selected) continue;
+                        boolean continued=false;
+                        for(Segment current:segments) if(current.phase.equals(prior.phase)
+                            && current.start==prior.start && current.parallel==prior.parallel) continued=true;
+                        if(!continued && prior.start<state.getTime()) segments.add(new Segment(prior.phase,prior.start,
+                            Math.min(prior.end,state.getTime()),false,prior.parallel));
+                    }
+                }
+                tracks.add(new Track(track.id,track.name,segments));
+            }
+            previous=new CombatTimeScale(start,fresh.contact,tracks,end);
+            return previous;
+        }
+    }
     static final class Segment {
         final String phase;
         final long start, end;
@@ -28,12 +65,15 @@ final class CombatTimeScale {
     final List<Track> tracks;
 
     CombatTimeScale(long now, Long contact,List<Track> tracks) {
+        this(now,contact,tracks,now);
+    }
+    private CombatTimeScale(long now,Long contact,List<Track> tracks,long horizon) {
         this.now=now; this.contact=contact;
         this.tracks=Collections.unmodifiableList(new ArrayList<>(tracks));
         long last = now <= Long.MAX_VALUE-8 ? now+8 : now;
         if (contact!=null) last=Math.max(last,contact);
         for (Track t:tracks) for(Segment s:t.segments) last=Math.max(last,s.end);
-        end=last;
+        end=Math.max(last,horizon);
     }
     static CombatTimeScale from(CombatObservation state,long now,CombatIntent intent) {
         List<Segment> hunter=new ArrayList<>(), wolf=new ArrayList<>();

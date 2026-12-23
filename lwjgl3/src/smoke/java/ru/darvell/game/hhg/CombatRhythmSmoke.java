@@ -75,7 +75,7 @@ public final class CombatRhythmSmoke extends ApplicationAdapter {
                 if(command[0]==0 && command[1]==0) {
                     if(!selecting) { cell(0,0); selecting=true; check(screen.hasSelectedTarget()); return; }
                     capture("risk-"+scenario);
-                    click(viewport.getScreenX()+10,Gdx.graphics.getHeight()-viewport.getScreenY()-viewport.getScreenHeight()+10);
+                    click(viewport.getScreenX()+10,Gdx.graphics.getHeight()-1-(int)screen.combatLayout().action(0,0,3).y-10);
                     selecting=false;
                 } else cell(command[0],command[1]);
                 action++;

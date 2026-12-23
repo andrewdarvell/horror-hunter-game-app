@@ -378,7 +378,10 @@ public final class WorldSceneState {
             : "BITE".equals(phase) ? until : null;
         return new CombatObservation(now, state.hunter.getHealth(), state.creature.getHealth(),
             state.hunter.getPosition(), state.creature.getPosition(), c == null ? null : c.facing,
-            c != null && c.braced, "READY", null, null, phase, until, contact, "");
+            c != null && c.braced, state.hunter.isDefeated()?"DEFEATED":c!=null && c.braced?"BRACED":"READY",
+            null, null, state.creature.isDefeated()?"DEFEATED":phase,
+            state.creature.isDefeated()?null:until,
+            state.hunter.isDefeated() || state.creature.isDefeated()?null:contact, "");
     }
 
     private long bracePrice(Facing from, boolean braced, Facing target) {
