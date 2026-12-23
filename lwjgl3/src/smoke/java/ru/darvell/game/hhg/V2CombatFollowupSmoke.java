@@ -27,7 +27,7 @@ import ru.darvell.game.hhg.domain.world.*;
 public final class V2CombatFollowupSmoke extends ApplicationAdapter {
     private static final long P5_SEED = -4026542528460249369L;
     private static final long SEED = 2831069550922993898L;
-    private static final long[] TRACE_ENDS = {8, 10, 12, 14, 16, 25, 27, 29, 33, 35, 37, 49, 55};
+    private static final long[] TRACE_ENDS = {8, 10, 12, 14, 16, 25, 27, 29, 33, 35, 37, 49, 59};
     private static final int[][] MOVES = {{1, -1}, {2, -2}, {3, -3}, {4, -4}, {5, -5}, {4, -4}, {5, -5}, {6, -6}};
     private FirstScreen screen;
     private WorldSceneState scene;
@@ -106,15 +106,19 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
             check(scene.getHunterHealth() == 4 && scene.getCreatureHealth() == 1, "F12 HP q49");
         }
         if (command == TRACE_ENDS.length) {
-            check(scene.getHunterHealth() == 4 && scene.getCreatureHealth() == 0, "F12 victory HP");
+            // P3's first side draw shifts the final saved contact to BROKE_THROUGH.
+            check(scene.getHunterHealth() == 3 && scene.getCreatureHealth() == 1, "F12 P3 HP");
+            check(scene.getCreaturePosition().equals(new WorldPosition(5, -5)), "F12 P3 landing");
+            check(scene.getLastResolution().getClash().getLastContact().getContact()
+                == SpearClashState.Result.BROKE_THROUGH, "F12 P3 outcome");
             check(blocks == 13, "F12 command count");
             check(transcript.indexOf("q=39 LEAP_MISSED") >= 0, "Missing miss");
             check(transcript.indexOf("q=43 WOLF_RECOVERY_ENDED") >= 0, "Missing recovery");
             check(transcript.indexOf("q=47 LEAP_CONTACT") >= 0, "Missing contact");
             check(transcript.indexOf("command=LOWER_SPEAR") < 0, "Unnecessary lowering");
-            capture("f12-victory");
+            capture("f12-p3-breach");
             Gdx.files.local("../lwjgl3/build/v2-followup-playtest.log").writeString(transcript.toString(), false, "UTF-8");
-            System.out.println("V2_FOLLOWUP_TRACE_OK seed=" + SEED + " q=55 HP=4/0 commands=13");
+            System.out.println("V2_FOLLOWUP_TRACE_OK seed=" + SEED + " q=59 HP=3/1 commands=13 P3");
             screen.dispose();
             scenario = 1;
             Gdx.graphics.setWindowedMode(800, 600);
@@ -212,7 +216,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
 
     private void p5Command() {
         if (scenario == 2) {
-            long[] ends = {8,10,14,16,18,20,22,24,26,32,34,36,43,50};
+            long[] ends = {8,10,14,16,18,20,22,24,26,32,34,36,43,47};
             if (command == ends.length) {
                 check(scene.getHunterHealth()==0 && scene.getCreatureHealth()==3, "G10 terminal HP");
                 check(scene.getSpearClashState().getFacing()==Facing.N, "G10 facing");

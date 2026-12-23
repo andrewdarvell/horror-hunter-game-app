@@ -290,7 +290,9 @@ class BoarSpearWolfClashTest {
         assertEquals(Result.GRAZED_PAST, result.getClash().getLastContact().getContact());
         assertEquals(0, result.getHunterAfter());
         assertEquals(0, result.getCreatureAfter());
-        assertEquals(at(-1, 1), scene.getCreaturePosition());
+        // Seed 1 now spends its second sample on the equally legal southern route.
+        assertTrue(SpearClash.sample(1, 1) >= .5);
+        assertEquals(at(-1, -1), scene.getCreaturePosition());
         assertEquals(SceneMode.TACTICAL, scene.getMode());
         assertEquals(4, scene.getTacticalTimeQuanta());
         assertEquals(0, scene.getSpearClashState().getWolfRemaining());
@@ -327,7 +329,8 @@ class BoarSpearWolfClashTest {
             assertEquals(n == 2 ? 4 : 3, contact.getWolfHealth());
             assertEquals(hunterRecovery[n], contact.getHunterRecovery());
             assertEquals(wolfRecovery[n], contact.getWolfRecovery());
-            assertEquals(1, scene.getSpearClashState().getRandomCursor());
+            assertEquals(expected[n] == Result.GRAZED_PAST ? 2 : 1,
+                scene.getSpearClashState().getRandomCursor());
             assertTrue(facts(result, BITE).isEmpty());
         }
     }
