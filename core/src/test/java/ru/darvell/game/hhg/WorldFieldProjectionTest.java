@@ -6,24 +6,50 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import java.lang.reflect.Proxy;
 import org.junit.jupiter.api.Test;
+import java.util.Arrays;
+import ru.darvell.game.hhg.domain.actor.HunterState;
+import ru.darvell.game.hhg.domain.actor.CreaturePatrolState;
+import ru.darvell.game.hhg.domain.actor.CreatureBehaviorConfig;
+import ru.darvell.game.hhg.domain.world.WorldPosition;
+import ru.darvell.game.hhg.domain.world.WorldGeometry;
 import ru.darvell.game.hhg.domain.scene.WorldSceneState;
 import ru.darvell.game.hhg.domain.tactical.CellCoordinates;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorldFieldProjectionTest extends TacticalPointerTest {
-    @Test void documentSmallExpandedFieldVisibilityBlocker() {
+    @Test void adaptiveSmallExpandedFieldShowsBodiesAndPickingRegion() {
         bounds(800,600);
-        WorldSceneState scene=scene();scene.enterTactical();FirstScreen screen=screen(scene);
-        screen.configurePlaytest(true,true);screen.show();ready(screen);
+        WorldGeometry geometry=WorldGeometry.empty();
+        WorldPosition wolf=new WorldPosition(.5,3.5);
+        WorldSceneState scene=new WorldSceneState(new HunterState(new WorldPosition(.5,.5),1,.4),
+            new CreaturePatrolState(Arrays.asList(wolf,wolf.translate(1,0)),
+                new CreatureBehaviorConfig(1,4,3,2,2,3,1.5,.5),.4,geometry),grid,geometry);
+        scene.enterTactical();FirstScreen screen=screen(scene);screen.configurePlaytest(true,true);screen.show();ready(screen);
         try {
             com.badlogic.gdx.math.Rectangle button=screen.combatLayout().debug(0);
             handler.touchDown((int)button.x+10,height-1-(int)button.y-10,0,0);up();
             screen.configureWorldViewport(width,height);
             assertEquals(86,screen.combatLayout().field.height);
-            Vector3 side=viewport.project(new Vector3(.5f,3.5f,0));
-            assertFalse(screen.combatLayout().field.contains(side.x,side.y),
-                "Блокер H13/H24: боковой участник в 3 клетках вне поля при фиксированной ширине 20");
+            for(float x:new float[]{.1f,.9f}) for(float y:new float[]{3.1f,3.9f}) {
+                Vector3 side=viewport.project(new Vector3(x,y,0));
+                assertTrue(screen.combatLayout().field.contains(side.x,side.y));
+            }
+            for(int[] cell:new int[][]{{0,1},{1,1},{-1,0},{0,-1},{0,4},{0,-4},{4,0},{-4,0}}) {
+                Vector3 p=viewport.project(new Vector3(cell[0]+.5f,cell[1]+.5f,0));
+                assertEquals(new CellCoordinates(cell[0],cell[1]),TacticalCellPicker.pick(viewport,grid,
+                    Math.round(p.x),height-Math.round(p.y),width,height,true));
+            }
+            assertEquals(1,viewport.getWorldWidth()/viewport.getScreenWidth()/(viewport.getWorldHeight()/viewport.getScreenHeight()),.0001);
         } finally { screen.hide(); }
+    }
+    @Test void adaptiveZoomNeverTightensUntilLayoutChanges() {
+        WorldFieldProjection.Adaptive scale=new WorldFieldProjection.Adaptive();
+        com.badlogic.gdx.math.Rectangle small=new com.badlogic.gdx.math.Rectangle(0,0,800,86);
+        WorldPosition h=new WorldPosition(0,0);
+        float far=scale.width(small,20,1,h,.4,h.translate(0,8),.4);
+        assertEquals(far,scale.width(small,20,1,h,.4,h.translate(0,1),.4));
+        float reset=scale.width(new com.badlogic.gdx.math.Rectangle(0,0,800,400),20,1,h,.4,h.translate(0,1),.4);
+        assertTrue(reset<far);
     }
     @Test void cellsRemainSquareAfterApplyAndAllLayoutChangesWithHidpi() {
         GL20 previous=Gdx.gl;

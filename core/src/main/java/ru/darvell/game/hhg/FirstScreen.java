@@ -84,6 +84,7 @@ public class FirstScreen implements Screen {
     private final CombatHistory history = new CombatHistory();
     private CombatPlayback playback;
     private final CombatTimeScale.Window timeWindow=new CombatTimeScale.Window();
+    private final WorldFieldProjection.Adaptive fieldScale=new WorldFieldProjection.Adaptive();
     private double visualQuantumSeconds=.09;
     void setVisualQuantumSeconds(double value) { if(!isBusy() && Double.isFinite(value) && value>0) visualQuantumSeconds=value; }
     CombatUiLayout combatLayout() { return new CombatUiLayout(Gdx.graphics.getWidth(),Gdx.graphics.getHeight(),timeScaleVisible,historyExpanded); }
@@ -1185,7 +1186,10 @@ public class FirstScreen implements Screen {
         Rectangle area=scene.getMode()==SceneMode.TACTICAL || history.size()>0
             ?new CombatUiLayout(width,height,timeScaleVisible,historyExpanded).field
             :new Rectangle(0,0,width,height);
-        WorldFieldProjection.configure(viewport,area,VIRTUAL_WIDTH);
+        float worldWidth=scene.getMode()==SceneMode.TACTICAL || history.size()>0
+            ?fieldScale.width(area,VIRTUAL_WIDTH,tacticalGrid.getCellSize(),visualHunterPosition,scene.getHunterRadius(),
+                visualCreaturePosition,scene.getCreatureRadius()):VIRTUAL_WIDTH;
+        WorldFieldProjection.configure(viewport,area,worldWidth);
     }
 
     @Override

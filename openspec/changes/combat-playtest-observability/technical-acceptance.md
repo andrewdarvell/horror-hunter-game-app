@@ -1,6 +1,6 @@
 # Техническая приёмка P6
 
-Текущий результат: **11/14 задач закрыты; готовность P6 блокирует обзор поля в малом окне**. PR #69 остаётся draft. Игровая приёмка владельца отдельно, changes не архивируются.
+Текущий результат: **14/14 задач закрыты, техническая приёмка H01–H25 завершена**. PR #69 готов к review. Игровая приёмка владельца отдельно, changes не архивируются.
 
 ## Сравнение с #67
 
@@ -33,19 +33,19 @@
 | H08–H09 | playback-матрицы, causal packets, pause/step/input gate, F17 без волчьих событий |
 | H10–H11 | victory/defeat Desktop screenshots, 250 WAIT, 200 пакетов, IDs и scroll anchor |
 | H12 | stale/preview/render/resize tests, один sink на команду, read-only model API |
-| H13 | pointer/HiDPI/layout/resize проходят; **полный обзор боковой угрозы в малом поле блокирует итоговую приёмку** |
+| H13 | pointer/HiDPI/layout/resize проходят; обзор боковой угрозы исправлен адаптивным изотропным масштабом и проверен положительной регрессией |
 | H14 | fault-injection и реальные уникальные файлы, UTF-8/flush/close, fallback без второго блока |
 | H15 | ordinary matrix, reference #67 и profile replay, исходные сроки/HP/occupancy/cursor совпадают |
 | H16–H20 | domain observation tests + time scale model, фактически раскрытые deadlines, отдельное recovery и отмена будущей подготовки |
 | H21–H23 | model принимает только наблюдение/intent; neutral previews, toggle не публикует команду, pause/resize/step tests |
-| H24 | proportions/HiDPI/3 tracks/overflow проходят; **обзор участников в малом поле требует согласованного решения** |
-| H25 | равенство reference traces и replay-матриц; полной готовности до снятия H13/H24 не заявляется |
+| H24 | proportions/HiDPI/3 tracks/overflow проходят; обзор участников исправлен согласованным адаптивным масштабом |
+| H25 | равенство reference traces и replay-матриц; H13/H24 закрыты положительными проверками обзора и picking |
 
-## Проверка видимой области — оставшийся блокер
+## Проверка видимой области — устранённый блокер
 
 800×600, timeline on, journal expanded: область поля 800×86 logical pixels. При фиксированной ширине 20 world units высота равна 2.15 world units. Центр на охотнике даёт вертикальную границу ±1.075. Волк в (0,3) радиусом .4 находится вне видимой области; доступная соседняя цель по вертикали помещается лишь частично. Изотропность верна, но обзор недостаточен.
 
-Предложено минимальное решение без изменения layout и механик: равномерно отдалять камеру лишь настолько, чтобы оба **уже видимых в playback** участника с радиусами помещались вокруг охотника. Центр, WorldFieldProjection, rendering/picking и HiDPI сохраняются. Будущие итоговые позиции scene не используются. Это предложение пока **не применено**, вопрос отправлен владельцу; ответ нужен до закрытия 2.7/3.3/3.4 и ready for review.
+Согласованное решение применено: равномерное отдаление по текущим visual positions, радиусам и половине клетки запаса, без обратного zoom в одном layout. Резерв 9×9 клеток позволяет выбирать соседей и breakout-цели. После изменения layout масштаб пересчитывается. Положительные тесты заменили прежний test блокера; Desktop кадры и логи — evidence/adaptive. В 800×600 с открытым журналом клетка около 9.56 logical pixels: touch остаётся точным и менее удобным, это UX-ограничение P6.
 
 ## Validation
 
@@ -54,10 +54,13 @@ OpenSpec 1.17.0: все active changes валидны. `--all` — 7 passed / 9 
 
 ## Последний прогон
 
-277 domain + 102 core JUnit, 0 failures/errors. В core включён воспроизводимый test текущего блокера `WorldFieldProjectionTest.documentSmallExpandedFieldVisibilityBlocker`: ожидаемая недостаточность обзора фиксируется явно, а не считается пройденным H13/H24.
+277 domain + 103 core JUnit, 0 failures/errors. WorldFieldProjectionTest проверяет включение тел с радиусами, направления, соседние клетки и breakout-цели, отсутствие обратного zoom до смены layout, project/unproject и HiDPI. Desktop smoke добавляет реальные кадры бокового участника в малом поле, выбора направления, выключения шкалы и сворачивания журнала без изменения доменных q/результата.
+
 
 Восемь Desktop smoke, `:core:classes`, `:lwjgl3:classes`, `:android:assembleDebug` прошли через X11. Лог — `evidence/acceptance/p6-acceptance-final.log`. APK: `android/build/outputs/apk/debug/android-debug.apk`. `adb devices -l` — устройств нет, Android runtime/touch не заявляется. Gradle 9.8.0, launcher JVM 25.0.5.1, daemon criteria Java 21 (gradle-daemon-jvm.properties), source/target Java 8. Версия сохранена в evidence.
 
 ```sh
 env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 ./gradlew :domain:test :core:test :core:classes :lwjgl3:classes :lwjgl3:combatRhythmSmoke :lwjgl3:tacticalBreakoutSmoke :lwjgl3:creaturePursuitSmoke :lwjgl3:boarSpearWolfClashSmoke :lwjgl3:spearWolfV2Smoke :lwjgl3:v2MeleeSmoke :lwjgl3:v2CombatFollowupSmoke :lwjgl3:combatPlaytestObservabilitySmoke :android:assembleDebug --console=plain
 ```
+
+Финальная полная регрессия адаптивной версии — evidence/adaptive/p6-ready-regression.log; расширенный production camera smoke и APK — p6-adaptive-final.log. Все восемь smoke прошли.

@@ -37,13 +37,14 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
     private DesktopCombatTrace trace;
     private int stage,wait;
     private long committedTime,committedCursor;
+    private boolean sideVisibility;
 
     @Override public void create() {
         try {
             Files.createDirectories(artifacts);
             WorldGeometry geometry=WorldGeometry.empty();
             TacticalGrid grid=new TacticalGrid(-.5,-.5,1);
-            WorldPosition wolf=new WorldPosition(3,0);
+            WorldPosition wolf=sideVisibility?new WorldPosition(0,3):new WorldPosition(3,0);
             scene=new WorldSceneState(new HunterState(new WorldPosition(0,0),1,.4,6),
                 new CreaturePatrolState(Arrays.asList(wolf,wolf.translate(1,0)),
                     new CreatureBehaviorConfig(1,1,1,1,1,2,1.2,10),.4,geometry,4),grid,geometry,
@@ -54,7 +55,7 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
             screen.configurePlaytest(true,true);
             screen.setVisualQuantumSeconds(.25);
             trace=new DesktopCombatTrace(artifacts.resolve("traces"),"v2",-4026542528460249369L,
-                CombatDebugLog.Mode.COMPACT,"fixture H=(0,0) W=(3,0) seed=-4026542528460249369",System.out::print);
+                CombatDebugLog.Mode.COMPACT,"fixture H=(0,0) W="+wolf+" seed=-4026542528460249369",System.out::print);
             screen.setCombatDebugSink(trace);
             screen.setCombatModeSink(trace::modeChanged);
             screen.show();
@@ -138,6 +139,31 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
                     break;
                 case 9:
                     capture("09-square-window.png");
+                    trace.close();screen.dispose();sideVisibility=true;
+                    Gdx.graphics.setWindowedMode(800,600);create();
+                    press(screen.combatLayout().debug(0));
+                    break;
+                case 10:
+                    WorldPosition visibleWolf=screen.getVisualCreaturePosition();
+                    for(float dx:new float[]{-.4f,.4f}) for(float dy:new float[]{-.4f,.4f}) {
+                        Vector3 body=viewport.project(new Vector3((float)visibleWolf.getX()+dx,(float)visibleWolf.getY()+dy,0));
+                        check(screen.combatLayout().field.contains(body.x,body.y),"side body clipped");
+                    }
+                    capture("10-adaptive-side-open-800x600.png");
+                    press(screen.spearButtonBounds(0));point(Facing.N);
+                    check(screen.spearPreviewText().contains("N"),"direction unavailable at adaptive scale");
+                    break;
+                case 11:
+                    capture("11-adaptive-direction-800x600.png");
+                    press(screen.combatLayout().debug(1));
+                    break;
+                case 12:
+                    capture("12-adaptive-scale-off-800x600.png");
+                    press(screen.combatLayout().debug(0));
+                    break;
+                case 13:
+                    capture("13-adaptive-journal-closed-800x600.png");
+                    check(scene.getTacticalTimeQuanta()==0 && scene.getLastResolution()==null,"layout advanced combat");
                     System.out.println("COMBAT_PLAYTEST_OBSERVABILITY_SMOKE_OK screenshots="+artifacts);
                     trace.close();
                     Gdx.app.exit();
