@@ -79,6 +79,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     private int frames;
     private boolean randomSeed;
     private boolean manualV2;
+    private boolean sideEvidence;
     private boolean manualMelee;
     private boolean biteCaptured;
     private long launchSeed;
@@ -138,6 +139,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         screen.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         screen.updateScene(0, 0, 0, true);
         stage = 0;
+        frames = 0;
         flightCaptured = contactCaptured = motionCaptured = biteCaptured = false;
     }
 
@@ -217,8 +219,8 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     }
 
     private void nextScenario() {
-        if (!manual && logMode == CombatDebugLog.Mode.TRACE && scenario == Scenario.PASS_NORTH) {
-            System.out.println("P3_SIDE_TRACE_OK north/south");
+        if (sideEvidence && scenario == Scenario.PASS_NORTH) {
+            System.out.println("P3_SIDE_EVIDENCE_OK north/south");
             Gdx.app.exit();
             return;
         }
@@ -348,7 +350,8 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         boolean regression = args.length == 1 && args[0].startsWith("regression:");
         if (regression) args[0] = args[0].substring("regression:".length());
         Scenario scenario = Scenario.REPEL;
-        boolean automatedV2 = args.length == 1 && args[0].equals("v2-smoke");
+        boolean sideEvidence = args.length == 1 && args[0].equals("p3-sides");
+        boolean automatedV2 = args.length == 1 && (args[0].equals("v2-smoke") || sideEvidence);
         boolean manual = args.length == 1 && !automatedV2;
         if (manual) {
             scenario = Arrays.stream(Scenario.values()).filter(value -> value.argument.equals(selector.startsWith("regression:")?selector.substring(11):selector)).findFirst()
@@ -363,6 +366,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         BoarSpearWolfClashSmoke app = new BoarSpearWolfClashSmoke(scenario, manual);
         app.quantumSeconds=quantum; app.logMode=logMode; app.playbackDebug=debug; app.traceDirectory=directory;
         app.manualV2 = automatedV2 || (manual && !regression);
+        app.sideEvidence = sideEvidence;
         app.manualMelee = manual && args[0].equals("melee");
         app.randomSeed = manual && args[0].equals("random");
         app.launchSeed = app.manualMelee ? 0 : scenario.seed;
