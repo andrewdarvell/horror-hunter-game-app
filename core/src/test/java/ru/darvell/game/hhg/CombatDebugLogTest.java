@@ -22,6 +22,31 @@ class CombatDebugLogTest {
         return scene;
     }
 
+    @Test void compactAndCursorDoNotMutateOrRevealFuturePackets() {
+        WorldSceneState scene=scene(6,4);
+        TacticalAttackResult r=scene.tryAttackCreature(new CellCoordinates(1,0));
+        String compact=CombatDebugLog.format("V2",0,r,CombatDebugLog.Mode.COMPACT);
+        assertTrue(compact.contains("база 4q"));
+        assertTrue(compact.contains("ΔHP"));
+        assertFalse(compact.contains(" state="));
+        CombatPlayback playback=new CombatPlayback(r,SpearPlayback.duration(r));
+        CombatHistory history=new CombatHistory();
+        playback.paused=true;
+        playback.advance(100,history);
+        assertEquals(6,playback.visible().getHunterHealth());
+        assertEquals(0,playback.now());
+        int guard=0;
+        while(!playback.complete() && guard++<100) playback.step(history);
+        assertTrue(playback.complete());
+        int size=history.size();
+        playback.step(history); playback.advance(100,history);
+        assertEquals(size,history.size());
+        assertEquals(r.getEndQuanta(),playback.now());
+        assertSame(r,scene.getLastResolution());
+        assertEquals(r.getEndQuanta(),scene.getTacticalTimeQuanta());
+        assertTrue(history.visible(true).stream().anyMatch(s->s.contains("HUNTER_READY")));
+    }
+
     @Test
     void logPreservesEveryFactOnceIncludingSharedDeadlines() {
         WorldSceneState scene = scene(6, 4);

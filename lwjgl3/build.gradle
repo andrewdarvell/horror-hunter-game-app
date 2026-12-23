@@ -271,3 +271,10 @@ tasks.register('v2CombatFollowupSmoke', JavaExec) {
   mainClass = 'ru.darvell.game.hhg.V2CombatFollowupSmoke'
   workingDir = rootProject.file('assets')
 }
+
+tasks.register('combatPlaytestObservabilitySmoke', JavaExec) {
+  dependsOn compileCombatRhythmSmoke
+  classpath = sourceSets.main.runtimeClasspath + files(layout.buildDirectory.dir('classes/smoke'))
+  mainClass = 'ru.darvell.game.hhg.CombatPlaytestObservabilitySmoke'
+  workingDir = rootProject.file('assets')
+}

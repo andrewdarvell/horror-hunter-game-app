@@ -9,6 +9,69 @@ import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.ClashFact;
 public final class CombatDebugLog {
     private CombatDebugLog() { }
 
+    public enum Mode { COMPACT, TRACE }
+
+    public static String format(String profile, long seed, TacticalAttackResult result, Mode mode) {
+        if (mode == Mode.TRACE) return format(profile, seed, result);
+        if (!result.isAccepted()) throw new IllegalArgumentException("Expected accepted result");
+        StringBuilder text = new StringBuilder("COMPACT ").append(profile).append(" seed=").append(seed)
+            .append(" q").append(result.getStartQuanta()).append(" ").append(result.getKind())
+            .append(" база ").append(result.getPlannedDurationQuanta()).append("q");
+        if (result.getClash() != null) text.append(" направление=").append(result.getClash().getTargetFacing());
+        text.append("\nНачало H=").append(result.getPositionBefore());
+        if (result.getInitialObservation()!=null) text.append(" W=").append(result.getInitialObservation().getWolfPosition());
+        text.append(" HP ").append(result.getHunterBefore()).append("/").append(result.getCreatureBefore());
+        long previous = -1;
+        int previousHunter = result.getHunterBefore(), previousWolf = result.getCreatureBefore();
+        if (result.getClash()!=null) for (ClashFact fact : result.getClash().getTimeline()) {
+            long q = result.getStartQuanta()+fact.getOffset();
+            text.append(q==previous ? "; " : "\nq"+q+" ").append(eventLine(fact.getType(),fact.getObservation(),
+                fact.getHunterHealth(),fact.getWolfHealth(),fact.getContact()==null?"":fact.getContact().name(),
+                previousHunter,previousWolf));
+            previousHunter=fact.getHunterHealth(); previousWolf=fact.getWolfHealth();
+            previous=q;
+        } else for (TacticalAttackResult.Event e : result.getEvents()) {
+            text.append("\nq").append(result.getStartQuanta()+e.getOffsetQuanta()).append(" ")
+                .append(eventLine(e.getType(),e.getObservation(),e.getObservation()==null?-1:e.getObservation().getHunterHealth(),
+                    e.getObservation()==null?-1:e.getObservation().getWolfHealth(),"",previousHunter,previousWolf));
+            if(e.getObservation()!=null) { previousHunter=e.getObservation().getHunterHealth(); previousWolf=e.getObservation().getWolfHealth(); }
+        }
+        text.append("\nКонец H=").append(result.getPositionAfter());
+        if (result.getClash()!=null) text.append(" W=").append(result.getClash().getWolfAfter())
+            .append(" ").append(result.getClash().getAfter());
+        text.append(" HP ").append(result.getHunterAfter()).append("/").append(result.getCreatureAfter())
+            .append(" elapsed=").append(result.getDurationQuanta()).append("q ").append(stop(result)).append("\n");
+        return text.toString();
+    }
+
+    static String eventLine(TacticalAttackResult.EventType type,
+                            ru.darvell.game.hhg.domain.tactical.CombatObservation observation,
+                            int hunter, int wolf, String contact) {
+        return eventLine(type,observation,hunter,wolf,contact,-1,-1);
+    }
+    static String eventLine(TacticalAttackResult.EventType type,
+                            ru.darvell.game.hhg.domain.tactical.CombatObservation observation,
+                            int hunter, int wolf, String contact, int previousHunter, int previousWolf) {
+        String actor = type.name().startsWith("WOLF") || type.name().startsWith("LEAP")
+            || type == TacticalAttackResult.EventType.BITE || type == TacticalAttackResult.EventType.BITE_MISS
+            || type == TacticalAttackResult.EventType.BITE_PREPARATION_STARTED ? "Волк" : "Охотник";
+        String line = actor + " · " + CombatHud.event(type) + " [" + type + "]" + (contact.isEmpty()?"":" "+contact);
+        if (observation!=null) {
+            if(hunter>=0 && previousHunter>=0 && (hunter!=previousHunter || wolf!=previousWolf))
+                line += " · ΔHP " + (hunter-previousHunter)+"/"+(wolf-previousWolf);
+            if ((type==TacticalAttackResult.EventType.ACTION_INTERRUPTED || type==TacticalAttackResult.EventType.BREAKOUT_INTERRUPTED))
+                line += " · причина " + observation.getCause();
+        }
+        return line;
+    }
+
+    static String stop(TacticalAttackResult r) {
+        String reason = r.getClash()==null ? "COMMAND_COMPLETED" : r.getClash().getStopReason().name();
+        return r.isHunterDefeated() ? reason+" · Поражение · ввод закрыт"
+            : r.isCreatureDefeated() ? reason+" · Победа · exploration после показа"
+            : reason+" · Можно действовать после показа";
+    }
+
     public static String format(String profile, long seed, TacticalAttackResult result) {
         if (!result.isAccepted()) throw new IllegalArgumentException("Expected an accepted resolution");
         StringBuilder log = new StringBuilder("COMBAT profile=").append(profile).append(" seed=").append(seed)
@@ -44,6 +107,14 @@ public final class CombatDebugLog {
                     log.append(" braceStage=").append(fact.getBraceStage());
                 }
                 log.append(" state=").append(fact.getState()).append('\n');
+                if(fact.getObservation()!=null) log.append("    known hunter=")
+                    .append(fact.getObservation().getHunterPhase()).append(" until=")
+                    .append(fact.getObservation().getHunterUntil()).append(" recovery=")
+                    .append(fact.getObservation().getRecoveryUntil()).append(" wolf=")
+                    .append(fact.getObservation().getWolfPhase()).append(" until=")
+                    .append(fact.getObservation().getWolfUntil()).append(" contact=")
+                    .append(fact.getObservation().getContactAt()).append(" cause=")
+                    .append(fact.getObservation().getCause()).append('\n');
                 hunterHp = fact.getHunterHealth();
                 wolfHp = fact.getWolfHealth();
             }

@@ -1,0 +1,10 @@
+COMPACT v2 seed=-4026542528460249369 q0 BRACE база 6q направление=N
+Начало H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=3.0, y=0.0} HP 6/4
+q0 Охотник · Поворот [TURN_STARTED]
+q2 Волк · Волк прыгнул [LEAP_LAUNCHED]
+q4 Охотник · Поворот завершён [TURN_COMPLETED]; Волк · Контакт прыжка [LEAP_CONTACT] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]; Охотник · Ожидание восстановления [BRACE_WAITING_RECOVERY]
+q6 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Охотник · Подготовка рогатины [BRACE_PREPARATION_STARTED]
+q8 Охотник · Рогатина выставлена [BRACE_READY]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+q9 Волк · Укус −1 [BITE] HIT · ΔHP -1/0; Охотник · Охотник восстанавливается [HUNTER_RECOVERY_STARTED]; Волк · Волк восстанавливается [WOLF_RECOVERY_STARTED]
+q11 Охотник · Охотник готов [HUNTER_RECOVERY_ENDED]; Волк · Волк готов [WOLF_RECOVERY_ENDED]; Волк · Волк готовит укус [BITE_PREPARATION_STARTED]
+Конец H=WorldPosition{x=0.0, y=0.0} W=WorldPosition{x=1.0, y=0.0} SpearClashState(facing=N, braced=false, hunterRecovery=0, wolfPhase=PREPARING, wolfRemaining=1, jumpTarget=WorldPosition{x=0.0, y=0.0}, stepTarget=null, flankUsed=false, noRoute=false, randomCursor=0, bite=true, contactGuard=12, profile=V2) HP 4/4 elapsed=11q HUNTER_READY · Можно действовать после показа
