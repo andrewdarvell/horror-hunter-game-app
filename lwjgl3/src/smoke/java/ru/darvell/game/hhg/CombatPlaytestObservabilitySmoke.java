@@ -65,6 +65,7 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
     @Override public void render() {
         try {
             screen.render(1f/60f);
+            verifyProjection();
             if(++wait<2) return;
             wait=0;
             switch(stage++) {
@@ -132,6 +133,11 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
                     break;
                 case 8:
                     capture("08-terminal-portrait-scrolled.png");
+                    Gdx.graphics.setWindowedMode(800,800);
+                    screen.resize(800,800);
+                    break;
+                case 9:
+                    capture("09-square-window.png");
                     System.out.println("COMBAT_PLAYTEST_OBSERVABILITY_SMOKE_OK screenshots="+artifacts);
                     trace.close();
                     Gdx.app.exit();
@@ -145,6 +151,17 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
         int x=Math.round(bounds.x+bounds.width/2), y=Gdx.graphics.getHeight()-Math.round(bounds.y+bounds.height/2);
         InputProcessor p=Gdx.input.getInputProcessor();
         p.touchDown(x,y,0,Input.Buttons.LEFT); p.touchUp(x,y,0,Input.Buttons.LEFT);
+    }
+    private void verifyProjection() {
+        WorldPosition hunter=screen.getVisualHunterPosition();
+        Vector3 p=viewport.project(new Vector3((float)hunter.getX(),(float)hunter.getY(),0));
+        Vector3 x=viewport.project(new Vector3((float)hunter.getX()+1,(float)hunter.getY(),0));
+        Vector3 y=viewport.project(new Vector3((float)hunter.getX(),(float)hunter.getY()+1,0));
+        check(Math.abs((x.x-p.x)-(y.y-p.y))<.02,"cell distorted after actual render/apply");
+        check(Math.abs(p.x-viewport.getScreenX()-viewport.getScreenWidth()/2f)<.02,"hunter not centered X");
+        check(Math.abs(p.y-viewport.getScreenY()-viewport.getScreenHeight()/2f)<.02,"hunter not centered Y");
+        com.badlogic.gdx.math.Vector2 world=viewport.unproject(new com.badlogic.gdx.math.Vector2(p.x,Gdx.graphics.getHeight()-p.y));
+        check(Math.abs(world.x-hunter.getX())<.001 && Math.abs(world.y-hunter.getY())<.001,"projection round trip");
     }
     private void point(Facing facing) {
         ru.darvell.game.hhg.domain.tactical.CellCoordinates cell=scene.getPlacement().getHunterCell();

@@ -58,3 +58,24 @@ Manual Desktop: 250 мс/q по умолчанию, `--visual-quantum-ms=90` д�
 Checklist: 2/14 полностью закрыты (debug playback и Desktop writer). Остальные задачи не считаются выполненными только на основании компиляции или частичных сценариев. Техническая приёмка H01–H25 не завершена, PR остаётся draft.
 
 Проверен длинный бой через production pointer: 250 подтверждённых WAIT, один console sink на команду, 200 пакетов в памяти, счётчик удалённых, неизменные HP и RNG cursor. Прогон после layout: `evidence/p6-checked-current.log`; отдельные terminal/long-history проверки — соответствующие логи evidence.
+
+
+## Исправление пропорций игрового поля
+
+Причина: viewport.apply восстанавливал camera viewport из прежнего world size FitViewport. Исправлен источник размеров, а не геометрия сетки или участников: WorldFieldProjection задаёт screen bounds и world size с одинаковым pixels/world-unit по обеим осям. Resize и переключатели layout используют тот же расчёт; followHunter сохраняет центр, TacticalCellPicker использует тот же viewport. Resize не требует OpenGL: реальные framebuffer bounds применяются в render через HdpiUtils.
+
+Основные сегменты шкалы увеличены до 18 logical pixels; recovery занимает отдельную полосу. Цвета нейтральные, сроки и combat domain не изменены.
+
+WorldFieldProjectionTest проверяет реальный viewport.apply с mock GL: 800×600, 800×800, 1280×720, 480×800, scale on/off, journal open/closed, tactical/exploration; равенство экранной клетки (0.01 logical pixel), центр, project/unproject (0.001 world unit), TacticalCellPicker и отсечение панелей. Отдельно проверяются framebuffer bounds HiDPI 2×. Production Desktop smoke проверяет изотропность и центр после настоящего render на каждом кадре.
+
+Артефакты: `evidence/proportions/800x600-selected.png`, `800x800-terminal.png`, `1280x720-completed.png`, `480x800-contact.png`, `desktop-check.log`.
+
+Команды:
+```sh
+./gradlew :core:test --console=plain
+env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 ./gradlew :domain:test :core:test :lwjgl3:combatPlaytestObservabilitySmoke :android:assembleDebug --console=plain
+```
+
+Эта регрессия не закрывает оставшиеся задачи P6; PR остаётся draft, changes не архивируются.
+
+Результат проверки регрессии: 274 domain + 88 core JUnit, 0 failures; production Desktop smoke четырёх размеров и debug APK прошли. OpenSpec 1.17.0: strict validation всех четырёх changes прошла.

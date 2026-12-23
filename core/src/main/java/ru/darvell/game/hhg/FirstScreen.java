@@ -515,13 +515,7 @@ public class FirstScreen implements Screen {
             Gdx.app.log("Tactical entry", "Entry rejected: " + outcome);
         }
         updateDebugControls();
-        if(scene.getMode()==SceneMode.TACTICAL || history.size()>0) {
-            Rectangle field=combatLayout().field;
-            viewport.setScreenBounds((int)field.x,(int)field.y,(int)field.width,Math.max(1,(int)field.height));
-            camera.viewportWidth=20;
-            camera.viewportHeight=20*Math.max(1,field.height)/Math.max(1,field.width);
-            camera.update();
-        }
+        configureWorldViewport(Gdx.graphics.getWidth(),Gdx.graphics.getHeight());
         viewport.apply();
         followHunter();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) && !inputLocked()) clearSelection();
@@ -914,6 +908,7 @@ public class FirstScreen implements Screen {
                 case 5: history.latest(); break;
                 default: break;
             }
+            if(col==0 || col==1) { configureWorldViewport(Gdx.graphics.getWidth(),Gdx.graphics.getHeight()); followHunter(); }
             return true;
         }
         Rectangle area=journalArea();
@@ -965,7 +960,7 @@ public class FirstScreen implements Screen {
         if(timeScaleVisible) {
             CombatTimeScale scale=timeWindow.update(state,now,intent);
             clip(layout.timeline);
-            drawScale(scale,72,layout.timeline.y+layout.timeline.height-34,layout.timeline.width-80);
+            drawScale(scale,72,layout.timeline.y+layout.timeline.height-42,layout.timeline.width-80);
             y=layout.timeline.y+layout.timeline.height-3;
             long span=scale.end-scale.now;
             long step=1;
@@ -983,14 +978,14 @@ public class FirstScreen implements Screen {
             }
             for(int i=0;i<scale.tracks.size();i++) {
                 CombatTimeScale.Track track=scale.tracks.get(i);
-                text(track.name,2,y-30-i*30,70);
+                text(track.name,2,y-23-i*40,70);
                 for(CombatTimeScale.Segment seg:track.segments) {
                     if(seg.parallel) continue;
                     float x=72+(float)scale.position(seg.start)*(layout.timeline.width-80);
                     float segmentWidth=(float)(scale.position(seg.end)-scale.position(seg.start))*(layout.timeline.width-80);
                     String label=(seg.selected?"*":"")+shortPhase(seg.phase)+" "+seg.start+"–"+seg.end;
                     hudFont.draw(hudBatch,label,
-                        x,y-12-i*30,0,label.length(),
+                        x,y-23-i*40,0,label.length(),
                         Math.max(1,segmentWidth),8,false,"...");
                 }
             }
@@ -1041,12 +1036,12 @@ public class FirstScreen implements Screen {
             double reached=Math.max(segment.start,Math.min(segment.end,visualNow));
             float finish=x+(float)((reached-scale.now)/(double)Math.max(1,scale.end-scale.now))*width;
             shapeRenderer.setColor(Color.DARK_GRAY);
-            shapeRenderer.rect(begin,y-row*30+(segment.parallel?8:0),Math.max(0,finish-begin),7);
+            shapeRenderer.rect(begin,y-row*40+(segment.parallel?-8:0),Math.max(0,finish-begin),segment.parallel?6:18);
         }
         shapeRenderer.end();
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         for(int row=0;row<scale.tracks.size();row++) {
-            float base=y-row*30;
+            float base=y-row*40;
             shapeRenderer.setColor(Color.GRAY);
             shapeRenderer.line(x,base,x+width,base);
             for(CombatTimeScale.Segment segment:scale.tracks.get(row).segments) {
@@ -1058,24 +1053,24 @@ public class FirstScreen implements Screen {
                 shapeRenderer.setColor(segment.selected?Color.LIGHT_GRAY:stageColor);
                 float from=x+(float)scale.position(segment.start)*width;
                 float to=x+(float)scale.position(segment.end)*width;
-                shapeRenderer.rect(from,base+(segment.parallel?5:0),Math.max(0,to-from),5);
+                shapeRenderer.rect(from,base+(segment.parallel?-8:0),Math.max(0,to-from),segment.parallel?6:18);
             }
         }
         double visual=playback!=null && !playback.complete()?playback.fractionalNow():visibleNow();
         float cursor=x+(float)((visual-scale.now)/(double)Math.max(1,scale.end-scale.now))*width;
         shapeRenderer.setColor(Color.WHITE);
-        shapeRenderer.line(cursor,y+12,cursor,y-48);
+        shapeRenderer.line(cursor,y+28,cursor,y-50);
         if(scale.contact!=null) {
             shapeRenderer.setColor(Color.WHITE);
             float contact=x+(float)scale.position(scale.contact)*width;
-            shapeRenderer.line(contact,y+10,contact,y-22);
+            shapeRenderer.line(contact,y+28,contact,y-50);
         }
         CombatIntent selected=chosenIntent();
         if(selected!=null && selected.getKind()==Kind.BRACE && visibleNow()<=Long.MAX_VALUE-selected.getDurationQuanta()) {
             long ready=visibleNow()+selected.getDurationQuanta();
             float marker=x+(float)scale.position(ready)*width;
             shapeRenderer.setColor(Color.LIGHT_GRAY);
-            shapeRenderer.line(marker,y+10,marker,y-48);
+            shapeRenderer.line(marker,y+28,marker,y-50);
         }
         shapeRenderer.end();
         shapeRenderer.setProjectionMatrix(camera.combined);
@@ -1180,12 +1175,20 @@ public class FirstScreen implements Screen {
         return origin + Math.floor((minimum - origin) / cellSize) * cellSize;
     }
 
+    /** Viewport.apply копирует world size в камеру; camera viewport отдельно не задаётся. */
+    void configureWorldViewport(int width,int height) {
+        Rectangle area=scene.getMode()==SceneMode.TACTICAL || history.size()>0
+            ?new CombatUiLayout(width,height,timeScaleVisible,historyExpanded).field
+            :new Rectangle(0,0,width,height);
+        WorldFieldProjection.configure(viewport,area,VIRTUAL_WIDTH);
+    }
+
     @Override
     public void resize(int width, int height) {
         clearSelection();
         pointerReady = width > 0 && height > 0;
         if (!pointerReady) return;
-        viewport.update(width, height, false);
+        configureWorldViewport(width,height);
         followHunter();
     }
 

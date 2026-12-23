@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 final class CombatUiLayout {
     final Rectangle status, timeline, field, actions, journal, debug;
     CombatUiLayout(int width, int height, boolean scale, boolean expanded) {
-        float statusHeight=88, scaleHeight=scale?112:0, debugHeight=48;
+        float statusHeight=88, scaleHeight=scale?132:0, debugHeight=48;
         float journalHeight=expanded?Math.min(180,height*.24f):48;
         float actionHeight=102;
         status=new Rectangle(0,height-statusHeight,width,statusHeight);

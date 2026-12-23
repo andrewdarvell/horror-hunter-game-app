@@ -1,0 +1,16 @@
+./gradlew :core:test --console=plain
+exit=0
+domain tests=274 failures/errors=0
+core tests=88 failures/errors=0
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ru.darvell.game.hhg.WorldFieldProjectionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:28:21.614Z" hostname="fedora-home" time="0.063">
+  <properties/>
+  <testcase name="fieldsSecondaryButtonsLifecycleAndResizeReadiness()" classname="ru.darvell.game.hhg.WorldFieldProjectionTest" time="0.003"/>
+  <testcase name="actualUnprojectBoundsOddRoundingCameraAndHidpi()" classname="ru.darvell.game.hhg.WorldFieldProjectionTest" time="0.002"/>
+  <testcase name="pursuitHudDoesNotConsumeMapCellNearTop()" classname="ru.darvell.game.hhg.WorldFieldProjectionTest" time="0.002"/>
+  <testcase name="pointerRouteBusyHoldCompletionAndNoReplay()" classname="ru.darvell.game.hhg.WorldFieldProjectionTest" time="0.002"/>
+  <testcase name="invalidWorldAndCellOverflowIgnored()" classname="ru.darvell.game.hhg.WorldFieldProjectionTest" time="0.002"/>
+  <testcase name="cellsRemainSquareAfterApplyAndAllLayoutChangesWithHidpi()" classname="ru.darvell.game.hhg.WorldFieldProjectionTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
