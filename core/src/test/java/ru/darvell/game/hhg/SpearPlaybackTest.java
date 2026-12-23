@@ -19,8 +19,7 @@ class SpearPlaybackTest {
                 for(int[] move:new int[][]{{1,-1},{2,-2},{3,-3},{4,-4}}) {
                     scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution());
                 }
-                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.TURN,Facing.NW));
-                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
+                trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,Facing.NW));
                 for(int[] move:new int[][]{{5,-5},{4,-4}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
                 trace.add(scene.tryAttackCreature(new CellCoordinates(3,-3)));
                 for(int[] move:new int[][]{{5,-5},{6,-6}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }

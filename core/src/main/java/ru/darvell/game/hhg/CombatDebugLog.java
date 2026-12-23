@@ -37,10 +37,14 @@ public final class CombatDebugLog {
             if(e.getObservation()!=null) { previousHunter=e.getObservation().getHunterHealth(); previousWolf=e.getObservation().getWolfHealth(); }
         }
         text.append("\nКонец H=").append(result.getPositionAfter());
+        if(result.getClash()==null && result.getInitialObservation()!=null)
+            text.append(" W=").append(result.getInitialObservation().getWolfPosition());
         if (result.getClash()!=null) text.append(" W=").append(result.getClash().getWolfAfter())
             .append(" ").append(result.getClash().getAfter());
         text.append(" HP ").append(result.getHunterAfter()).append("/").append(result.getCreatureAfter())
             .append(" elapsed=").append(result.getDurationQuanta()).append("q ").append(stop(result)).append("\n");
+        if(result.getClash()==null && result.getBiteAfter()!=null) text.append("Волк ")
+            .append(result.getBiteAfter().getPhase()).append(" остаток ").append(result.getBiteAfter().getRemainingUnits()*2L).append("q\n");
         return text.toString();
     }
 
@@ -66,7 +70,8 @@ public final class CombatDebugLog {
     }
 
     static String stop(TacticalAttackResult r) {
-        String reason = r.getClash()==null ? "COMMAND_COMPLETED" : r.getClash().getStopReason().name();
+        String reason = r.getClash()==null ? r.isHunterDefeated() || r.isCreatureDefeated()?"TERMINAL":"COMMAND_COMPLETED"
+            : r.getClash().getStopReason().name();
         return r.isHunterDefeated() ? reason+" · Поражение · ввод закрыт"
             : r.isCreatureDefeated() ? reason+" · Победа · exploration после показа"
             : reason+" · Можно действовать после показа";

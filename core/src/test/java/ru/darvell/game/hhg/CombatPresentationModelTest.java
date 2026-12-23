@@ -12,6 +12,18 @@ import ru.darvell.game.hhg.domain.world.WorldPosition;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CombatPresentationModelTest {
+    @Test void wrappedPacketScrollKeepsAnchorAndDistinctIdsAtEqualTime() {
+        CombatHistory h=new CombatHistory();h.add("q1 same");h.add("q1 same");h.add("q2 end");
+        assertEquals(3,new java.util.HashSet<>(h.packetIds()).size());
+        h.packetHeight(0,600);
+        for(int i=0;i<20;i++) h.scroll(1);
+        assertEquals(360,h.lineOffset());assertEquals("q1 same",h.visible(true).get(0));
+        long anchor=h.packetIds().get(0);h.add("q3 new");
+        assertEquals(anchor,h.packetIds().get(0));assertEquals(360,h.lineOffset());assertEquals(1,h.unread());
+        for(int i=0;i<200;i++) h.add("q4 same");
+        assertEquals(200,h.size());assertEquals(0,h.lineOffset());
+        h.latest();assertEquals(0,h.unread());
+    }
     @Test void windowDoesNotSlideWithCursorAndBoundsNeverOverlap() {
         CombatTimeScale.Window window=new CombatTimeScale.Window();
         CombatObservation state=state(10,14L,"PREPARING",12L);

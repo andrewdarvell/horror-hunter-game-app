@@ -90,7 +90,7 @@ class SpearClashPointerTest extends TacticalPointerTest {
         button(screen, 0, 1);
         assertEquals("", screen.spearPreviewText());
         button(screen, 0, 0);
-        assertTrue(screen.spearPreviewText().contains("Прорвался вплотную"));
+        assertTrue(screen.spearPreviewText().contains("База 2q"));
         assertEquals(0, scene.getSpearClashState().getRandomCursor());
         button(screen, 0, 0);
         assertEquals(0, scene.getTacticalTimeQuanta());
@@ -128,7 +128,7 @@ class SpearClashPointerTest extends TacticalPointerTest {
         ready(screen);
         try {
             click(screen, 0);
-            assertTrue(screen.spearPreviewText().contains("Прорвался вплотную"));
+            assertTrue(screen.spearPreviewText().contains("База 2q"));
             for (int i = 0; i < 40; i++) tick(screen, delta);
             assertEquals(0, scene.getTacticalTimeQuanta());
             assertEquals(0, scene.getSpearClashState().getRandomCursor());
@@ -193,11 +193,11 @@ class SpearClashPointerTest extends TacticalPointerTest {
         assertEquals(0, scene.getTacticalTimeQuanta());
         down(0, 1);
         up();
-        assertTrue(screen.spearPreviewText().contains("4 кв."));
+        assertTrue(screen.spearPreviewText().contains("База 4q"));
         screen.pause();
         assertEquals("", screen.spearPreviewText());
         click(screen, 0);
-        assertTrue(screen.spearPreviewText().contains("Прорвался вплотную"));
+        assertTrue(screen.spearPreviewText().contains("База 2q"));
         scene.tryMoveHunterTo(new CellCoordinates(0, 1));
         click(screen, 0);
         assertEquals(2, scene.getTacticalTimeQuanta());
@@ -378,7 +378,7 @@ class SpearClashPointerTest extends TacticalPointerTest {
                 button(screen, 0, 1);
                 assertEquals("", screen.spearPreviewText());
                 click(screen, 0);
-                assertTrue(screen.spearPreviewText().contains("Ожидание завершено"));
+                assertTrue(screen.spearPreviewText().contains("База 8q"));
                 assertEquals(2, scene.getTacticalTimeQuanta());
                 assertTrue(log.isEmpty());
                 click(screen, 0);

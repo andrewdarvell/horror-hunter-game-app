@@ -30,6 +30,10 @@ final class CombatPlayback {
         this.result = result;
         this.duration = duration;
         visible = result.getInitialObservation();
+        if(visible!=null) visible=new CombatObservation(visible.getTime(),visible.getHunterHealth(),visible.getWolfHealth(),
+            visible.getHunterPosition(),visible.getWolfPosition(),visible.getFacing(),visible.isBraced(),
+            result.getKind().name(),Math.addExact(result.getStartQuanta(),result.getPlannedDurationQuanta()),
+            visible.getRecoveryUntil(),visible.getWolfPhase(),visible.getWolfUntil(),visible.getContactAt(),visible.getCause());
         packet(0, 0).text = result.getKind() + " · начало";
         double shift = 0;
         int previousHunter=result.getHunterBefore(), previousWolf=result.getCreatureBefore();

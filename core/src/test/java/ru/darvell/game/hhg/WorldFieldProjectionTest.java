@@ -11,6 +11,20 @@ import ru.darvell.game.hhg.domain.tactical.CellCoordinates;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorldFieldProjectionTest extends TacticalPointerTest {
+    @Test void documentSmallExpandedFieldVisibilityBlocker() {
+        bounds(800,600);
+        WorldSceneState scene=scene();scene.enterTactical();FirstScreen screen=screen(scene);
+        screen.configurePlaytest(true,true);screen.show();ready(screen);
+        try {
+            com.badlogic.gdx.math.Rectangle button=screen.combatLayout().debug(0);
+            handler.touchDown((int)button.x+10,height-1-(int)button.y-10,0,0);up();
+            screen.configureWorldViewport(width,height);
+            assertEquals(86,screen.combatLayout().field.height);
+            Vector3 side=viewport.project(new Vector3(.5f,3.5f,0));
+            assertFalse(screen.combatLayout().field.contains(side.x,side.y),
+                "Блокер H13/H24: боковой участник в 3 клетках вне поля при фиксированной ширине 20");
+        } finally { screen.hide(); }
+    }
     @Test void cellsRemainSquareAfterApplyAndAllLayoutChangesWithHidpi() {
         GL20 previous=Gdx.gl;
         int[] glBounds=new int[4];

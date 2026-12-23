@@ -958,7 +958,7 @@ public final class WorldSceneState {
                     && guardStart <= Long.MAX_VALUE - spearConfig.getGuardLimitQuanta()
                     ? observedAt(guardStart + spearConfig.getGuardLimitQuanta()) : null;
             String wPhase = creature.isDefeated() ? "DEFEATED" : wolf == null
-                ? bite == null ? "READY" : bite.phase.name()
+                ? bite == null ? "READY" : bite.phase == Phase.PREPARING ? "BITE" : bite.phase.name()
                 : wolf.getPhase() == WolfPhase.PREPARING && wolf.isBite() ? "BITE" : wolf.getPhase().name();
             Long wUntil = creature.isDefeated() ? null : wolf == null
                 ? bite == null || bite == BiteTiming.READY ? null : observedAt(bite.deadline)

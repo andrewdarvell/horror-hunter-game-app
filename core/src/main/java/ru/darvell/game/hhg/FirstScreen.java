@@ -120,7 +120,7 @@ public class FirstScreen implements Screen {
         if(selectedTarget!=null) return scene.describeIntent(Kind.ATTACK,null,selectedTarget);
         return null;
     }
-    private boolean neutralPreview() { return timeScaleVisible; }
+    private boolean neutralPreview() { return timeScaleVisible || scene.getSpearClashState()!=null; }
     private String neutralPrice(CombatIntent intent) {
         return intent==null?"Действие недоступно":"База "+intent.getDurationQuanta()+"q";
     }
@@ -926,6 +926,7 @@ public class FirstScreen implements Screen {
         return y-hudFont.draw(hudBatch,value,x,y,width,8,true).height-5;
     }
     private String shortPhase(String phase) {
+        if(phase.equals("WAITING_RECOVERY")) return "Ожидание R";
         if(phase.equals("DEFEATED")) return "Повержен";
         if(phase.contains("RECOVER") || phase.contains("Recovery")) return "Восст.";
         if(phase.contains("TURN") || phase.equals("Поворот")) return "Поворот";
@@ -952,10 +953,11 @@ public class FirstScreen implements Screen {
         float y=layout.status.y+layout.status.height-4;
         y=text("q"+now+"  Охотник "+visualHealth(true)+"/"+scene.getHunterMaxHealth()
             +"  Волк "+visualHealth(false)+"/"+scene.getCreatureMaxHealth(),4,y,layout.status.width-8);
-        y=text(shortPhase(state.getHunterPhase())+" "+until(state.getHunterUntil(),now)+"  "+state.getFacing()
-            +" / "+(state.isBraced()?"Стойка":"Опущена")
+        y=text(shortPhase(state.getHunterPhase())+" "+until(state.getHunterUntil(),now)
+            +(state.getFacing()==null?"":"  "+state.getFacing()+" / "+(state.isBraced()?"Стойка":"Опущена"))
             +(state.getRecoveryUntil()==null?"":"  R q"+state.getRecoveryUntil()),4,y,layout.status.width-8);
-        text("Волк "+shortPhase(state.getWolfPhase())+" "+until(state.getWolfUntil(),now)+" Контакт "+until(state.getContactAt(),now),4,y,layout.status.width-8);
+        text("Волк "+shortPhase(state.getWolfPhase())+" "+until(state.getWolfUntil(),now)
+            +("BITE".equals(state.getWolfPhase())?" · без перехвата":" Контакт "+until(state.getContactAt(),now)),4,y,layout.status.width-8);
         unclip();
         if(timeScaleVisible) {
             CombatTimeScale scale=timeWindow.update(state,now,intent);
@@ -1001,7 +1003,8 @@ public class FirstScreen implements Screen {
         unclip();
         clip(layout.journal);
         y=layout.journal.y+layout.journal.height-3;
-        y=text(isBusy()?"Показ"+(playbackPaused?" · Пауза":""):scene.getLastResolution()==null?"Выбор действия":CombatDebugLog.stop(scene.getLastResolution()),4,y,layout.journal.width-8);
+        y=text(isBusy()?"Показ"+(playbackPaused?" · Пауза":""):scene.getLastResolution()==null?"Выбор действия":
+            CombatDebugLog.stop(scene.getLastResolution()).replace(" после показа",""),4,y,layout.journal.width-8);
         if(historyExpanded && (history.removed()>0 || history.unread()>0))
             y=text("Удалено пакетов: "+history.removed()+" · Новых: "+history.unread(),4,y,layout.journal.width-8);
         if(intent!=null) {
@@ -1012,11 +1015,13 @@ public class FirstScreen implements Screen {
             y=text(description,4,y,layout.journal.width-8);
         }
         if(historyExpanded) {
-            boolean first=true;
+            java.util.List<String> all=history.snapshot();
+            for(int i=0;i<all.size();i++) history.packetHeight(i,
+                (int)Math.ceil(new GlyphLayout(hudFont,all.get(i),Color.WHITE,layout.journal.width-8,8,true).height+5));
+            clip(new Rectangle(layout.journal.x,layout.journal.y,layout.journal.width,Math.max(0,y-layout.journal.y)));
+            y+=history.lineOffset();
             for(String packet:history.visible(true)) {
-                String[] lines=packet.split("\n",-1);
-                for(int i=first?history.lineOffset():0;i<lines.length;i++) y=text(lines[i],4,y,layout.journal.width-8);
-                first=false;
+                y=text(packet,4,y,layout.journal.width-8);
                 if(y<layout.journal.y) break;
             }
         }
