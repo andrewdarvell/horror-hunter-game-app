@@ -20,6 +20,7 @@ import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.Kind;
 import ru.darvell.game.hhg.domain.tactical.Facing;
 import ru.darvell.game.hhg.domain.tactical.SpearClashConfig;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState;
+import ru.darvell.game.hhg.domain.tactical.SpearCombatProfile;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -148,7 +149,8 @@ public class FirstScreen implements Screen {
     Rectangle spearButtonBounds(int column) {
         SpearClashState clash = scene.getSpearClashState();
         if (!pointerReady || clash == null || scene.getMode() != SceneMode.TACTICAL || scene.getHunterHealth() == 0
-            || breakoutSelecting || viewport.getScreenHeight() < 170 || column == 0 && clash.isBraced()) return null;
+            || breakoutSelecting || viewport.getScreenHeight() < 170
+            || column == 0 && clash.isBraced() && clash.getProfile() != SpearCombatProfile.Id.V2) return null;
         int width = viewport.getScreenWidth() / 3;
         if (width < 64) return null;
         return new Rectangle(viewport.getScreenX() + width * column, viewport.getScreenY() + 54, width, 48);
@@ -157,6 +159,7 @@ public class FirstScreen implements Screen {
     private Kind spearActionAt(int column) {
         if (column == 1) return Kind.TURN;
         if (column == 2) return Kind.LOWER_SPEAR;
+        if (scene.getSpearClashState().isBraced()) return Kind.WAIT;
         return Kind.BRACE;
     }
 
@@ -770,6 +773,7 @@ public class FirstScreen implements Screen {
             else if (selected && action == Kind.TURN) label = "Выбор стороны";
             else if (action == Kind.TURN) label = "Повернуться";
             else if (action == Kind.LOWER_SPEAR) label = "Снять";
+            else if (action == Kind.WAIT) label = "Ждать";
             else label = "Выставить";
             drawModeLine("[ " + label + " ]", bounds, 32);
         }

@@ -122,7 +122,7 @@ class BoarSpearWolfClashTest {
     }
 
     @Test
-    void v2EarlyRecoveryDoesNotReturnBeforeStrikeAndBiteStillInterruptsBraceAndTurn() {
+    void v2EarlyRecoveryDoesNotReturnBeforeStrikeAndBiteStillInterruptsBrace() {
         begin(SpearClashConfig.v2(Facing.E, 0), at(0, 0), at(1, 0), 6, 4,
             0, null, WolfTurn.recovering(1, false));
         TacticalAttackResult result = scene.tryAttackCreature(cell(1, 0));
@@ -133,15 +133,36 @@ class BoarSpearWolfClashTest {
         assertEquals(5, result.getHunterAfter());
         assertEquals(3, result.getCreatureAfter());
         assertEquals(1, scene.getSpearClashState().getWolfRemaining());
-        for (Kind kind : Arrays.asList(Kind.BRACE, Kind.TURN)) {
-            begin(SpearClashConfig.v2(Facing.E, 0), at(0, 0), at(1, 0), 6, 4,
+        begin(SpearClashConfig.v2(Facing.E, 0), at(0, 0), at(1, 0), 6, 4,
+            0, null, WolfTurn.ready(false, false));
+        TacticalAttackResult action = scene.trySpearAction(Kind.BRACE, null);
+        assertEquals(Outcome.INTERRUPTED, action.getOutcome());
+        assertEquals(Arrays.asList(1L), times(action, ACTION_INTERRUPTED));
+        assertTrue(times(action, BRACE_READY).isEmpty());
+        assertTrue(times(action, TURN_COMPLETED).isEmpty());
+        assertEquals(3, action.getEndQuanta());
+    }
+
+    @Test
+    void v2NonlethalBitesKeepTurnsOnTheirOriginalDeadlines() {
+        Facing[] directions = {Facing.NE, Facing.N, Facing.W};
+        long[] durations = {2, 4, 8};
+        long[] ends = {3, 6, 9};
+        int[] health = {5, 4, 3};
+        for (int i = 0; i < directions.length; i++) {
+            begin(SpearClashConfig.v2(Facing.E, 3), at(0, 0), at(1, 0), 6, 4,
                 0, null, WolfTurn.ready(false, false));
-            TacticalAttackResult action = scene.trySpearAction(kind, Facing.W);
-            assertEquals(Outcome.INTERRUPTED, action.getOutcome());
-            assertEquals(Arrays.asList(1L), times(action, ACTION_INTERRUPTED));
-            assertTrue(times(action, BRACE_READY).isEmpty());
-            assertTrue(times(action, TURN_COMPLETED).isEmpty());
-            assertEquals(3, action.getEndQuanta());
+            TacticalAttackResult preview = scene.previewSpearAction(Kind.TURN, directions[i]);
+            assertEquals(0, scene.getTacticalTimeQuanta());
+            TacticalAttackResult result = scene.trySpearAction(Kind.TURN, directions[i]);
+            assertEquals(preview.getClash(), result.getClash());
+            assertEquals(Arrays.asList(durations[i]), times(result, TURN_COMPLETED));
+            assertEquals(ends[i], result.getEndQuanta());
+            assertEquals(durations[i], result.getPlannedDurationQuanta());
+            assertEquals(health[i], scene.getHunterHealth());
+            assertEquals(directions[i], scene.getSpearClashState().getFacing());
+            assertTrue(times(result, ACTION_INTERRUPTED).isEmpty());
+            assertEquals(1, scene.getSpearClashState().getWolfRemaining());
         }
     }
 
@@ -353,17 +374,24 @@ class BoarSpearWolfClashTest {
     }
 
     @Test
-    void v2BiteInterruptsBreakoutAndNewDamageStillRollsBackOnOverflow() {
+    void v2NonlethalBiteKeepsBreakoutMovementAndItsPrice() {
         begin(SpearClashConfig.v2(Facing.E, 3), at(0, 0), at(1, 1), 6, 4,
             0, null, WolfTurn.ready(false, false));
         TacticalAttackResult preview = scene.previewBreakoutTo(cell(0, -2));
         TacticalAttackResult result = scene.tryBreakoutTo(cell(0, -2));
         assertTrue(result.isAccepted());
         assertEquals(preview.getClash(), result.getClash());
-        assertEquals(at(0, 0), scene.getHunterPosition());
+        assertEquals(at(0, -2), scene.getHunterPosition());
         assertEquals(5, scene.getHunterHealth());
-        assertEquals(Arrays.asList(1L), times(result, BREAKOUT_INTERRUPTED));
-        assertTrue(facts(result, BREAKOUT_MOVED).isEmpty());
+        assertTrue(times(result, BREAKOUT_INTERRUPTED).isEmpty());
+        assertEquals(Arrays.asList(2L), times(result, BREAKOUT_MOVED));
+        assertEquals(4, result.getPlannedDurationQuanta());
+        assertEquals(4, result.getEndQuanta());
+        assertEquals(Outcome.ESCAPED, result.getOutcome());
+    }
+
+    @Test
+    void v2NewDamageStillRollsBackOnOverflow() {
         begin(SpearClashConfig.v2(Facing.E, 1), at(0, 0), at(3, 0), 6, 4,
             Long.MAX_VALUE - 5, null, WolfTurn.ready(false, false));
         assertThrows(ArithmeticException.class, () -> scene.previewSpearAction(Kind.BRACE, null));
