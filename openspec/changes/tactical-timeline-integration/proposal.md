@@ -101,3 +101,5 @@
 - [Предложение первого волка](https://github.com/andrewdarvell/horror-hunter-game-app/pull/37) и [боевой дизайн v0.3](https://github.com/andrewdarvell/horror-hunter-game-design/blob/main/docs/game-design/combat-system-spec.md) задают направление для отдельных изменений. Этот change использует текущего demo-противника и существующий детерминированный урон.
 
 Решения M1–M8 описаны в [design.md](design.md). Delta-specs и обязательный чеклист охватывают implementation PR 1. Предложение, задачи и ожидаемые трассы PR 2 документированы для согласования отдельно от критериев завершения PR 1. [Задачи и трассы](tasks.md)
+
+Связь с P6: [combat-playtest-observability](../combat-playtest-observability/proposal.md) сохраняет одно продвижение domain и ordinary прогнозы. Уточнения visual gate и раскрытия будущих исходов для профилей рогатины внесены в существующие delta-requirements tactical-attack. Новые задачи P6 находятся только в его checklist.
