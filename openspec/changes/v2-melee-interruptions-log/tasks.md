@@ -1,5 +1,9 @@
 Задачи 1–3 закрыты для #62. P1/P2 реализованы в #65, см. [отчёт](../boar-spear-wolf-clash/verification-p1-p2.md) и задачи 8–10. Оба changes остаются активными до игровой приёмки.
 
+## P6. Наблюдаемость
+
+Все открытые задачи P6 находятся в [combat-playtest-observability/tasks.md](../combat-playtest-observability/tasks.md). Контракт LOG/TRACE этого change остаётся основой регрессионных проверок H01–H05/H14. Здесь не дублировать checklist.
+
 ## P5. План после #65
 
 Единый [checklist P5](../boar-spear-wolf-clash/tasks.md) находится в разделах 11–13 соседнего change. Реализация P5 проверена отдельно, см. [отчёт](../boar-spear-wolf-clash/verification-p5.md).
