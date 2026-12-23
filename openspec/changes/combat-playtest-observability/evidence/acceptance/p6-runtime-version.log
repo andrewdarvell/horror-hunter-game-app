@@ -12,4 +12,3 @@ Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
 Launcher JVM:  25.0.5.1 (Red Hat, Inc. 25.0.5.1+2)
 Daemon JVM:    Compatible with Java 21, any vendor, nativeImageCapable=false (from gradle/gradle-daemon-jvm.properties)
 OS:            Linux 7.3.9-300.fc45.x86_64 amd64
-
