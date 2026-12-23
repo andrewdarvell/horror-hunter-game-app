@@ -170,13 +170,22 @@ final class SpearClash {
         }
 
         EnumMap<Result, Impact> legal = new EnumMap<>(Result.class);
+        List<WorldPosition> otherBypass = null;
         List<WorldPosition> rebound = route(approach, hunter, wolf,
             shift(plan.contact, lane.getDx(), lane.getDy()));
         if (rebound != null) legal.put(REPELLED, impact(REPELLED, rebound, approach.size() - 1));
         if (close != null) {
             legal.put(BROKE_THROUGH, impact(BROKE_THROUGH, close, approach.size() - 1));
             List<WorldPosition> bypass = bypass(plan, near, facing, close, hunter, wolf, 1);
-            if (bypass == null) bypass = bypass(plan, near, facing, close, hunter, wolf, -1);
+            if (config.getProfile().isV2()) {
+                otherBypass = bypass(plan, near, facing, close, hunter, wolf, -1);
+                if (bypass == null) {
+                    bypass = otherBypass;
+                    otherBypass = null;
+                }
+            } else if (bypass == null) {
+                bypass = bypass(plan, near, facing, close, hunter, wolf, -1);
+            }
             if (bypass != null) legal.put(GRAZED_PAST, impact(GRAZED_PAST, bypass, approach.size() - 1));
         }
 
@@ -184,7 +193,15 @@ final class SpearClash {
         if (allowed.getOutcomes().stream().noneMatch(outcome -> outcome.getWeight() > 0)) {
             return impact(STOPPED, approach, approach.size() - 1);
         }
-        return legal.get(Result.valueOf(WeightedOutcomeResolver.resolve(allowed, random)));
+        Result selected = Result.valueOf(WeightedOutcomeResolver.resolve(allowed, random));
+        if (selected == GRAZED_PAST && otherBypass != null) {
+            double sideSample = random.getAsDouble();
+            if (!Double.isFinite(sideSample) || sideSample < 0 || sideSample >= 1) {
+                throw new IllegalArgumentException("Random sample must be in [0, 1)");
+            }
+            if (sideSample >= .5) return impact(GRAZED_PAST, otherBypass, approach.size() - 1);
+        }
+        return legal.get(selected);
     }
 
     private List<WorldPosition> bypass(Plan plan, CellCoordinates near, Facing facing,
@@ -193,8 +210,9 @@ final class SpearClash {
         int dy = plan.lane.getDy();
         int px = -dy * side;
         int py = dx * side;
-        int endX = -dx + px;
-        int endY = -dy + py;
+        int endX = config.getProfile().isV2() ? Integer.signum(-dx + px) : -dx + px;
+        int endY = config.getProfile().isV2() ? Integer.signum(-dy + py) : -dy + py;
+        if (endX * dx + endY * dy >= 0) return null;
         if (endX * facing.getDx() + endY * facing.getDy() >= 0) return null;
         return route(close, hunter, wolf, shift(near, px, py), shift(plan.targetCell, px, py),
             shift(plan.targetCell, endX, endY));

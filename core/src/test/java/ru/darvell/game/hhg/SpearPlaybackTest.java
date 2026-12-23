@@ -25,7 +25,10 @@ class SpearPlaybackTest {
                 for(int[] move:new int[][]{{5,-5},{6,-6}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
-                assertEquals(55,scene.getTacticalTimeQuanta()); assertEquals(4,scene.getHunterHealth()); assertEquals(0,scene.getCreatureHealth());
+                // The first GRAZED_PAST consumes a side draw; the later contact is BROKE_THROUGH.
+                assertEquals(59,scene.getTacticalTimeQuanta()); assertEquals(3,scene.getHunterHealth()); assertEquals(1,scene.getCreatureHealth());
+                assertEquals(SpearClashState.Result.BROKE_THROUGH,
+                    scene.getLastResolution().getClash().getLastContact().getContact());
             } else {
                 scene.tryMoveHunterTo(new CellCoordinates(0,1)); trace.add(scene.getLastResolution());
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
@@ -35,7 +38,10 @@ class SpearPlaybackTest {
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
                 assertEquals(43,scene.getTacticalTimeQuanta());
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,Facing.N));
-                assertEquals(50,scene.getTacticalTimeQuanta()); assertEquals(0,scene.getHunterHealth()); assertEquals(3,scene.getCreatureHealth());
+                // The earlier side landing makes the saved G10 continuation a normal bite.
+                assertEquals(47,scene.getTacticalTimeQuanta()); assertEquals(0,scene.getHunterHealth()); assertEquals(3,scene.getCreatureHealth());
+                assertEquals(SpearClashState.Result.HIT,
+                    scene.getLastResolution().getClash().getLastContact().getContact());
             }
             TacticalAttackResult published=scene.getLastResolution();
             for(TacticalAttackResult r:trace) {
@@ -184,18 +190,34 @@ class SpearPlaybackTest {
 
     @Test
     void mutualDamageIsVisibleAtContactButBothDeathsFollowMotion() {
-        WorldSceneState scene = v2(1, new WorldPosition(3, 0), 1, 1);
-        TacticalAttackResult result = scene.trySpearAction(TacticalAttackResult.Kind.BRACE, null);
-        assertEquals(1, SpearPlayback.health(result, .35, true));
-        assertEquals(1, SpearPlayback.health(result, .35, false));
-        assertEquals(0, SpearPlayback.health(result, .4, true));
-        assertEquals(0, SpearPlayback.health(result, .4, false));
-        assertEquals(1, SpearPlayback.bodyHealth(result, .4, true));
-        assertEquals(1, SpearPlayback.bodyHealth(result, .4, false));
-        double end = SpearPlayback.duration(result);
-        assertEquals(0, SpearPlayback.bodyHealth(result, end, true));
-        assertEquals(0, SpearPlayback.bodyHealth(result, end, false));
-        assertEquals(new WorldPosition(-1, 1), SpearPlayback.wolfPosition(result.getClash(), end));
-        assertEquals("Охотник повержен", SpearPlayback.phase(result, end));
+        for (long seed : new long[]{7, 1}) {
+            WorldSceneState scene = v2(seed, new WorldPosition(3, 0), 1, 1);
+            TacticalAttackResult result = scene.trySpearAction(TacticalAttackResult.Kind.BRACE, null);
+            TacticalAttackResult.ClashFact contact = result.getClash().getLastContact();
+            WorldPosition landing = seed == 7 ? new WorldPosition(-1, 1) : new WorldPosition(-1, -1);
+            assertEquals(SpearClashState.Result.GRAZED_PAST, contact.getContact());
+            assertEquals(landing, contact.getRoute().get(contact.getRoute().size() - 1));
+            assertEquals(2, contact.getState().getRandomCursor());
+            assertEquals(new WorldPosition(2.5, 0), SpearPlayback.wolfPosition(result.getClash(), .27));
+            assertEquals(2, SpearPlayback.wolfPosition(result.getClash(), .40).getX(), 1e-8);
+            double moving = .36 + SpearPlayback.CONTACT_SECONDS;
+            for (int i = contact.getContactIndex(); i < contact.getRoute().size(); i++) {
+                double t = moving + (i - contact.getContactIndex()) * SpearPlayback.SEGMENT_SECONDS;
+                WorldPosition actual = SpearPlayback.wolfPosition(result.getClash(), t);
+                assertEquals(contact.getRoute().get(i).getX(), actual.getX(), 1e-8);
+                assertEquals(contact.getRoute().get(i).getY(), actual.getY(), 1e-8);
+            }
+            assertEquals(1, SpearPlayback.health(result, .35, true));
+            assertEquals(1, SpearPlayback.health(result, .35, false));
+            assertEquals(0, SpearPlayback.health(result, .4, true));
+            assertEquals(0, SpearPlayback.health(result, .4, false));
+            assertEquals(1, SpearPlayback.bodyHealth(result, .4, true));
+            assertEquals(1, SpearPlayback.bodyHealth(result, .4, false));
+            double end = SpearPlayback.duration(result);
+            assertEquals(0, SpearPlayback.bodyHealth(result, end, true));
+            assertEquals(0, SpearPlayback.bodyHealth(result, end, false));
+            assertEquals(landing, SpearPlayback.wolfPosition(result.getClash(), end));
+            assertEquals("Охотник повержен", SpearPlayback.phase(result, end));
+        }
     }
 }

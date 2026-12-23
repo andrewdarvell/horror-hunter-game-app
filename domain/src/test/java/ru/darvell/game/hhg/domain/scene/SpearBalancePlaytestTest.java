@@ -30,7 +30,9 @@ class SpearBalancePlaytestTest {
                 TacticalAttackResult result = scene.trySpearAction(TacticalAttackResult.Kind.BRACE, null);
                 SpearClashState.Result outcome = result.getClash().getLastContact().getContact();
                 counts.put(outcome, counts.getOrDefault(outcome, 0) + 1);
-                assertEquals(1, scene.getSpearClashState().getRandomCursor());
+                // The outcome draw is common; open v2 GRAZED_PAST adds one side draw.
+                assertEquals(v2 && outcome == SpearClashState.Result.GRAZED_PAST ? 2 : 1,
+                    scene.getSpearClashState().getRandomCursor());
                 WorldSceneState replay = scene(seed, v2);
                 assertEquals(result.getClash(), replay.trySpearAction(TacticalAttackResult.Kind.BRACE, null).getClash());
             }

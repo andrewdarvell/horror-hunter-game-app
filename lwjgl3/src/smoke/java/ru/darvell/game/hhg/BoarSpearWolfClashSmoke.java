@@ -36,6 +36,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     private enum Scenario {
         REPEL("3", 3, 3, 0, Result.REPELLED, 6, 3, 0),
         PASS("1", 1, 3, 0, Result.GRAZED_PAST, 8, -1, 1),
+        PASS_NORTH("p3-north", 7, 3, 0, Result.GRAZED_PAST, 8, -1, 1),
         CLOSE("0", 0, 3, 0, Result.BROKE_THROUGH, 10, 1, 0),
         SIDE("side", 3, 0, 3, Result.HIT, 6, 0, 1),
         APPROACH("approach", 3, 5, 0, Result.REPELLED, 10, 3, 0),
@@ -113,8 +114,8 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         scene = new WorldSceneState(hunter, wolf, grid, geometry, config);
         viewport = new FitViewport(20, 15, new OrthographicCamera());
         screen = new FirstScreen(scene, grid, geometry, viewport, new ShapeRenderer());
-        if (manual) {
-            final long seed = launchSeed;
+        if (manual || logMode == CombatDebugLog.Mode.TRACE) {
+            final long seed = manual ? launchSeed : scenario.seed;
             trace=new DesktopCombatTrace(traceDirectory,config.getProfile().getId().name(),seed,logMode,
                 "H="+hunter.getPosition()+" HP="+hunter.getHealth()+"/"+hunter.getMaxHealth()
                 +" W="+wolf.getPosition()+" HP="+wolf.getHealth()+"/"+wolf.getMaxHealth()
@@ -190,7 +191,8 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
                     verifyOutcome(scenario.contact, scenario.decision, scenario.endpoint);
                     capture("result-" + scenario.name());
                     if (scenario != Scenario.FLANK) check(flightCaptured && contactCaptured, "Missing flight/contact frames");
-                    if (scenario == Scenario.REPEL || scenario == Scenario.PASS || scenario == Scenario.CLOSE
+                    if (scenario == Scenario.REPEL || scenario == Scenario.PASS || scenario == Scenario.PASS_NORTH
+                        || scenario == Scenario.CLOSE
                         || scenario == Scenario.LETHAL_REPEL || scenario == Scenario.LETHAL_PASS || scenario == Scenario.MUTUAL) {
                         check(motionCaptured, "Missing aftermath frames");
                     }
@@ -215,14 +217,21 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     }
 
     private void nextScenario() {
+        if (!manual && logMode == CombatDebugLog.Mode.TRACE && scenario == Scenario.PASS_NORTH) {
+            System.out.println("P3_SIDE_TRACE_OK north/south");
+            Gdx.app.exit();
+            return;
+        }
         int next = scenario.ordinal() + 1;
+        if (!manualV2 && next < Scenario.values().length && Scenario.values()[next] == Scenario.PASS_NORTH) next++;
         if (next == Scenario.values().length) {
             System.out.println("BOAR_SPEAR_WOLF_CLASH_SMOKE_OK contacts/approach/flank/repeat/resize");
             Gdx.app.exit();
             return;
         }
         scenario = Scenario.values()[next];
-        boolean portrait = scenario == Scenario.PASS || scenario == Scenario.FLANK || scenario == Scenario.MUTUAL;
+        boolean portrait = scenario == Scenario.PASS || scenario == Scenario.PASS_NORTH
+            || scenario == Scenario.FLANK || scenario == Scenario.MUTUAL;
         Gdx.graphics.setWindowedMode(portrait ? 480 : 800, portrait ? 800 : 600);
         reset();
     }
@@ -234,6 +243,10 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
             decision = 5;
             endpoint = new WorldPosition(1, 1);
         }
+        if (manualV2 && expected == Result.GRAZED_PAST && scenario != Scenario.PASS_NORTH) {
+            // Seed 1 spends a second draw on the southern P3 route.
+            endpoint = new WorldPosition(-1, -1);
+        }
         if (manualV2 && (scenario == Scenario.CLOSE || scenario == Scenario.REPEAT) && decision == 10) decision = 8;
         TacticalAttackResult result = scene.getLastResolution();
         SpearClashState clash = scene.getSpearClashState();
@@ -241,7 +254,8 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         check((contact == null ? null : contact.getContact()) == expected, "Contact");
         check(scene.getTacticalTimeQuanta() == decision, "Decision time");
         check(scene.getCreaturePosition().equals(endpoint), "Landing");
-        check(clash.getRandomCursor() == (scenario == Scenario.SIDE || scenario == Scenario.LETHAL_SIDE || scenario == Scenario.FLANK ? 0 : 1), "Cursor");
+        check(clash.getRandomCursor() == (scenario == Scenario.SIDE || scenario == Scenario.LETHAL_SIDE || scenario == Scenario.FLANK
+            ? 0 : manualV2 && expected == Result.GRAZED_PAST ? 2 : 1), "Cursor");
         check(scene.getBiteState() == null, "Bite was armed");
         if (scenario == Scenario.FLANK && !manualV2) {
             check(clash.isBraced() && clash.isFlankUsed(), "Flank cleared the stance");
