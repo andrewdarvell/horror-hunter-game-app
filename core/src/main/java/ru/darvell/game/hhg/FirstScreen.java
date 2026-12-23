@@ -150,6 +150,7 @@ public class FirstScreen implements Screen {
         SpearClashState clash = scene.getSpearClashState();
         if (!pointerReady || clash == null || scene.getMode() != SceneMode.TACTICAL || scene.getHunterHealth() == 0
             || breakoutSelecting || viewport.getScreenHeight() < 170
+            || column == 1 && clash.getProfile() == SpearCombatProfile.Id.V2 && !clash.isBraced()
             || column == 0 && clash.isBraced() && clash.getProfile() != SpearCombatProfile.Id.V2) return null;
         int width = viewport.getScreenWidth() / 3;
         if (width < 64) return null;
@@ -157,10 +158,22 @@ public class FirstScreen implements Screen {
     }
 
     private Kind spearActionAt(int column) {
-        if (column == 1) return Kind.TURN;
+        if (column == 1) return isV2Spear() ? Kind.BRACE : Kind.TURN;
         if (column == 2) return Kind.LOWER_SPEAR;
         if (scene.getSpearClashState().isBraced()) return Kind.WAIT;
         return Kind.BRACE;
+    }
+
+    private boolean isV2Spear() {
+        return scene.getSpearClashState() != null && scene.getSpearClashState().getProfile() == SpearCombatProfile.Id.V2;
+    }
+
+    private boolean choosingDirection() {
+        return selectedSpearAction == Kind.TURN || selectedSpearAction == Kind.BRACE && isV2Spear();
+    }
+
+    private boolean staleSpearPreview() {
+        return spearPreviewBase != scene.getLastResolution() || !spearPreviewState.equals(scene.getSpearClashState());
     }
 
     private void selectSpearPreview() {
@@ -171,6 +184,12 @@ public class FirstScreen implements Screen {
 
     String spearPreviewText() {
         if (selectedSpearAction == Kind.TURN && selectedFacing == null) return "Выберите сторону в соседней клетке";
+        if (selectedSpearAction == Kind.BRACE && isV2Spear()) {
+            if (spearPreview == null || !spearPreview.isAccepted()) return "Выберите другое направление · Отмена: клетка охотника";
+            if (staleSpearPreview()) return "Сцена изменилась · выберите действие заново";
+            long price = spearPreview.getPlannedDurationQuanta();
+            return CombatHud.directedBrace(selectedFacing, scene.spearActionQuanta(Kind.TURN, selectedFacing), price);
+        }
         if (spearPreview == null) return "";
         return (spearPreview.isAccepted() ? "Прогноз · " : "") + CombatHud.spearResult(spearPreview);
     }
@@ -180,6 +199,7 @@ public class FirstScreen implements Screen {
         if (selectedSpearAction != action) {
             clearSelection();
             selectedSpearAction = action;
+            if (action == Kind.BRACE && isV2Spear()) selectedFacing = scene.getSpearClashState().getFacing();
             if (action != Kind.TURN) selectSpearPreview();
             return;
         }
@@ -187,7 +207,7 @@ public class FirstScreen implements Screen {
             clearSpearSelection();
             return;
         }
-        if (spearPreviewBase != scene.getLastResolution() || !spearPreviewState.equals(scene.getSpearClashState())) {
+        if (staleSpearPreview()) {
             clearSpearSelection();
             message = "Сцена изменилась · выберите действие заново";
             return;
@@ -203,7 +223,16 @@ public class FirstScreen implements Screen {
     private void selectFacing(CellCoordinates target) {
         CellCoordinates hunter = scene.getPlacement().getHunterCell();
         long dx = (long) target.getX() - hunter.getX(), dy = (long) target.getY() - hunter.getY();
+        if (dx == 0 && dy == 0 && selectedSpearAction == Kind.BRACE && isV2Spear()) {
+            clearSpearSelection();
+            return;
+        }
         if (Math.max(Math.abs(dx), Math.abs(dy)) != 1) return;
+        if (spearPreview != null && staleSpearPreview()) {
+            clearSpearSelection();
+            message = "Сцена изменилась · выберите действие заново";
+            return;
+        }
         selectedFacing = Facing.along((int) dx, (int) dy);
         selectSpearPreview();
     }
@@ -238,7 +267,7 @@ public class FirstScreen implements Screen {
         return SpearPlayback.combatQuanta(result.getClash(), playbackSeconds());
     }
 
-    private double playbackSeconds() { return attackDisplayDuration - attackDisplay; }
+    double playbackSeconds() { return attackDisplayDuration - attackDisplay; }
 
     int visualHealth(boolean hunter) {
         TacticalAttackResult result = scene.getLastResolution();
@@ -326,7 +355,7 @@ public class FirstScreen implements Screen {
                 Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), pointerReady);
             if (target == null) return true;
             if (breakoutSelecting) { breakoutTarget = target; return true; }
-            if (selectedSpearAction == Kind.TURN) { selectFacing(target); return true; }
+            if (choosingDirection()) { selectFacing(target); return true; }
             clearSpearSelection();
             if (scene.getPlacement().creatureCell().filter(target::equals).isPresent()) {
                 selectedTarget = target.equals(selectedTarget) ? null : target;
@@ -609,7 +638,8 @@ public class FirstScreen implements Screen {
         if (attackDisplay > 0 && last != null && last.getClash() != null) {
             clash = SpearPlayback.visibleState(last.getClash(), playbackQuanta(last));
         }
-        Facing facing = selectedFacing == null ? clash.getFacing() : selectedFacing;
+        boolean directedPreview = selectedSpearAction == Kind.BRACE && isV2Spear() && selectedFacing != null;
+        Facing facing = directedPreview || selectedFacing == null ? clash.getFacing() : selectedFacing;
         float x = (float) visualHunterPosition.getX();
         float y = (float) visualHunterPosition.getY();
         float angle = facing.ordinal() * 45f;
@@ -621,6 +651,20 @@ public class FirstScreen implements Screen {
             int halfAngle = SpearClashConfig.HALF_ANGLE_DEGREES;
             shapeRenderer.arc(x, y, SpearClashConfig.MAX_REACH_CELLS * cellSize, angle - halfAngle, 2 * halfAngle, 16);
             shapeRenderer.arc(x, y, SpearClashConfig.MIN_REACH_CELLS * cellSize, angle - halfAngle, 2 * halfAngle, 16);
+        }
+        if (directedPreview) {
+            float futureAngle = selectedFacing.ordinal() * 45f;
+            float futureRadians = futureAngle * MathUtils.degreesToRadians;
+            int halfAngle = SpearClashConfig.HALF_ANGLE_DEGREES;
+            shapeRenderer.setColor(Color.GREEN);
+            shapeRenderer.line(x, y, x + cellSize * MathUtils.cos(futureRadians), y + cellSize * MathUtils.sin(futureRadians));
+            shapeRenderer.arc(x, y, SpearClashConfig.MAX_REACH_CELLS * cellSize, futureAngle - halfAngle, 2 * halfAngle, 16);
+            shapeRenderer.arc(x, y, SpearClashConfig.MIN_REACH_CELLS * cellSize, futureAngle - halfAngle, 2 * halfAngle, 16);
+            for (float edge : new float[]{futureAngle - halfAngle, futureAngle + halfAngle}) {
+                float dx = cellSize * MathUtils.cosDeg(edge), dy = cellSize * MathUtils.sinDeg(edge);
+                shapeRenderer.line(x + dx * SpearClashConfig.MIN_REACH_CELLS, y + dy * SpearClashConfig.MIN_REACH_CELLS,
+                    x + dx * SpearClashConfig.MAX_REACH_CELLS, y + dy * SpearClashConfig.MAX_REACH_CELLS);
+            }
         }
         WorldPosition target = clash.getJumpTarget() == null ? clash.getStepTarget() : clash.getJumpTarget();
         if (target != null) {
@@ -766,11 +810,18 @@ public class FirstScreen implements Screen {
             if (bounds == null) continue;
             Kind action = spearActionAt(column);
             boolean selected = action == selectedSpearAction;
-            boolean available = action == Kind.TURN || scene.spearActionQuanta(action, null) > 0;
+            boolean directed = action == Kind.BRACE && isV2Spear();
+            boolean available = action == Kind.TURN || directed && !selected
+                || scene.spearActionQuanta(action, selected ? selectedFacing : null) > 0;
             hudFont.setColor(!isBusy() && available ? Color.YELLOW : Color.LIGHT_GRAY);
             String label;
             if (selected && spearPreview != null && spearPreview.isAccepted()) label = "Подтвердить";
-            else if (selected && action == Kind.TURN) label = "Выбор стороны";
+            else if (selected && (action == Kind.TURN || directed)) label = "Выбор стороны";
+            else if (directed && column == 1 && bounds.width < 220) {
+                drawModeLine("[ Сменить", bounds, 37);
+                drawModeLine("направление ]", bounds, 18);
+                continue;
+            } else if (directed && column == 1) label = "Сменить направление";
             else if (action == Kind.TURN) label = "Повернуться";
             else if (action == Kind.LOWER_SPEAR) label = "Снять";
             else if (action == Kind.WAIT) label = "Ждать";
@@ -786,7 +837,7 @@ public class FirstScreen implements Screen {
 
     private float drawHudLine(String text, float left, float top, float width) {
         GlyphLayout layout = new GlyphLayout(hudFont, text, Color.WHITE, width, 8, true);
-        if (top - layout.height < viewport.getScreenY() + (breakoutSelecting || spearButtonBounds(1) != null ? 114 : 60)) return top;
+        if (top - layout.height < viewport.getScreenY() + (breakoutSelecting || spearButtonBounds(0) != null || spearButtonBounds(1) != null ? 114 : 60)) return top;
         return top - hudFont.draw(hudBatch, text, left, top, width, 8, true).height - 12;
     }
 

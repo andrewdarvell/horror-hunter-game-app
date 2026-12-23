@@ -68,6 +68,10 @@ final class CombatHud {
             + (hunter == 0 ? "" : " · Восстановление охотника: " + hunter + " кв.");
     }
 
+    static String directedBrace(ru.darvell.game.hhg.domain.tactical.Facing facing, long turn, long price) {
+        return facing + " · " + turn + "q + " + (price - turn) + "q = " + price + "q · Отмена: клетка охотника";
+    }
+
     static String spearResult(TacticalAttackResult result) {
         if (!result.isAccepted()) return "Действие недоступно";
         ClashFacts clash = result.getClash();
@@ -97,7 +101,15 @@ final class CombatHud {
         }
         String event = lastContact != null && lastContact.getOffset() == current.getOffset()
             ? contact(lastContact) : event(current.getType());
-        return event + " · " + spearPhase(current.getState(), (long) elapsed - current.getOffset());
+        String stage;
+        switch (SpearPlayback.visibleBraceStage(clash, elapsed)) {
+            case TURNING: stage = "Поворот"; break;
+            case WAITING_RECOVERY: stage = "Ожидание восстановления"; break;
+            case PREPARING: stage = "Подготовка рогатины"; break;
+            default: stage = ""; break;
+        }
+        return event + (stage.isEmpty() || stage.equals(event) ? "" : " · " + stage)
+            + " · " + spearPhase(current.getState(), (long) elapsed - current.getOffset());
     }
 
     private static String stop(SpearClashState.StopReason reason) {
@@ -157,6 +169,9 @@ final class CombatHud {
             case PREPARATION_STARTED: return "Подготовка";
             case RECOVERY_STARTED: return "Восстановление";
             case RECOVERY_ENDED: return "Конец восстановления";
+            case TURN_STARTED: return "Поворот";
+            case BRACE_WAITING_RECOVERY: return "Ожидание восстановления";
+            case BRACE_PREPARATION_STARTED: return "Подготовка рогатины";
             case TURN_COMPLETED: return "Поворот завершён";
             case BRACE_READY: return "Рогатина выставлена";
             case SPEAR_LOWERED: return "Рогатина снята";

@@ -13,7 +13,11 @@ public final class CombatDebugLog {
         if (!result.isAccepted()) throw new IllegalArgumentException("Expected an accepted resolution");
         StringBuilder log = new StringBuilder("COMBAT profile=").append(profile).append(" seed=").append(seed)
             .append(" q=").append(result.getStartQuanta()).append(" command=").append(result.getKind())
-            .append(" planned=").append(result.getPlannedDurationQuanta()).append("q\n");
+            .append(" planned=").append(result.getPlannedDurationQuanta()).append("q");
+        if (result.getClash() != null && result.getClash().getTargetFacing() != null) {
+            log.append(" targetFacing=").append(result.getClash().getTargetFacing());
+        }
+        log.append('\n');
         log.append("  HP hunter=").append(result.getHunterBefore()).append(" wolf=").append(result.getCreatureBefore())
             .append(" hunterPosition=").append(result.getPositionBefore());
         if (result.getClash() != null) {
@@ -35,6 +39,9 @@ public final class CombatDebugLog {
                 if (fact.getHunterRecovery() != 0 || fact.getWolfRecovery() != 0) {
                     log.append(" consequenceRecovery=").append(fact.getHunterRecovery()).append('/')
                         .append(fact.getWolfRecovery()).append('q');
+                }
+                if (fact.getBraceStage() != TacticalAttackResult.BraceStage.NONE) {
+                    log.append(" braceStage=").append(fact.getBraceStage());
                 }
                 log.append(" state=").append(fact.getState()).append('\n');
                 hunterHp = fact.getHunterHealth();

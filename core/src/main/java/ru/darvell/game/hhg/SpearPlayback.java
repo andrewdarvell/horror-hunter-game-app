@@ -24,6 +24,14 @@ final class SpearPlayback {
         return previous == null ? clash.getBefore() : previous.getState();
     }
 
+    static TacticalAttackResult.BraceStage visibleBraceStage(ClashFacts clash, double elapsed) {
+        ClashFact fact = lastFact(clash, elapsed);
+        if (fact == null || fact.getType() == TacticalAttackResult.EventType.ACTION_INTERRUPTED) {
+            return TacticalAttackResult.BraceStage.NONE;
+        }
+        return fact.getBraceStage();
+    }
+
     // Presentation seconds are independent of combat quanta.
     static final double QUANTUM_SECONDS = .09;
     static final double CONTACT_SECONDS = .18;

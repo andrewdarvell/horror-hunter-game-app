@@ -68,6 +68,30 @@ class SpearPlaybackTest {
     }
 
     @Test
+    void directedBraceShowsOldFacingContactWaitingAndPreparationCausally() {
+        WorldSceneState scene = v2(3, new WorldPosition(0,3),6,4);
+        TacticalAttackResult r = scene.trySpearAction(TacticalAttackResult.Kind.BRACE,Facing.N);
+        assertEquals(11,r.getEndQuanta());
+        assertEquals(Facing.E,SpearPlayback.visibleState(r.getClash(),3.9).getFacing());
+        assertEquals(TacticalAttackResult.BraceStage.TURNING,SpearPlayback.visibleBraceStage(r.getClash(),3.9));
+        assertEquals(Facing.N,SpearPlayback.visibleState(r.getClash(),4).getFacing());
+        assertEquals(TacticalAttackResult.BraceStage.WAITING_RECOVERY,SpearPlayback.visibleBraceStage(r.getClash(),4));
+        assertFalse(SpearPlayback.visibleState(r.getClash(),5.9).isBraced());
+        assertEquals(TacticalAttackResult.BraceStage.PREPARING,SpearPlayback.visibleBraceStage(r.getClash(),6));
+        assertFalse(SpearPlayback.visibleState(r.getClash(),7.9).isBraced());
+        assertTrue(SpearPlayback.visibleState(r.getClash(),8).isBraced());
+        assertEquals(6,SpearPlayback.health(r,.35,true));
+        assertEquals(5,SpearPlayback.health(r,.37,true));
+        assertTrue(SpearPlayback.phase(r,.37).contains("Контакт"));
+        assertTrue(CombatHud.spearPlayback(r,5).contains("Ожидание восстановления"));
+        assertTrue(CombatHud.spearPlayback(r,7).contains("Подготовка рогатины"));
+        String log = CombatDebugLog.format("V2",3,r);
+        assertTrue(log.contains("targetFacing=N"));
+        assertTrue(log.indexOf("q=4 TURN_COMPLETED") < log.indexOf("q=4 LEAP_CONTACT"));
+        assertTrue(log.indexOf("q=6 HUNTER_RECOVERY_ENDED") < log.indexOf("q=6 BRACE_PREPARATION_STARTED"));
+    }
+
+    @Test
     void oddBiteShowsItsOwnContactAndNoFlightOrBodyMotion() {
         WorldSceneState scene = v2(3, new WorldPosition(1, 1), 6, 4);
         assertTrue(CombatHud.phase(scene).contains("укус"));
