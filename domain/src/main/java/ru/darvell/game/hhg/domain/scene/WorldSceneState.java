@@ -30,6 +30,7 @@ import ru.darvell.game.hhg.domain.tactical.SpearCombatProfile.Consequence;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState.WolfPhase;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState.StopReason;
+import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.BraceStage;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.ClashFact;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.ClashFacts;
 import ru.darvell.game.hhg.domain.tactical.TacticalPlacement;
@@ -71,6 +72,12 @@ public final class WorldSceneState {
 
     WorldSceneState(HunterState hunter, CreaturePatrolState creature, TacticalGrid grid, WorldGeometry geometry,
                     SpearClashConfig spearConfig, long now, LongToDoubleFunction clashSample, WolfTurn initialTurn) {
+        this(hunter, creature, grid, geometry, spearConfig, now, clashSample, initialTurn, false);
+    }
+
+    WorldSceneState(HunterState hunter, CreaturePatrolState creature, TacticalGrid grid, WorldGeometry geometry,
+                    SpearClashConfig spearConfig, long now, LongToDoubleFunction clashSample, WolfTurn initialTurn,
+                    boolean initialBraced) {
         if (hunter == null || creature == null || grid == null || geometry == null) {
             throw new IllegalArgumentException("Scene components must be present");
         }
@@ -81,7 +88,7 @@ public final class WorldSceneState {
         this.clashSample = clashSample != null || spearConfig == null ? clashSample
             : cursor -> SpearClash.sample(spearConfig.getSeed(), cursor);
         ClashTiming clash = spearConfig == null ? null
-            : new ClashTiming(spearConfig.getFacing(), false, initialTurn, 0, 0);
+            : new ClashTiming(spearConfig.getFacing(), initialBraced, initialTurn, 0, 0);
         state = new SceneSnapshot(hunter.copy(), creature.copy(), SceneMode.EXPLORATION, now,
             null, null, false, false, clash);
     }
@@ -328,13 +335,48 @@ public final class WorldSceneState {
         ClashTiming clash = state.clash;
         if (kind == null || clash == null || state.mode != SceneMode.TACTICAL || state.hunter.isDefeated()) return 0;
         switch (kind) {
-            case BRACE: return clash.braced ? 0 : spearConfig.getBraceQuanta();
+            case BRACE: return bracePrice(clash.facing, clash.braced, direction);
             case LOWER_SPEAR: return clash.braced ? spearConfig.getLowerQuanta() : 0;
             case TURN: return direction == null ? 0 : Math.multiplyExact(spearConfig.getTurnQuanta(), clash.facing.stepsTo(direction));
             case WAIT: return spearConfig.getProfile().isV2() && clash.braced && clash.wolf.getDeadline() > state.nowQuanta
                 ? spearConfig.getGuardLimitQuanta() : 0;
             default: return 0;
         }
+    }
+
+    private long bracePrice(Facing from, boolean braced, Facing target) {
+        if (!spearConfig.getProfile().isV2()) return braced ? 0 : spearConfig.getBraceQuanta();
+        Facing destination = target == null ? from : target;
+        if (braced && destination == from) return 0;
+        return Math.addExact(Math.multiplyExact(spearConfig.getTurnQuanta(), from.stepsTo(destination)),
+            spearConfig.getBraceQuanta());
+    }
+
+    /** Checks nominally reachable responses without resolving contact or consuming RNG. */
+    boolean hasTimelySideResponse(HunterState hunter, CreaturePatrolState creature, Facing facing,
+                                  boolean braced, Facing lane, long now, long untilContact) {
+        if (untilContact >= QUANTA_PER_TICK) {
+            CellCoordinates home = grid.worldToCell(hunter.getPosition());
+            for (Facing candidate : Facing.values()) {
+                CellCoordinates step = SpearClash.shift(home, candidate.getDx(), candidate.getDy());
+                if (step != null && validateMove(step, hunter, creature) == TacticalMoveResult.SUCCESS) return true;
+            }
+        }
+        if (untilContact >= 2 * QUANTA_PER_TICK && canContact(hunter, creature)) return true;
+        for (Facing candidate : Facing.values()) {
+            if (!spearClash.inSector(candidate, lane)) continue;
+            if (spearConfig.getProfile().isV2()) {
+                try {
+                    long price = bracePrice(facing, braced, candidate);
+                    if (price > 0 && price <= untilContact
+                        && price <= Long.MAX_VALUE - now) return true;
+                } catch (ArithmeticException unrepresentable) {
+                    // An unrepresentable command cannot be a timely response.
+                }
+            } else if (Math.multiplyExact(spearConfig.getTurnQuanta(), facing.stepsTo(candidate))
+                + spearConfig.getBraceQuanta() <= untilContact) return true;
+        }
+        return false;
     }
 
     public Outcome attackAvailability(CellCoordinates target) {
@@ -479,6 +521,9 @@ public final class WorldSceneState {
         private long cursor;
         private long contactGuard;
         private boolean interrupted;
+        private final boolean directedBrace;
+        private BraceStage braceStage = BraceStage.NONE;
+        private long stageDeadline;
         private RejectionReason lateBlock;
         private long guardStart = -1;
         private boolean terminal;
@@ -491,7 +536,9 @@ public final class WorldSceneState {
             this.before = before;
             this.kind = kind;
             this.target = target;
-            this.direction = direction;
+            directedBrace = kind == Kind.BRACE && before.clash != null && spearConfig.getProfile().isV2();
+            this.direction = directedBrace && direction == null ? before.clash.facing : direction;
+            if (directedBrace) Math.addExact(before.nowQuanta, duration);
             this.duration = duration;
             if (kind == Kind.WAIT) Math.addExact(before.nowQuanta, duration);
             hunter = kind == Kind.MOVE ? before.hunter.withTacticalPosition(grid.cellToWorldCenter(target)) : before.hunter;
@@ -508,6 +555,15 @@ public final class WorldSceneState {
                     guardStart = 0;
                 } else {
                     if (before.clash.braced) record(EventType.STANCE_RELEASED);
+                    if (directedBrace) {
+                        if (facing != this.direction) {
+                            braceStage = BraceStage.TURNING;
+                            stageDeadline = duration - spearConfig.getBraceQuanta();
+                            record(EventType.TURN_STARTED);
+                        } else {
+                            startBracePreparation(before.nowQuanta);
+                        }
+                    }
                     if (wolf.getPhase() == WolfPhase.READY) planWolf(before.nowQuanta);
                 }
             }
@@ -529,11 +585,22 @@ public final class WorldSceneState {
             return stopReason != null;
         }
 
-        private boolean commandActive() { return kind != Kind.WAIT && !interrupted && offset < duration; }
+        private boolean commandActive() {
+            return !interrupted && (directedBrace ? braceStage != BraceStage.NONE
+                : kind != Kind.WAIT && offset < duration);
+        }
+
+        private void startBracePreparation(long now) {
+            Math.addExact(now, spearConfig.getBraceQuanta());
+            stageDeadline = Math.addExact(offset, spearConfig.getBraceQuanta());
+            braceStage = BraceStage.PREPARING;
+            record(EventType.BRACE_PREPARATION_STARTED);
+        }
 
         private Long nextDeadline() {
             if (before.clash != null) {
-                long next = commandActive() ? duration : Long.MAX_VALUE;
+                boolean stageScheduled = commandActive() && braceStage != BraceStage.WAITING_RECOVERY;
+                long next = stageScheduled ? (directedBrace ? stageDeadline : duration) : Long.MAX_VALUE;
                 if (wolf.getDeadline() != 0) next = Math.min(next, wolf.getDeadline() - before.nowQuanta);
                 if (hunterRecovery > 0) next = Math.min(next, hunterRecovery);
                 if (kind == Kind.BREAKOUT && commandActive() && offset < QUANTA_PER_TICK) {
@@ -541,7 +608,8 @@ public final class WorldSceneState {
                 }
                 // Граница осознанного ожидания — срок решения охотника, не событие волка.
                 if (kind == Kind.WAIT && offset < duration) next = Math.min(next, duration);
-                if (next == Long.MAX_VALUE || next <= offset) {
+                if (next <= offset || (!stageScheduled && wolf.getDeadline() == 0 && hunterRecovery == 0
+                    && !(kind == Kind.WAIT && offset < duration))) {
                     throw new IllegalStateException("Expected a future tactical deadline");
                 }
                 return next;
@@ -580,7 +648,16 @@ public final class WorldSceneState {
         private void resolveClashBatch(long now) {
             flankFinished = false;
             leapResolved = false;
-            if (!interrupted && offset == duration) completeHunterCommand();
+            if (directedBrace) {
+                if (braceStage == BraceStage.TURNING && offset == stageDeadline) {
+                    facing = direction;
+                    braceStage = BraceStage.WAITING_RECOVERY;
+                    record(EventType.TURN_COMPLETED);
+                } else if (braceStage == BraceStage.PREPARING && offset == stageDeadline) {
+                    braceStage = BraceStage.NONE;
+                    completeHunterCommand();
+                }
+            } else if (!interrupted && offset == duration) completeHunterCommand();
             if (terminal) return;
 
             boolean blockedStep = false;
@@ -617,6 +694,10 @@ public final class WorldSceneState {
                 && breakoutEndSafe(creature.canDetect(hunter.getPosition()))) {
                 terminal = true;
                 return;
+            }
+            if (braceStage == BraceStage.WAITING_RECOVERY) {
+                if (hunterRecovery == 0) startBracePreparation(now);
+                else if (offset == stageDeadline) record(EventType.BRACE_WAITING_RECOVERY);
             }
             if (!blockedStep && wolf.getPhase() == WolfPhase.READY) planWolf(now);
         }
@@ -675,22 +756,8 @@ public final class WorldSceneState {
             if (wolf.getPhase() != WolfPhase.PREPARING || wolf.isBite() || plan.isLunge() || spearClash.inSector(facing, plan.getLane())) {
                 return false;
             }
-            long untilContact = wolf.getContact() - before.nowQuanta - offset;
-            if (untilContact >= QUANTA_PER_TICK) {
-                CellCoordinates home = grid.worldToCell(hunter.getPosition());
-                for (Facing candidate : Facing.values()) {
-                    CellCoordinates step = SpearClash.shift(home, candidate.getDx(), candidate.getDy());
-                    if (step != null && validateMove(step, hunter, creature) == TacticalMoveResult.SUCCESS) return true;
-                }
-            }
-            if (untilContact >= 2 * QUANTA_PER_TICK && canContact(hunter, creature)) return true;
-            for (Facing candidate : Facing.values()) {
-                if (spearClash.inSector(candidate, plan.getLane())
-                    && Math.multiplyExact(spearConfig.getTurnQuanta(), facing.stepsTo(candidate)) + spearConfig.getBraceQuanta() <= untilContact) {
-                    return true;
-                }
-            }
-            return false;
+            return hasTimelySideResponse(hunter, creature, facing, braced, plan.getLane(),
+                Math.addExact(before.nowQuanta, offset), wolf.getContact() - before.nowQuanta - offset);
         }
 
         private void resolveLeap(long now) {
@@ -713,10 +780,7 @@ public final class WorldSceneState {
             }
             recordClashFact(contactType, offset - spearConfig.getFlightQuanta(), impact.getPath(), result,
                 consequence.getHunterRecovery(), consequence.getWolfRecovery(), impact.getContactIndex());
-            if (result == SpearClashState.Result.HIT && commandActive()) {
-                interrupted = true;
-                record(kind == Kind.BREAKOUT ? EventType.BREAKOUT_INTERRUPTED : EventType.ACTION_INTERRUPTED);
-            }
+            if (result == SpearClashState.Result.HIT) interruptOnHit(false);
             if (hunter.isDefeated() || creature.isDefeated()) {
                 terminal = true;
                 wolf = WolfTurn.ready(false, false);
@@ -745,13 +809,7 @@ public final class WorldSceneState {
             recordClashFact(hit ? EventType.BITE : EventType.BITE_MISS, offset,
                 Collections.singletonList(creature.getPosition()), hit ? SpearClashState.Result.HIT : SpearClashState.Result.MISS,
                 consequence.getHunterRecovery(), consequence.getWolfRecovery());
-            // Обычный укус наносит урон и recovery, но не останавливает эти действия живого охотника v2.
-            boolean keepsAction = spearConfig.getProfile().isV2() && !hunter.isDefeated()
-                && (kind == Kind.ATTACK || kind == Kind.TURN || kind == Kind.BREAKOUT);
-            if (hit && commandActive() && !keepsAction) {
-                interrupted = true;
-                record(kind == Kind.BREAKOUT ? EventType.BREAKOUT_INTERRUPTED : EventType.ACTION_INTERRUPTED);
-            }
+            if (hit) interruptOnHit(true);
             if (hunter.isDefeated() || creature.isDefeated()) {
                 terminal = true;
                 wolf = WolfTurn.ready(false, false);
@@ -765,6 +823,18 @@ public final class WorldSceneState {
             }
             wolf = WolfTurn.recovering(Math.addExact(now, consequence.getWolfRecovery()), wolf.isFlankUsed());
             record(EventType.WOLF_RECOVERY_STARTED);
+        }
+
+        private void interruptOnHit(boolean ordinaryBite) {
+            if (!commandActive()) return;
+            boolean survives = spearConfig.getProfile().isV2() && !hunter.isDefeated()
+                && (kind == Kind.TURN || braceStage == BraceStage.TURNING
+                    || braceStage == BraceStage.WAITING_RECOVERY
+                    || ordinaryBite && (kind == Kind.ATTACK || kind == Kind.BREAKOUT));
+            if (survives) return;
+            interrupted = true;
+            record(kind == Kind.BREAKOUT ? EventType.BREAKOUT_INTERRUPTED : EventType.ACTION_INTERRUPTED);
+            braceStage = BraceStage.NONE;
         }
 
         private void resolveStrike() {
@@ -824,7 +894,7 @@ public final class WorldSceneState {
             long now = Math.addExact(before.nowQuanta, offset);
             clashFacts.add(new ClashFact(type, offset, clashTiming().view(now, Math.max(0, hunterRecovery - offset), spearConfig.getProfile().getId()),
                 motionStart, route, contact, hunterDuration, wolfDuration, contactIndex,
-                hunter.getHealth(), creature.getHealth()));
+                hunter.getHealth(), creature.getHealth(), braceStage));
         }
 
         private ClashTiming clashTiming() {
@@ -875,7 +945,8 @@ public final class WorldSceneState {
             BiteTiming scheduled = bite == null || hunter.isDefeated() ? null : bite.rebase(before.nowQuanta);
             ClashTiming clash = before.clash == null ? null : clashTiming();
             ClashFacts facts = clash == null ? null : new ClashFacts(before.clashView(), clash.view(now, 0, spearConfig.getProfile().getId()),
-                before.creature.getPosition(), creature.getPosition(), clashFacts, stopReason);
+                before.creature.getPosition(), creature.getPosition(), clashFacts, stopReason,
+                directedBrace ? direction : null);
             TacticalAttackResult result = new TacticalAttackResult(outcome,
                 before.hunter.getHealth(), hunter.getHealth(), before.creature.getHealth(), creature.getHealth(),
                 offset, before.biteView(), bite == null ? null : bite.viewAt(offset), events,

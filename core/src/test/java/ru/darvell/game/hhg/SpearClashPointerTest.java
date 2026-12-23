@@ -223,7 +223,8 @@ class SpearClashPointerTest extends TacticalPointerTest {
             FirstScreen screen = screen(scene);
             screen.show(); ready(screen);
             click(screen, 0);
-            assertTrue(screen.spearPreviewText().contains("Укус"));
+            assertTrue(screen.spearPreviewText().contains("0q + 2q = 2q"));
+            assertFalse(screen.spearPreviewText().contains("Укус"));
             click(screen, 0);
             assertTrue(screen.isBusy());
             TacticalAttackResult result = scene.getLastResolution();
@@ -241,6 +242,92 @@ class SpearClashPointerTest extends TacticalPointerTest {
             assertEquals(3, scene.getTacticalTimeQuanta());
             up(); screen.hide(); bounds(800, 600);
         }
+    }
+
+    @Test
+    void g11OccupiedDirectionAndStaleConfirmation() {
+        WorldGeometry geometry = WorldGeometry.empty();
+        WorldPosition wolf = new WorldPosition(1.5,.5);
+        WorldSceneState scene = new WorldSceneState(new HunterState(new WorldPosition(.5,.5),1,.4,6),
+            new CreaturePatrolState(Arrays.asList(wolf,wolf.translate(1,0)),
+                new CreatureBehaviorConfig(1,1,1,1,1,2,1.2,10),.4,geometry,4),grid,geometry,
+            SpearClashConfig.v2(Facing.E,3));
+        scene.enterTactical();
+        FirstScreen screen = screen(scene);
+        screen.show(); ready(screen);
+        try {
+            click(screen,0); down(1,0); up();
+            assertTrue(screen.spearPreviewText().contains("= 2q"));
+            assertEquals(0,scene.getTacticalTimeQuanta());
+            down(0,3); up();
+            assertTrue(screen.spearPreviewText().contains("= 2q"));
+            scene.tryMoveHunterTo(new CellCoordinates(0,1));
+            TacticalAttackResult latest = scene.getLastResolution();
+            click(screen,0);
+            assertSame(latest,scene.getLastResolution());
+            assertEquals("",screen.spearPreviewText());
+        } finally { screen.hide(); }
+    }
+
+    @Test
+    void g11g13DirectedBraceSelectionAndReadyStanceChange() {
+        for (int[] size : new int[][]{{800,600},{480,800}}) {
+            bounds(size[0],size[1]);
+            WorldGeometry geometry = WorldGeometry.empty();
+            WorldPosition wolf = new WorldPosition(12.5,.5);
+            WorldSceneState scene = new WorldSceneState(new HunterState(new WorldPosition(.5,.5),1,.4,6),
+                new CreaturePatrolState(Arrays.asList(wolf,wolf.translate(1,0)),
+                    new CreatureBehaviorConfig(1,1,1,1,1,2,1.2,10),.4,geometry,4),grid,geometry,
+                new SpearClashConfig(Facing.E,3,2,2,2,100,35,35,30,SpearCombatProfile.v2()));
+            scene.enterTactical();
+            FirstScreen screen = screen(scene);
+            java.util.List<String> log = new java.util.ArrayList<>();
+            screen.setCombatDebugSink(r -> log.add(CombatDebugLog.format("V2",3,r)));
+            screen.show(); ready(screen);
+            try {
+                assertNull(screen.spearButtonBounds(1));
+                click(screen,0);
+                assertTrue(screen.spearPreviewText().contains("0q + 2q = 2q"));
+                for (Facing f : Facing.values()) {
+                    down(f.getDx(),f.getDy()); up();
+                    assertTrue(screen.spearPreviewText().contains("= " + (Facing.E.stepsTo(f)*2+2) + "q"));
+                    assertEquals(0,scene.getTacticalTimeQuanta());
+                    assertEquals(Facing.E,scene.getSpearClashState().getFacing());
+                }
+                down(0,0); up();
+                assertEquals("",screen.spearPreviewText());
+                click(screen,0); click(screen,0);
+                play(screen,.013);
+                assertEquals(2,scene.getTacticalTimeQuanta());
+                assertTrue(scene.getSpearClashState().isBraced());
+                assertNotNull(screen.spearButtonBounds(0));
+                assertNotNull(screen.spearButtonBounds(1));
+                assertNotNull(screen.spearButtonBounds(2));
+                click(screen,1);
+                assertTrue(screen.spearPreviewText().contains("Выберите другое направление"));
+                click(screen,1);
+                assertEquals(2,scene.getTacticalTimeQuanta());
+                down(1,1); up();
+                assertTrue(screen.spearPreviewText().contains("= 4q"));
+                down(0,0); up();
+                assertTrue(scene.getSpearClashState().isBraced());
+                click(screen,1); down(1,1); up(); click(screen,1);
+                assertTrue(screen.isBusy());
+                assertEquals(6,scene.getTacticalTimeQuanta());
+                assertEquals(Facing.NE,scene.getSpearClashState().getFacing());
+                assertEquals(2,log.size());
+                assertTrue(log.get(1).contains("targetFacing=NE"));
+                assertTrue(log.get(1).contains("q=2 STANCE_RELEASED"));
+                assertTrue(log.get(1).contains("q=4 TURN_COMPLETED"));
+                assertTrue(log.get(1).contains("q=6 BRACE_READY"));
+                screen.pause();
+                play(screen,.047);
+                click(screen,2); click(screen,2);
+                assertFalse(scene.getSpearClashState().isBraced());
+                assertEquals(3,log.size());
+            } finally { screen.hide(); }
+        }
+        bounds(800,600);
     }
 
     @Test

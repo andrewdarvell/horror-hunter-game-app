@@ -20,8 +20,11 @@ public final class TacticalAttackResult {
         LEAP_LAUNCHED, LEAP_CANCELLED, LEAP_CONTACT, LEAP_MISSED, LEAP_BLOCKED, ACTION_INTERRUPTED,
         BREAKOUT_BLOCKED, HUNTER_RECOVERY_STARTED, HUNTER_RECOVERY_ENDED, WOLF_RECOVERY_STARTED, WOLF_RECOVERY_ENDED,
         WOLF_STEP_STARTED, WOLF_FLANK_STARTED, WOLF_MOVED, WOLF_STEP_BLOCKED, WOLF_NO_ROUTE,
-        LEAP_PREPARATION_STARTED, BITE_PREPARATION_STARTED, STANCE_RELEASED
+        LEAP_PREPARATION_STARTED, BITE_PREPARATION_STARTED, STANCE_RELEASED,
+        TURN_STARTED, BRACE_WAITING_RECOVERY, BRACE_PREPARATION_STARTED
     }
+    public enum BraceStage { NONE, TURNING, WAITING_RECOVERY, PREPARING }
+
     public static final class Event {
         private final EventType type;
         private final long offsetQuanta;
@@ -65,10 +68,20 @@ public final class TacticalAttackResult {
         int contactIndex;
         int hunterHealth;
         int wolfHealth;
+        BraceStage braceStage;
 
         public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
                          List<WorldPosition> route, SpearClashState.Result contact,
                          long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth) {
+            this(type, offset, state, motionStart, route, contact, hunterRecovery, wolfRecovery,
+                contactIndex, hunterHealth, wolfHealth, BraceStage.NONE);
+        }
+
+        public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
+                         List<WorldPosition> route, SpearClashState.Result contact,
+                         long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
+                         BraceStage braceStage) {
+            this.braceStage = braceStage;
             this.contactIndex = contactIndex;
             this.hunterHealth = hunterHealth;
             this.wolfHealth = wolfHealth;
@@ -91,9 +104,17 @@ public final class TacticalAttackResult {
         WorldPosition wolfAfter;
         List<ClashFact> timeline;
         SpearClashState.StopReason stopReason;
+        Facing targetFacing;
 
         public ClashFacts(SpearClashState before, SpearClashState after, WorldPosition wolfBefore,
                           WorldPosition wolfAfter, List<ClashFact> timeline, SpearClashState.StopReason stopReason) {
+            this(before, after, wolfBefore, wolfAfter, timeline, stopReason, null);
+        }
+
+        public ClashFacts(SpearClashState before, SpearClashState after, WorldPosition wolfBefore,
+                          WorldPosition wolfAfter, List<ClashFact> timeline, SpearClashState.StopReason stopReason,
+                          Facing targetFacing) {
+            this.targetFacing = targetFacing;
             this.before = before;
             this.after = after;
             this.wolfBefore = wolfBefore;

@@ -24,12 +24,18 @@ class V2CombatFollowupTest {
 
     private WorldSceneState scene(SpearClashConfig config, WorldPosition hunter, WorldPosition wolf,
                                   int health, long now, WolfTurn turn, StaticAabb... walls) {
+        return scene(config, hunter, wolf, health, now, turn, false, null, walls);
+    }
+
+    private WorldSceneState scene(SpearClashConfig config, WorldPosition hunter, WorldPosition wolf,
+                                  int health, long now, WolfTurn turn, boolean braced,
+                                  java.util.function.LongToDoubleFunction sample, StaticAabb... walls) {
         WorldGeometry geometry = new WorldGeometry(Arrays.asList(walls));
         int hunterMax = config.getProfile().isV2() ? 6 : 4;
         int wolfMax = config.getProfile().isV2() ? 4 : 2;
         WorldSceneState scene = new WorldSceneState(new HunterState(hunter, 1, .4, hunterMax).withDamage(hunterMax - health),
             new CreaturePatrolState(Arrays.asList(wolf, wolf.translate(1, 0)), BEHAVIOR, .4, geometry, wolfMax),
-            GRID, geometry, config, now, null, turn);
+            GRID, geometry, config, now, sample, turn, braced);
         assertEquals(TacticalEntryResult.Outcome.SUCCESS, scene.enterTactical());
         return scene;
     }
@@ -53,6 +59,349 @@ class V2CombatFollowupTest {
         assertEquals(preview.getPositionAfter(), result.getPositionAfter());
         assertEquals(preview.getHunterAfter(), result.getHunterAfter());
         assertEquals(preview.getCreatureAfter(), result.getCreatureAfter());
+    }
+
+    private TacticalAttackResult verified(WorldSceneState scene, Kind kind, Facing target) {
+        SpearClashState original = scene.getSpearClashState();
+        TacticalAttackResult previous = scene.getLastResolution();
+        long now = scene.getTacticalTimeQuanta();
+        WorldPosition h = scene.getHunterPosition(), w = scene.getCreaturePosition();
+        int hh = scene.getHunterHealth(), wh = scene.getCreatureHealth();
+        TacticalAttackResult preview = scene.previewSpearAction(kind, target);
+        samePreview(preview, scene.previewSpearAction(kind, target));
+        assertEquals(original, scene.getSpearClashState());
+        assertSame(previous, scene.getLastResolution());
+        assertEquals(now, scene.getTacticalTimeQuanta());
+        assertEquals(h, scene.getHunterPosition());
+        assertEquals(w, scene.getCreaturePosition());
+        assertEquals(hh, scene.getHunterHealth());
+        assertEquals(wh, scene.getCreatureHealth());
+        TacticalAttackResult actual = scene.trySpearAction(kind, target);
+        samePreview(preview, actual);
+        assertEquals(preview.getPlannedDurationQuanta(), actual.getPlannedDurationQuanta());
+        assertEquals(preview.getModeAfter(), actual.getModeAfter());
+        if (actual.isAccepted()) assertSame(actual, scene.getLastResolution());
+        else {
+            assertSame(previous, scene.getLastResolution());
+            assertEquals(original, scene.getSpearClashState());
+            assertEquals(now, scene.getTacticalTimeQuanta());
+        }
+        return actual;
+    }
+
+    @Test
+    void g01g13AllFacingPairsAndReadyStance() {
+        for (Facing from : Facing.values()) for (Facing to : Facing.values()) {
+            for (boolean ready : new boolean[]{false, true}) {
+                WorldSceneState scene = scene(SpearClashConfig.v2(from, 3), at(0,0), at(3,0),
+                    6, 0, WolfTurn.recovering(100, false));
+                if (ready) verified(scene, Kind.BRACE, null);
+                long start = scene.getTacticalTimeQuanta();
+                long turn = from.stepsTo(to) * 2L;
+                TacticalAttackResult r = verified(scene, Kind.BRACE, to);
+                if (ready && from == to) {
+                    assertFalse(r.isAccepted());
+                    assertFalse(verified(scene, Kind.BRACE, null).isAccepted());
+                    continue;
+                }
+                assertEquals(turn + 2, r.getPlannedDurationQuanta());
+                assertEquals(start + turn + 2, r.getEndQuanta());
+                assertEquals(to, r.getClash().getTargetFacing());
+                assertEquals(turn == 0 ? Arrays.asList() : Arrays.asList(turn), times(r, TURN_COMPLETED));
+                assertEquals(Arrays.asList(turn), times(r, BRACE_PREPARATION_STARTED));
+                assertEquals(Arrays.asList(turn + 2), times(r, BRACE_READY));
+                assertEquals(ready ? Arrays.asList(0L) : Arrays.asList(), times(r, STANCE_RELEASED));
+                assertEquals(100 - r.getEndQuanta(), scene.getSpearClashState().getWolfRemaining());
+                assertEquals(0, scene.getSpearClashState().getRandomCursor());
+                assertEquals(to, scene.getSpearClashState().getFacing());
+                assertTrue(scene.getSpearClashState().isBraced());
+                assertEquals(SpearClashState.StopReason.GUARD_LIMIT, r.getClash().getStopReason());
+            }
+            WorldSceneState turnScene = scene(SpearClashConfig.v2(from, 3), at(0,0), at(3,0),
+                6, 0, WolfTurn.recovering(100, false));
+            TacticalAttackResult turn = verified(turnScene, Kind.TURN, to);
+            assertEquals(from != to, turn.isAccepted());
+            assertEquals(from.stepsTo(to) * 2L, turnScene.getTacticalTimeQuanta());
+            assertFalse(turnScene.getSpearClashState().isBraced());
+            assertFalse(verified(turnScene,Kind.TURN,null).isAccepted());
+        }
+    }
+
+    private TacticalAttackResult directedContact(boolean braced, boolean bite, long contact, int hp, Facing target) {
+        WorldPosition w = bite ? at(1,0) : at(0,3);
+        WorldSceneState scene = scene(SpearClashConfig.v2(Facing.E, 3), at(0,0), w, hp, 0,
+            bite ? bite(w, at(0,0), contact) : leap(0,3,contact), braced, null);
+        return verified(scene, Kind.BRACE, target);
+    }
+
+    @Test
+    void g02ToG05AndG13StagesAndRecovery() {
+        for (boolean braced : new boolean[]{false,true}) {
+            TacticalAttackResult r = directedContact(braced, false, 4, 6, Facing.W);
+            assertEquals(Arrays.asList(8L), times(r, TURN_COMPLETED));
+            assertEquals(Arrays.asList(8L), times(r, BRACE_PREPARATION_STARTED));
+            assertEquals(Arrays.asList(9L), times(r, ACTION_INTERRUPTED));
+            assertEquals(11, r.getEndQuanta());
+            assertEquals(4, r.getHunterAfter());
+            r = directedContact(braced, false, 3, 6, Facing.N);
+            assertEquals(Arrays.asList(4L), times(r, TURN_COMPLETED));
+            assertEquals(Arrays.asList(4L), times(r, BRACE_WAITING_RECOVERY));
+            assertEquals(Arrays.asList(5L), times(r, BRACE_PREPARATION_STARTED));
+            assertEquals(Arrays.asList(7L), times(r, BRACE_READY));
+            assertEquals(10, r.getEndQuanta());
+            assertEquals(6, r.getPlannedDurationQuanta());
+            for (boolean bite : new boolean[]{false,true}) {
+                r = directedContact(braced, bite, 4, 6, Facing.N);
+                assertEquals(Arrays.asList(4L), times(r, TURN_COMPLETED));
+                assertEquals(Arrays.asList(6L), times(r, BRACE_PREPARATION_STARTED));
+                assertEquals(bite ? 9 : 11, r.getEndQuanta());
+                assertEquals(4, r.getHunterAfter());
+                assertEquals(bite ? Arrays.asList(7L) : Arrays.asList(), times(r, ACTION_INTERRUPTED));
+                r = directedContact(braced, bite, 5, 6, Facing.N);
+                assertEquals(Arrays.asList(4L), times(r, BRACE_PREPARATION_STARTED));
+                assertEquals(Arrays.asList(5L), times(r, ACTION_INTERRUPTED));
+                assertTrue(times(r, BRACE_READY).isEmpty());
+                assertEquals(7, r.getEndQuanta());
+                assertEquals(Facing.N, r.getClash().getAfter().getFacing());
+                assertFalse(r.getClash().getAfter().isBraced());
+            }
+        }
+        for (boolean bite : new boolean[]{false,true}) {
+            TacticalAttackResult r = directedContact(false, bite, 1, 6, Facing.E);
+            assertEquals(Arrays.asList(0L), times(r, BRACE_PREPARATION_STARTED));
+            assertEquals(Arrays.asList(1L), times(r, ACTION_INTERRUPTED));
+            assertEquals(3, r.getEndQuanta());
+        }
+    }
+
+    @Test
+    void g06RepeatedBitesAndG07DeathCancelOnlyFutureStages() {
+        for (int hp : new int[]{6,2}) {
+            WorldSceneState scene = scene(at(1,0), hp, 0, WolfTurn.ready(false,false));
+            TacticalAttackResult r = verified(scene, Kind.BRACE, Facing.W);
+            if (hp == 2) {
+                assertEquals(4, r.getEndQuanta());
+                assertEquals(0, r.getHunterAfter());
+                assertTrue(times(r, TURN_COMPLETED).isEmpty());
+            } else {
+                assertEquals(Arrays.asList(1L,4L,7L,10L), times(r, BITE));
+                assertEquals(Arrays.asList(8L), times(r, TURN_COMPLETED));
+                assertEquals(Arrays.asList(9L), times(r, BRACE_PREPARATION_STARTED));
+                assertEquals(12, r.getEndQuanta());
+                assertEquals(2, r.getHunterAfter());
+            }
+        }
+        for (boolean braced : new boolean[]{false,true}) for (boolean bite : new boolean[]{false,true})
+            for (long contact : new long[]{3,4,5}) {
+                TacticalAttackResult r = directedContact(braced, bite, contact, 1, Facing.N);
+                assertEquals(contact, r.getEndQuanta());
+                assertEquals(0, r.getHunterAfter());
+                assertEquals(contact < 4 ? Facing.E : Facing.N, r.getClash().getAfter().getFacing());
+                assertEquals(Arrays.asList(contact), times(r, ACTION_INTERRUPTED));
+                assertTrue(times(r, BRACE_READY).isEmpty());
+                assertTrue(times(r, HUNTER_RECOVERY_STARTED).isEmpty());
+                assertEquals(SpearClashState.StopReason.TERMINAL, r.getClash().getStopReason());
+            }
+    }
+
+    @Test
+    void g08ReadyBeforeContact() {
+        for (boolean bite : new boolean[]{false,true}) {
+            WorldPosition w = bite ? at(1,0) : at(3,0);
+            WorldSceneState scene = scene(SpearClashConfig.v2(Facing.E, 3), at(0,0), w, 6, 0,
+                bite ? bite(w,at(0,0),4) : leap(3,0,4), false, n -> 0);
+            TacticalAttackResult r = verified(scene, Kind.BRACE, Facing.NE);
+            assertEquals(Arrays.asList(4L), times(r, BRACE_READY));
+            assertTrue(times(r, ACTION_INTERRUPTED).isEmpty());
+            assertEquals(6, r.getEndQuanta());
+            assertEquals(bite ? 5 : 6, r.getHunterAfter());
+            assertEquals(bite ? 4 : 3, r.getCreatureAfter());
+            List<EventType> events = r.getClash().getTimeline().stream().map(ClashFact::getType).collect(Collectors.toList());
+            assertTrue(events.indexOf(BRACE_READY) < events.indexOf(bite ? BITE : LEAP_CONTACT));
+        }
+    }
+
+    @Test
+    void g08SyntheticContactOnTurnAndRecoveryDeadlineExtendsRecovery() throws ReflectiveOperationException {
+        // Эта комбинация не возникает при штатном contactGuard. Изолируем порядок пакета,
+        // оставляя production-планировщик и настройки warning неизменными.
+        WorldSceneState scene = scene(at(0,3),6,0,leap(0,3,4));
+        java.lang.reflect.Field state = WorldSceneState.class.getDeclaredField("state");
+        state.setAccessible(true);
+        Object before = state.get(scene);
+        Class<?> transitionType = Class.forName(WorldSceneState.class.getName()+"$TacticalTransition");
+        java.lang.reflect.Constructor<?> constructor = transitionType.getDeclaredConstructor(WorldSceneState.class,
+            before.getClass(),Kind.class,CellCoordinates.class,Facing.class,long.class);
+        constructor.setAccessible(true);
+        Object transition = constructor.newInstance(scene,before,Kind.BRACE,null,Facing.N,6L);
+        java.lang.reflect.Field recovery = transitionType.getDeclaredField("hunterRecovery");
+        recovery.setAccessible(true);
+        recovery.setLong(transition,4);
+        java.lang.reflect.Method batch = transitionType.getDeclaredMethod("resolveBatch",long.class);
+        batch.setAccessible(true);
+        batch.invoke(transition,4L);
+        assertEquals(6,recovery.getLong(transition));
+        batch.invoke(transition,6L);
+        java.lang.reflect.Field factsField = transitionType.getDeclaredField("clashFacts");
+        factsField.setAccessible(true);
+        List<?> raw = (List<?>)factsField.get(transition);
+        List<ClashFact> facts = raw.stream().map(ClashFact.class::cast).collect(Collectors.toList());
+        assertEquals(Arrays.asList(6L),facts.stream().filter(f->f.getType()==HUNTER_RECOVERY_ENDED)
+            .map(ClashFact::getOffset).collect(Collectors.toList()));
+        assertEquals(Arrays.asList(6L),facts.stream().filter(f->f.getType()==BRACE_PREPARATION_STARTED)
+            .map(ClashFact::getOffset).collect(Collectors.toList()));
+        assertSame(before,state.get(scene));
+    }
+
+    private void assertRollback(WorldSceneState scene, Facing target, Class<? extends Throwable> error) {
+        SpearClashState before = scene.getSpearClashState();
+        TacticalAttackResult last = scene.getLastResolution();
+        long now = scene.getTacticalTimeQuanta();
+        int hp = scene.getHunterHealth(), wolfHp = scene.getCreatureHealth();
+        WorldPosition h = scene.getHunterPosition(), w = scene.getCreaturePosition();
+        for (boolean apply : new boolean[]{false,true,false}) {
+            assertThrows(error, () -> {
+                if (apply) scene.trySpearAction(Kind.BRACE, target);
+                else scene.previewSpearAction(Kind.BRACE, target);
+            });
+            assertEquals(before, scene.getSpearClashState());
+            assertSame(last, scene.getLastResolution());
+            assertEquals(now, scene.getTacticalTimeQuanta());
+            assertEquals(hp, scene.getHunterHealth());
+            assertEquals(wolfHp, scene.getCreatureHealth());
+            assertEquals(h, scene.getHunterPosition());
+            assertEquals(w, scene.getCreaturePosition());
+        }
+    }
+
+    @Test
+    void g09CheckedTimesAndLateRollback() {
+        long m = Long.MAX_VALUE;
+        StaticAabb[] cage = {new StaticAabb(-1.5,-1.5,.1,3.1), new StaticAabb(1.5,-1.5,.1,3.1),
+            new StaticAabb(-1.5,-1.5,3.1,.1), new StaticAabb(-1.5,1.5,3.1,.1)};
+        for (long start : new long[]{m-3,m-5}) {
+            WorldSceneState scene = scene(SpearClashConfig.v2(Facing.E,3), at(5,0), at(0,0),6,start,
+                WolfTurn.ready(false,false), cage);
+            assertRollback(scene, Facing.N, ArithmeticException.class);
+        }
+        WorldSceneState edge = scene(SpearClashConfig.v2(Facing.E,3), at(5,0), at(0,0),6,m-6,
+            WolfTurn.ready(false,false), cage);
+        assertEquals(m, verified(edge, Kind.BRACE, Facing.N).getEndQuanta());
+        for (boolean ready : new boolean[]{false,true}) for (long start : new long[]{m-6,m-7}) {
+            WorldSceneState scene = scene(SpearClashConfig.v2(Facing.E,3), at(0,0), at(1,0),6,start,
+                bite(at(1,0),at(0,0),start+4), ready, null);
+            assertRollback(scene, Facing.N, ArithmeticException.class);
+        }
+        for (Facing facing : new Facing[]{Facing.N, Facing.NE}) {
+            SpearClashConfig overflow = new SpearClashConfig(Facing.E,3,2,2,2,2,35,35,30,
+                SpearCombatProfile.v2(),Long.MAX_VALUE,2,8,1,2,45);
+            assertRollback(scene(overflow,at(0,0),at(3,0),6,0,WolfTurn.recovering(100,false)),
+                facing, ArithmeticException.class);
+        }
+        WorldSceneState badSample = scene(SpearClashConfig.v2(Facing.E,3),at(0,0),at(3,0),6,0,
+            leap(3,0,4),false,n -> Double.NaN);
+        assertRollback(badSample,Facing.NE,IllegalArgumentException.class);
+    }
+
+    @Test
+    void g14SideThreatCanBeAnsweredByDirectedBraceOnContactBoundary() {
+        for (Facing target : new Facing[]{Facing.NE, Facing.N}) {
+            WorldSceneState flank = scene(at(1,1),6,0,WolfTurn.recovering(2,false),
+                new StaticAabb(.45,.45,.1,.1));
+            assertEquals(SpearClashState.StopReason.SIDE_THREAT, verified(flank,Kind.BRACE,null).getClash().getStopReason());
+            TacticalAttackResult r = verified(flank,Kind.BRACE,target);
+            assertEquals(4, r.getStartQuanta());
+            assertEquals(Arrays.asList(0L),times(r,STANCE_RELEASED));
+            assertEquals(Arrays.asList(4L),times(r,LEAP_CONTACT));
+            if (target == Facing.NE) {
+                assertEquals(Arrays.asList(4L),times(r,BRACE_READY));
+                assertEquals(SpearClashState.Result.REPELLED,r.getClash().getLastContact().getContact());
+            } else {
+                assertEquals(Arrays.asList(4L),times(r,TURN_COMPLETED));
+                assertEquals(Arrays.asList(6L),times(r,BRACE_PREPARATION_STARTED));
+                assertEquals(SpearClashState.Result.HIT,r.getClash().getTimeline().stream()
+                    .filter(f -> f.getType()==LEAP_CONTACT).findFirst().get().getContact());
+            }
+        }
+    }
+
+    @Test
+    void g15NominalResponseUsesAvailablePriceAndRepresentableTime() {
+        StaticAabb[] walls = {new StaticAabb(-.65,-.65,.1,1.3), new StaticAabb(.55,-.65,.1,1.3),
+            new StaticAabb(-.65,-.65,1.3,.1), new StaticAabb(-.65,.55,1.3,.1)};
+        WorldGeometry geometry = new WorldGeometry(Arrays.asList(walls));
+        HunterState h = new HunterState(at(0,0),1,.4,6);
+        CreaturePatrolState w = new CreaturePatrolState(Arrays.asList(at(0,3),at(1,3)), BEHAVIOR,.4,geometry,4);
+        WorldSceneState scene = new WorldSceneState(h,w,GRID,geometry,SpearClashConfig.v2(Facing.E,3));
+        for (long remaining : new long[]{3,4,5,6}) {
+            assertEquals(remaining >= 4,scene.hasTimelySideResponse(h,w,Facing.E,true,Facing.N,0,remaining));
+        }
+        assertFalse(scene.hasTimelySideResponse(h,w,Facing.E,true,Facing.N,Long.MAX_VALUE-3,4));
+        WorldSceneState open = new WorldSceneState(h,w,GRID,WorldGeometry.empty(),SpearClashConfig.v2(Facing.E,3));
+        assertTrue(open.hasTimelySideResponse(h,w,Facing.E,true,Facing.N,0,3));
+        WorldSceneState regression = new WorldSceneState(h,w,GRID,geometry,new SpearClashConfig(Facing.E,3));
+        assertFalse(regression.hasTimelySideResponse(h,w,Facing.E,true,Facing.N,0,3));
+        assertTrue(regression.hasTimelySideResponse(h,w,Facing.E,true,Facing.N,0,4));
+        WorldSceneState flank = scene(at(1,1),6,0,WolfTurn.recovering(2,false),
+            new StaticAabb(.45,.45,.1,.1));
+        assertEquals(SpearClashState.StopReason.SIDE_THREAT, verified(flank,Kind.BRACE,null).getClash().getStopReason());
+        assertNotEquals(SpearClashState.StopReason.SIDE_THREAT, verified(flank,Kind.WAIT,null).getClash().getStopReason());
+    }
+
+    private WolfTurn leap(int x, int y, long contact) {
+        SpearClash geometry = new SpearClash(GRID, WorldGeometry.empty(), SpearClashConfig.v2(Facing.E, 3));
+        return WolfTurn.preparing(geometry.plan(at(0, 0), at(x, y)), contact - 2, contact, false).launch();
+    }
+
+    private WorldSceneState g10Prefix() {
+        WorldSceneState scene = scene(SpearClashConfig.v2(Facing.E, -4026542528460249369L),
+            at(0, 0), at(3, 0), 6, 0, WolfTurn.ready(false, false));
+        scene.trySpearAction(Kind.BRACE, null);
+        scene.tryMoveHunterTo(cell(0, 1));
+        scene.trySpearAction(Kind.BRACE, null);
+        for (int[] move : new int[][]{{0,0},{-1,1},{-2,1},{-2,0},{-1,0},{-2,-1}}) {
+            assertEquals(TacticalMoveResult.SUCCESS, scene.tryMoveHunterTo(cell(move[0], move[1])));
+        }
+        scene.trySpearAction(Kind.BRACE, null);
+        scene.tryMoveHunterTo(cell(-3, -2));
+        scene.tryMoveHunterTo(cell(-4, -2));
+        scene.trySpearAction(Kind.BRACE, null);
+        assertEquals(43, scene.getTacticalTimeQuanta());
+        assertEquals(2, scene.getHunterHealth());
+        assertEquals(3, scene.getCreatureHealth());
+        assertEquals(2, scene.getSpearClashState().getRandomCursor());
+        return scene;
+    }
+
+    @Test
+    void g02LeapDoesNotInterruptTurn() {
+        WorldSceneState scene = scene(at(0, 3), 6, 0, leap(0, 3, 4));
+        TacticalAttackResult r = verified(scene, Kind.TURN, Facing.W);
+        assertEquals(Arrays.asList(4L), times(r, LEAP_CONTACT));
+        assertEquals(Arrays.asList(8L), times(r, TURN_COMPLETED));
+        assertTrue(times(r, ACTION_INTERRUPTED).isEmpty());
+        assertEquals(8, r.getEndQuanta());
+        assertEquals(Facing.W, scene.getSpearClashState().getFacing());
+        assertEquals(5, scene.getHunterHealth());
+    }
+
+    @Test
+    void g10SavedSeedTurnAndDirectedBrace() {
+        WorldSceneState scene = g10Prefix();
+        TacticalAttackResult r = verified(scene, Kind.TURN, Facing.N);
+        assertEquals(Arrays.asList(2L), times(r, LEAP_CONTACT));
+        assertEquals(Arrays.asList(4L), times(r, TURN_COMPLETED));
+        assertTrue(times(r, ACTION_INTERRUPTED).isEmpty());
+        assertEquals(47, r.getEndQuanta());
+        assertEquals(1, r.getHunterAfter());
+        assertEquals(Facing.N, scene.getSpearClashState().getFacing());
+        scene = g10Prefix();
+        r = verified(scene, Kind.BRACE, Facing.N);
+        assertEquals(50, r.getEndQuanta());
+        assertEquals(6, r.getPlannedDurationQuanta());
+        assertEquals(Arrays.asList(4L), times(r, TURN_COMPLETED));
+        assertEquals(Arrays.asList(6L), times(r, BRACE_READY));
+        assertEquals(0, r.getHunterAfter());
     }
 
     @Test

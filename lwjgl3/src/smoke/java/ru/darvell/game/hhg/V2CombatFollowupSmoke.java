@@ -19,13 +19,15 @@ import ru.darvell.game.hhg.domain.actor.CreatureBehaviorConfig;
 import ru.darvell.game.hhg.domain.actor.CreaturePatrolState;
 import ru.darvell.game.hhg.domain.actor.HunterState;
 import ru.darvell.game.hhg.domain.scene.WorldSceneState;
+import ru.darvell.game.hhg.domain.scene.P5SmokeFixture;
 import ru.darvell.game.hhg.domain.tactical.*;
 import ru.darvell.game.hhg.domain.world.*;
 
 /** F12 и F16 через production UI: полный seed replay, WAIT, log и input gate. */
 public final class V2CombatFollowupSmoke extends ApplicationAdapter {
+    private static final long P5_SEED = -4026542528460249369L;
     private static final long SEED = 2831069550922993898L;
-    private static final long[] TRACE_ENDS = {8, 10, 12, 14, 16, 22, 25, 27, 29, 33, 35, 37, 49, 55};
+    private static final long[] TRACE_ENDS = {8, 10, 12, 14, 16, 25, 27, 29, 33, 35, 37, 49, 55};
     private static final int[][] MOVES = {{1, -1}, {2, -2}, {3, -3}, {4, -4}, {5, -5}, {4, -4}, {5, -5}, {6, -6}};
     private FirstScreen screen;
     private WorldSceneState scene;
@@ -33,6 +35,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
     private final StringBuilder transcript = new StringBuilder();
     private int frames, blocks, command, scenario;
     private boolean held;
+    private final java.util.Set<String> captured = new java.util.HashSet<>();
     private static boolean failed;
     private static boolean manualWait;
 
@@ -40,17 +43,20 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
 
     private void start(boolean wait) {
         TacticalGrid grid = new TacticalGrid(-.5, -.5, 1);
-        WorldGeometry geometry = WorldGeometry.empty();
-        WorldPosition wolf = new WorldPosition(wait ? 12 : 3, 0);
-        scene = new WorldSceneState(new HunterState(new WorldPosition(0, 0), 1, .4, 6),
+        WorldGeometry geometry = scenario == 5
+            ? new WorldGeometry(Arrays.asList(new StaticAabb(.45,.45,.1,.1))) : WorldGeometry.empty();
+        WorldPosition wolf = scenario == 4 ? new WorldPosition(1,0) : new WorldPosition(wait ? 12 : 3, 0);
+        long seed = scenario == 2 ? P5_SEED : scenario == 0 ? SEED : 3;
+        scene = scenario == 3 || scenario == 5 ? P5SmokeFixture.create(grid,geometry,scenario == 5)
+            : new WorldSceneState(new HunterState(new WorldPosition(0, 0), 1, .4, 6),
             new CreaturePatrolState(Arrays.asList(wolf, wolf.translate(1, 0)),
                 new CreatureBehaviorConfig(1, 1, 1, 1, 1, 2, 1.2, 10), .4, geometry, 4),
-            grid, geometry, SpearClashConfig.v2(Facing.E, wait ? 3 : SEED));
+            grid, geometry, SpearClashConfig.v2(Facing.E, seed));
         viewport = new FitViewport(20, 15, new OrthographicCamera());
         screen = new FirstScreen(scene, grid, geometry, viewport, new ShapeRenderer());
         screen.setCombatDebugSink(result -> {
             check(result == scene.getLastResolution(), "Unpublished result");
-            String log = CombatDebugLog.format("V2", wait ? 3 : SEED, result);
+            String log = CombatDebugLog.format("V2", seed, result);
             transcript.append(log);
             System.out.print(log);
             blocks++;
@@ -72,6 +78,8 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
             screen.render(frames % 2 == 0 ? .047f : .013f);
             check(blocks == before, "Render logged a command");
             if (screen.isBusy()) {
+                if (scenario >= 2 && scene.getLastResolution() != null
+                    && scene.getLastResolution().getClash().getTargetFacing() != null) captureStages();
                 if (!held && command > 0) {
                     pressBlockedInput();
                     held = true;
@@ -84,7 +92,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
                 release();
                 held = false;
             }
-            if (scenario == 0) traceCommand(); else waitCommand();
+            if (scenario == 0) traceCommand(); else if (scenario == 1) waitCommand(); else p5Command();
         } catch (Throwable failure) {
             failed = true;
             failure.printStackTrace();
@@ -93,20 +101,20 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
     }
 
     private void traceCommand() {
-        if (command == 13) {
+        if (command == 12) {
             capture("f12-q49-portrait");
             check(scene.getHunterHealth() == 4 && scene.getCreatureHealth() == 1, "F12 HP q49");
         }
         if (command == TRACE_ENDS.length) {
             check(scene.getHunterHealth() == 4 && scene.getCreatureHealth() == 0, "F12 victory HP");
-            check(blocks == 14, "F12 command count");
+            check(blocks == 13, "F12 command count");
             check(transcript.indexOf("q=39 LEAP_MISSED") >= 0, "Missing miss");
             check(transcript.indexOf("q=43 WOLF_RECOVERY_ENDED") >= 0, "Missing recovery");
             check(transcript.indexOf("q=47 LEAP_CONTACT") >= 0, "Missing contact");
             check(transcript.indexOf("command=LOWER_SPEAR") < 0, "Unnecessary lowering");
             capture("f12-victory");
             Gdx.files.local("../lwjgl3/build/v2-followup-playtest.log").writeString(transcript.toString(), false, "UTF-8");
-            System.out.println("V2_FOLLOWUP_TRACE_OK seed=" + SEED + " q=55 HP=4/0 commands=14");
+            System.out.println("V2_FOLLOWUP_TRACE_OK seed=" + SEED + " q=55 HP=4/0 commands=13");
             screen.dispose();
             scenario = 1;
             Gdx.graphics.setWindowedMode(800, 600);
@@ -114,21 +122,21 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
             return;
         }
         int before = blocks;
-        if (command == 0 || command == 6 || command == 12 || command == 13) spear(0);
+        if (command == 0 || command == 11 || command == 12) spear(0);
         else if (command == 5) {
-            pressSpear(1, true);
+            pressSpear(0, true);
             WorldPosition h = scene.getHunterPosition();
             world(h.getX() - 1, h.getY() + 1);
             check(!screen.spearPreviewText().isEmpty(), "Turn preview");
-            pressSpear(1, true);
-        } else if (command == 9) {
+            pressSpear(0, true);
+        } else if (command == 8) {
             WorldPosition wolf = scene.getCreaturePosition();
             world(wolf.getX(), wolf.getY());
             check(screen.hasSelectedTarget(), "Attack target");
             click(viewport.getScreenX() + 10,
                 Gdx.graphics.getHeight() - viewport.getScreenY() - viewport.getScreenHeight() + 10);
         } else {
-            int moveIndex = command <= 4 ? command - 1 : command <= 8 ? command - 3 : command - 4;
+            int moveIndex = command <= 4 ? command - 1 : command <= 7 ? command - 2 : command - 3;
             int[] move = MOVES[moveIndex];
             world(move[0], move[1]);
         }
@@ -136,7 +144,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
         check(scene.getTacticalTimeQuanta() == TRACE_ENDS[command], "F12 q at command " + command);
         check(screen.isBusy(), "Missing playback gate");
         command++;
-        if (command == 12) Gdx.graphics.setWindowedMode(480, 800);
+        if (command == 11) Gdx.graphics.setWindowedMode(480, 800);
     }
 
     private void waitCommand() {
@@ -151,10 +159,10 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
         if (command == 3) {
             check(scene.getTacticalTimeQuanta() == 24, "F16 second WAIT/contact");
             check(scene.getHunterHealth() == 6 && scene.getCreatureHealth() == 3, "F16 HP");
-            check(blocks == 17, "F16 publication count");
+            check(blocks == 16, "F16 publication count");
             Gdx.files.local("../lwjgl3/build/v2-followup-full.log").writeString(transcript.toString(), false, "UTF-8");
             System.out.println("V2_FOLLOWUP_SMOKE_OK trace/WAIT/log/input-gate/resize q=24 HP=6/3");
-            Gdx.app.exit();
+            nextScenario();
             return;
         }
         int before = blocks;
@@ -165,6 +173,89 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
         check(scene.getTacticalTimeQuanta() == ends[command], "WAIT clock");
         command++;
         if (command == 2) Gdx.graphics.setWindowedMode(480, 800);
+    }
+
+    private void nextScenario() {
+        screen.dispose();
+        scenario++;
+        Gdx.graphics.setWindowedMode(scenario == 5 ? 480 : 800, scenario == 5 ? 800 : 600);
+        start(false);
+    }
+
+    private void captureStages() {
+        TacticalAttackResult r = scene.getLastResolution();
+        double seconds = screen.playbackSeconds();
+        double q = SpearPlayback.combatQuanta(r.getClash(), seconds);
+        String phase = SpearPlayback.phase(r,seconds);
+        String stage = phase.startsWith("Контакт") ? "contact"
+            : SpearPlayback.visibleBraceStage(r.getClash(),q).name().toLowerCase(java.util.Locale.ROOT);
+        if (!stage.equals("none") && captured.add(scenario + "-" + stage)) {
+            capture("p5-" + scenario + "-" + stage);
+            if (stage.equals("waiting_recovery")) screen.pause();
+        }
+    }
+
+    private void directed(int column, Facing target) {
+        long now = scene.getTacticalTimeQuanta();
+        int before = blocks;
+        pressSpear(column,true);
+        WorldPosition h = scene.getHunterPosition();
+        world(h.getX()+target.getDx(),h.getY()+target.getDy());
+        check(screen.spearPreviewText().contains("q = "), "Missing deterministic price");
+        check(scene.getTacticalTimeQuanta()==now && blocks==before, "Preview published");
+        screen.render(0);
+        capture("p5-" + scenario + "-selection");
+        pressSpear(column,true);
+        check(blocks==before+1 && scene.getLastResolution().getKind()==TacticalAttackResult.Kind.BRACE,
+            "Expected one directed BRACE");
+    }
+
+    private void p5Command() {
+        if (scenario == 2) {
+            long[] ends = {8,10,14,16,18,20,22,24,26,32,34,36,43,50};
+            if (command == ends.length) {
+                check(scene.getHunterHealth()==0 && scene.getCreatureHealth()==3, "G10 terminal HP");
+                check(scene.getSpearClashState().getFacing()==Facing.N, "G10 facing");
+                check(scene.getLastResolution().getPlannedDurationQuanta()==6, "G10 price");
+                nextScenario(); return;
+            }
+            int[][] moves = {{0,1},{0,0},{-1,1},{-2,1},{-2,0},{-1,0},{-2,-1},{-3,-2},{-4,-2}};
+            if (command==0 || command==2 || command==9 || command==12) spear(0);
+            else if (command==13) {
+                check(scene.getTacticalTimeQuanta()==43 && scene.getHunterHealth()==2, "G10 prefix");
+                directed(0,Facing.N);
+            } else {
+                int index = command==1 ? 0 : command<=8 ? command-2 : command-3;
+                world(moves[index][0],moves[index][1]);
+            }
+            check(scene.getTacticalTimeQuanta()==ends[command], "G10 q at command " + command);
+        } else if (scenario == 3 || scenario == 4) {
+            if (command == 1) {
+                check(scene.getTacticalTimeQuanta()==(scenario==3 ? 10 : 12), "G03/G06 arrival");
+                nextScenario(); return;
+            }
+            directed(0,scenario==3 ? Facing.N : Facing.W);
+        } else {
+            if (command == 0) {
+                spear(0);
+                check(scene.getTacticalTimeQuanta()==4 && scene.getSpearClashState().isBraced(), "G14 side window");
+            } else if (command == 1) {
+                check(screen.spearButtonBounds(0)!=null && screen.spearButtonBounds(1)!=null
+                    && screen.spearButtonBounds(2)!=null,"G14 controls");
+                directed(1,Facing.NE);
+                check(scene.getLastResolution().getClash().getLastContact().getContact()==SpearClashState.Result.REPELLED,
+                    "G14 protected interception");
+            } else {
+                check(scene.getTacticalTimeQuanta()==10,"G14 recovery");
+                check(captured.contains("3-waiting_recovery") && captured.contains("3-preparing")
+                    && captured.contains("3-turning") && captured.contains("3-contact"),"Missing G03 frames");
+                Gdx.files.local("../lwjgl3/build/v2-p5-full.log").writeString(transcript.toString(),false,"UTF-8");
+                System.out.println("V2_P5_SMOKE_OK G03/G06/G10/G14 phases/log/input-gate/resize");
+                Gdx.app.exit(); return;
+            }
+        }
+        check(screen.isBusy(),"P5 missing gate");
+        command++;
     }
 
     private void pressBlockedInput() {
@@ -213,7 +304,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
         }
         manualWait = args.length == 1;
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
-        config.setTitle(manualWait ? "Horror Hunter · Рогатина и волк" : "Horror Hunter · P1/P2 verification");
+        config.setTitle(manualWait ? "Horror Hunter · Рогатина и волк" : "Horror Hunter · P5 verification");
         config.setWindowedMode(800, 600);
         config.disableAudio(true);
         new Lwjgl3Application(new V2CombatFollowupSmoke(), config);
