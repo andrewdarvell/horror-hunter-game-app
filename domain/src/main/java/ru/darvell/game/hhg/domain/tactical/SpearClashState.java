@@ -8,7 +8,8 @@ import ru.darvell.game.hhg.domain.world.WorldPosition;
 public class SpearClashState {
     public enum WolfPhase { READY, STEPPING, PREPARING, IN_FLIGHT, RECOVERING }
     public enum StopReason { HUNTER_READY, LEAP_RESOLVED, SIDE_THREAT, NO_ROUTE, GUARD_LIMIT, TERMINAL }
-    public enum Result { REPELLED, GRAZED_PAST, BROKE_THROUGH, HIT, MISS, BLOCKED, STOPPED }
+    public enum Result { REPELLED, GRAZED_PAST, BROKE_THROUGH, HIT, MISS, BLOCKED, STOPPED,
+        UNPROTECTED_BODY_CONTACT, INTERCEPT_SUCCESS, INTERCEPT_TRADE, INTERCEPT_FAILED }
 
     Facing facing;
     boolean braced;

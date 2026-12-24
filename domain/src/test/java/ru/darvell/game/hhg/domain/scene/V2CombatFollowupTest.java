@@ -566,7 +566,7 @@ class V2CombatFollowupTest {
         assertNull(overflow.getLastResolution());
     }
     @Test
-    void f12SavedPlaytestSeedContinuesMissToContactWithoutLoweringTheSpear() {
+    void f12SavedPlaytestSeedInterceptsAtFirstPhysicalContact() {
         WorldSceneState scene = scene(SpearClashConfig.v2(Facing.E, 2831069550922993898L),
             at(0, 0), at(3, 0), 6, 0, WolfTurn.ready(false, false));
         scene.trySpearAction(Kind.BRACE, null);
@@ -581,43 +581,40 @@ class V2CombatFollowupTest {
         scene.tryMoveHunterTo(cell(5, -5));
         scene.tryMoveHunterTo(cell(4, -4));
         TacticalAttackResult attack = scene.tryAttackCreature(cell(3, -3));
-        assertEquals(Arrays.asList(2L), times(attack, LEAP_BLOCKED));
+        assertEquals(Arrays.asList(2L), times(attack, LEAP_CONTACT));
+        assertEquals(Outcome.INTERCEPT_SUCCESS, attack.getOutcome());
+        assertTrue(times(attack, HIT).isEmpty());
+        assertEquals(4, scene.getHunterHealth());
+        assertEquals(2, scene.getCreatureHealth());
+        assertEquals(at(3, -3), scene.getCreaturePosition());
+        assertEquals(3, scene.getSpearClashState().getRandomCursor());
+        assertEquals(.04868819122861501, SpearClash.sample(2831069550922993898L, 2));
+        ClashFact intercept = attack.getClash().getLastContact();
+        assertEquals(SpearClashState.Result.INTERCEPT_SUCCESS, intercept.getContact());
+        assertEquals(2, intercept.getOffset());
+        assertEquals(3, intercept.getRoute().size());
+        assertEquals(at(3, -3), intercept.getRoute().get(0));
+        assertEquals(3.4343145750507618, intercept.getRoute().get(1).getX(), 1e-14);
+        assertEquals(-3.4343145750507618, intercept.getRoute().get(1).getY(), 1e-14);
+        assertEquals(at(3, -3), intercept.getRoute().get(2));
         assertEquals(33, scene.getTacticalTimeQuanta());
         scene.tryMoveHunterTo(cell(5, -5));
+        assertEquals(35, scene.getTacticalTimeQuanta());
         scene.tryMoveHunterTo(cell(6, -6));
         assertEquals(37, scene.getTacticalTimeQuanta());
-        TacticalAttackResult preview = scene.previewSpearAction(Kind.BRACE, null);
-        TacticalAttackResult result = scene.trySpearAction(Kind.BRACE, null);
-        samePreview(preview, result);
-        assertEquals(Arrays.asList(2L), times(result, BRACE_READY));
-        assertEquals(Arrays.asList(2L), times(result, LEAP_MISSED));
-        assertEquals(Arrays.asList(6L), times(result, WOLF_RECOVERY_ENDED));
-        assertEquals(Arrays.asList(8L), times(result, LEAP_LAUNCHED));
-        assertEquals(Arrays.asList(10L), times(result, LEAP_CONTACT));
-        assertEquals(49, result.getEndQuanta());
-        assertEquals(4, scene.getHunterHealth());
-        assertEquals(1, scene.getCreatureHealth());
-        ClashFact miss = result.getClash().getTimeline().stream().filter(f -> f.getType() == LEAP_MISSED).findFirst().get();
-        assertTrue(miss.getState().isBraced());
-        assertEquals(at(4, -4), miss.getRoute().get(miss.getRoute().size() - 1));
-        assertEquals(SpearClashState.StopReason.HUNTER_READY, result.getClash().getStopReason());
-        scene.trySpearAction(Kind.BRACE, null);
-        // The side draw at the first prоскок shifts the later outcome sample.
-        assertEquals(59, scene.getTacticalTimeQuanta());
-        assertEquals(SpearClashState.Result.BROKE_THROUGH,
-            scene.getLastResolution().getClash().getLastContact().getContact());
-        assertEquals(at(5, -5), scene.getCreaturePosition());
+        TacticalAttackResult followup = verified(scene, Kind.BRACE, null);
+        assertEquals(Arrays.asList(2L), times(followup, LEAP_MISSED));
+        assertEquals(Arrays.asList(10L), times(followup, LEAP_CONTACT));
+        assertEquals(51, followup.getEndQuanta());
         assertEquals(3, scene.getHunterHealth());
-        assertEquals(1, scene.getCreatureHealth());
+        assertEquals(2, scene.getCreatureHealth());
+        assertEquals(at(5, -5), scene.getCreaturePosition());
         assertEquals(4, scene.getSpearClashState().getRandomCursor());
-        assertEquals(SceneMode.TACTICAL, scene.getMode());
-        // A paid ordinary attack can still finish the fight; it is not part of GRAZED_PAST.
-        TacticalAttackResult finish = scene.tryAttackCreature(cell(5, -5));
-        assertEquals(Outcome.HIT, finish.getOutcome());
-        assertEquals(63, finish.getEndQuanta());
+        TacticalAttackResult bite = verified(scene, Kind.BRACE, null);
+        assertEquals(Arrays.asList(1L), times(bite, BITE));
+        assertEquals(54, bite.getEndQuanta());
         assertEquals(2, scene.getHunterHealth());
-        assertEquals(0, scene.getCreatureHealth());
-        assertEquals(SceneMode.EXPLORATION, scene.getMode());
+        assertEquals(2, scene.getCreatureHealth());
     }
 
     @Test

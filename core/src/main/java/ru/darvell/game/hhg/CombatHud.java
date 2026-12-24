@@ -23,7 +23,7 @@ final class CombatHud {
         }
     }
     static String risk(TacticalAttackResult preview) {
-        if (preview.getClash() != null) return spearResult(preview);
+        if (preview.getClash() != null) return "Риск контакта · исход определится при столкновении";
         if (preview.getOutcome() == TacticalAttackResult.Outcome.INTERRUPTED) {
             return "Смертельный укус через " + preview.getDuration() + " ед. · удар будет прерван";
         }
@@ -108,8 +108,11 @@ final class CombatHud {
             case PREPARING: stage = "Подготовка рогатины"; break;
             default: stage = ""; break;
         }
+        String hunter = current.getObservation() != null
+            && "ATTACK_SPENT".equals(current.getObservation().getHunterPhase())
+            ? " · Атака израсходована до q" + current.getObservation().getHunterUntil() : "";
         return event + (stage.isEmpty() || stage.equals(event) ? "" : " · " + stage)
-            + " · " + spearPhase(current.getState(), (long) elapsed - current.getOffset());
+            + hunter + " · " + spearPhase(current.getState(), (long) elapsed - current.getOffset());
     }
 
     private static String stop(SpearClashState.StopReason reason) {
@@ -138,6 +141,10 @@ final class CombatHud {
             case GRAZED_PAST: return "Напоролся и проскочил";
             case BROKE_THROUGH: return "Прорвался вплотную";
             case HIT: return "Удар прыжком";
+            case UNPROTECTED_BODY_CONTACT: return "Столкновение с охотником";
+            case INTERCEPT_SUCCESS: return "Перехват: успех";
+            case INTERCEPT_TRADE: return "Перехват: взаимное попадание";
+            case INTERCEPT_FAILED: return "Перехват: неудача";
             case MISS: return "Прыжок мимо";
             case BLOCKED: return "Путь прыжка перекрыт";
             default: return "Волк остановился";
@@ -178,6 +185,7 @@ final class CombatHud {
             case LEAP_LAUNCHED: return "Волк прыгнул";
             case LEAP_CANCELLED: return "Прыжок отменён";
             case LEAP_CONTACT: return "Контакт прыжка";
+            case ATTACK_CONSUMED: return "Атака израсходована";
             case LEAP_MISSED: return "Прыжок мимо";
             case LEAP_BLOCKED: return "Путь прыжка перекрыт";
             case ACTION_INTERRUPTED: return "Действие прервано";

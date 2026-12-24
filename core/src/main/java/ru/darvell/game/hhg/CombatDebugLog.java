@@ -28,6 +28,7 @@ public final class CombatDebugLog {
             text.append(q==previous ? "; " : "\nq"+q+" ").append(eventLine(fact.getType(),fact.getObservation(),
                 fact.getHunterHealth(),fact.getWolfHealth(),fact.getContact()==null?"":fact.getContact().name(),
                 previousHunter,previousWolf));
+            if (fact.getContact() != null) text.append(" cause=").append(fact.getContactCause());
             previousHunter=fact.getHunterHealth(); previousWolf=fact.getWolfHealth();
             previous=q;
         } else for (TacticalAttackResult.Event e : result.getEvents()) {
@@ -100,6 +101,11 @@ public final class CombatDebugLog {
                     .append(" damage=").append(hunterHp - fact.getHunterHealth()).append('/')
                     .append(wolfHp - fact.getWolfHealth());
                 if (fact.getContact() != null) log.append(" contact=").append(fact.getContact());
+                if (fact.getContact() != null) log.append(" cause=").append(fact.getContactCause());
+                if (fact.getAttackOutcome() != null) log.append(" attackOutcome=").append(fact.getAttackOutcome());
+                if (fact.getContact() != null) log.append(" occupiedUntil=").append(fact.getOccupiedUntil())
+                    .append(" recoveryUntil=").append(fact.getRecoveryUntil())
+                    .append(" contactGuard=").append(fact.getContactGuard());
                 if (!fact.getRoute().isEmpty()) {
                     log.append(" motionStartQ=").append(Math.addExact(result.getStartQuanta(), fact.getMotionStart()))
                         .append(" route=").append(fact.getRoute()).append(" contactIndex=").append(fact.getContactIndex());

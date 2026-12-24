@@ -9,7 +9,8 @@ import java.util.List;
 /** Снимок одного разрешения; факты предназначены для показа, не для повторного применения. */
 public final class TacticalAttackResult {
     public enum Outcome { HIT, MISS, INTERRUPTED, NOT_TACTICAL, INVALID_TARGET, TARGET_DEFEATED,
-        HUNTER_DEFEATED, OUT_OF_RANGE, BLOCKED, MOVE, REJECTED, MOVED_STILL_TACTICAL, ESCAPED }
+        HUNTER_DEFEATED, OUT_OF_RANGE, BLOCKED, MOVE, REJECTED, MOVED_STILL_TACTICAL, ESCAPED,
+        INTERCEPT_SUCCESS, INTERCEPT_TRADE, INTERCEPT_FAILED }
     public enum Kind { ATTACK, MOVE, BREAKOUT, TURN, BRACE, LOWER_SPEAR, WAIT }
     public enum RejectionReason { NOT_TACTICAL, HUNTER_DEFEATED, INVALID_TARGET, INVALID_DISTANCE,
         BLOCKED_START, BLOCKED_CENTER, BLOCKED_PATH, OCCUPIED_PATH }
@@ -21,9 +22,10 @@ public final class TacticalAttackResult {
         BREAKOUT_BLOCKED, HUNTER_RECOVERY_STARTED, HUNTER_RECOVERY_ENDED, WOLF_RECOVERY_STARTED, WOLF_RECOVERY_ENDED,
         WOLF_STEP_STARTED, WOLF_FLANK_STARTED, WOLF_MOVED, WOLF_STEP_BLOCKED, WOLF_NO_ROUTE,
         LEAP_PREPARATION_STARTED, BITE_PREPARATION_STARTED, STANCE_RELEASED,
-        TURN_STARTED, BRACE_WAITING_RECOVERY, BRACE_PREPARATION_STARTED
+        TURN_STARTED, BRACE_WAITING_RECOVERY, BRACE_PREPARATION_STARTED, ATTACK_CONSUMED
     }
     public enum BraceStage { NONE, TURNING, WAITING_RECOVERY, PREPARING }
+    public enum ContactCause { NONE, STATIC_OBSTACLE, READY_SPEAR, HUNTER_BODY, UNPROTECTED_LEAP, BITE }
 
     public static final class Event {
         private final EventType type;
@@ -78,6 +80,10 @@ public final class TacticalAttackResult {
         int wolfHealth;
         BraceStage braceStage;
         CombatObservation observation;
+        int hunterDamage;
+        int wolfDamage;
+        ContactCause contactCause;
+        Outcome attackOutcome;
 
         public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
                          List<WorldPosition> route, SpearClashState.Result contact,
@@ -98,7 +104,22 @@ public final class TacticalAttackResult {
                          List<WorldPosition> route, SpearClashState.Result contact,
                          long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
                          BraceStage braceStage, CombatObservation observation) {
+            this(type, offset, state, motionStart, route, contact, hunterRecovery, wolfRecovery,
+                contactIndex, hunterHealth, wolfHealth, braceStage, observation, 0, 0);
+        }
+
+        public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
+                         List<WorldPosition> route, SpearClashState.Result contact,
+                         long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
+                         BraceStage braceStage, CombatObservation observation, int hunterDamage, int wolfDamage) {
             this.observation = observation;
+            if (hunterDamage < 0 || wolfDamage < 0) throw new IllegalArgumentException("Negative fact damage");
+            this.hunterDamage = hunterDamage;
+            this.wolfDamage = wolfDamage;
+            this.contactCause = cause(type, contact);
+            this.attackOutcome = contact == SpearClashState.Result.INTERCEPT_SUCCESS
+                || contact == SpearClashState.Result.INTERCEPT_TRADE
+                || contact == SpearClashState.Result.INTERCEPT_FAILED ? Outcome.valueOf(contact.name()) : null;
             this.braceStage = braceStage;
             this.contactIndex = contactIndex;
             this.hunterHealth = hunterHealth;
@@ -111,6 +132,24 @@ public final class TacticalAttackResult {
             this.contact = contact;
             this.hunterRecovery = hunterRecovery;
             this.wolfRecovery = wolfRecovery;
+        }
+
+        public Long getOccupiedUntil() { return observation == null ? null : observation.getHunterUntil(); }
+        public Long getRecoveryUntil() { return observation == null ? null : observation.getRecoveryUntil(); }
+        public long getContactGuard() { return state == null ? 0 : state.getContactGuard(); }
+
+        private static ContactCause cause(EventType type, SpearClashState.Result result) {
+            if (type == EventType.BITE || type == EventType.BITE_MISS) return ContactCause.BITE;
+            if (result == null || result == SpearClashState.Result.MISS) return ContactCause.NONE;
+            if (result == SpearClashState.Result.BLOCKED) return ContactCause.STATIC_OBSTACLE;
+            if (result == SpearClashState.Result.REPELLED || result == SpearClashState.Result.GRAZED_PAST
+                || result == SpearClashState.Result.BROKE_THROUGH || result == SpearClashState.Result.STOPPED)
+                return ContactCause.READY_SPEAR;
+            if (result == SpearClashState.Result.UNPROTECTED_BODY_CONTACT
+                || result == SpearClashState.Result.INTERCEPT_SUCCESS
+                || result == SpearClashState.Result.INTERCEPT_TRADE
+                || result == SpearClashState.Result.INTERCEPT_FAILED) return ContactCause.HUNTER_BODY;
+            return ContactCause.UNPROTECTED_LEAP;
         }
     }
 
@@ -237,7 +276,9 @@ public final class TacticalAttackResult {
     public Outcome getOutcome() { return outcome; }
     public boolean isAccepted() { return outcome == Outcome.HIT || outcome == Outcome.MISS
         || outcome == Outcome.INTERRUPTED || outcome == Outcome.MOVE
-        || outcome == Outcome.MOVED_STILL_TACTICAL || outcome == Outcome.ESCAPED; }
+        || outcome == Outcome.MOVED_STILL_TACTICAL || outcome == Outcome.ESCAPED
+        || outcome == Outcome.INTERCEPT_SUCCESS || outcome == Outcome.INTERCEPT_TRADE
+        || outcome == Outcome.INTERCEPT_FAILED; }
     public int getHunterBefore() { return hunterBefore; }
     public int getHunterAfter() { return hunterAfter; }
     public int getCreatureBefore() { return creatureBefore; }

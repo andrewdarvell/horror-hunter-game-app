@@ -278,3 +278,17 @@ tasks.register('combatPlaytestObservabilitySmoke', JavaExec) {
   mainClass = 'ru.darvell.game.hhg.CombatPlaytestObservabilitySmoke'
   workingDir = rootProject.file('assets')
 }
+
+tasks.register('p4ReferenceTrace', JavaExec) {
+  dependsOn compileCombatRhythmSmoke
+  classpath = sourceSets.main.runtimeClasspath + files(layout.buildDirectory.dir('classes/smoke'))
+  mainClass = 'ru.darvell.game.hhg.domain.scene.P4ReferenceTrace'
+  workingDir = rootProject.file('assets')
+}
+
+tasks.register('p4InterceptSmoke', JavaExec) {
+  dependsOn compileCombatRhythmSmoke
+  classpath = sourceSets.main.runtimeClasspath + files(layout.buildDirectory.dir('classes/smoke'))
+  mainClass = 'ru.darvell.game.hhg.P4InterceptSmoke'
+  workingDir = rootProject.file('assets')
+}
