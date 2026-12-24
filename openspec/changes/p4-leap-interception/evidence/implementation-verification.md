@@ -1,5 +1,8 @@
 # P4 — техническая проверка реализации
 
+Implementation PR: [horror-hunter-game-app#73](https://github.com/andrewdarvell/horror-hunter-game-app/pull/73).
+План согласован в PR #72. Change остаётся активным до ручной игровой приёмки.
+
 ## Воспроизведение
 
 Короткий fixture: H=(0,0), W=(2,0), seed `2831069550922993898`.

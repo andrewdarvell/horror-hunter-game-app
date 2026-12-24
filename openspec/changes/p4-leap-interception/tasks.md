@@ -31,7 +31,7 @@
 
 - [x] 5.1 Запустить `./gradlew :domain:test :core:test :core:classes :lwjgl3:classes :lwjgl3:combatRhythmSmoke :lwjgl3:tacticalBreakoutSmoke :lwjgl3:creaturePursuitSmoke :lwjgl3:boarSpearWolfClashSmoke :lwjgl3:spearWolfV2Smoke :lwjgl3:v2MeleeSmoke :lwjgl3:v2CombatFollowupSmoke :lwjgl3:combatPlaytestObservabilitySmoke`; отчёт перечисляет результат каждого из восьми Desktop smoke и регрессию P1/P2/P3/P5/P6. Android проверки пропущены по указанию владельца.
 - [x] 5.2 Выполнить strict validation нового и остальных активных changes через OpenSpec 1.17.0, `validate --all --strict --no-interactive` и сравнение с чистым `main`; отчёт отделяет новые ошибки от прежних предупреждений main specs.
-- [ ] 5.3 Сохранить отчёт о технических проверках и ограничения игровой проверки, привязать implementation PR к change; acceptance владельца не отмечать до ручной игры.
+- [x] 5.3 Сохранить отчёт о технических проверках и ограничения игровой проверки, привязать implementation PR к change; acceptance владельца не отмечать до ручной игры.
 
 ## Воспроизводимые fixtures
 
