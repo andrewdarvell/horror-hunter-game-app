@@ -3,7 +3,10 @@ package ru.darvell.game.hhg.domain.tactical;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Arrays;
 import lombok.Value;
+import ru.darvell.game.hhg.domain.combat.outcome.OutcomeTable;
+import ru.darvell.game.hhg.domain.combat.outcome.WeightedOutcome;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState.Result;
 
 /** Неизменяемые последствия попытки атаки; ordinary combat выбирается без spear config. */
@@ -34,15 +37,37 @@ public final class SpearCombatProfile {
     private final Consequence biteMiss;
     private final long bitePreparation;
     private final long warning;
+    private final OutcomeTable interceptionWeights;
 
     public SpearCombatProfile(Id id, Map<Result, Consequence> consequences,
                               Consequence biteHit, Consequence biteMiss, long bitePreparation, long warning) {
+        this(id, consequences, biteHit, biteMiss, bitePreparation, warning,
+            id == Id.V2 ? interceptionTable(20, 30, 50) : null);
+    }
+
+    public SpearCombatProfile(Id id, Map<Result, Consequence> consequences,
+                              Consequence biteHit, Consequence biteMiss, long bitePreparation, long warning,
+                              OutcomeTable interceptionWeights) {
         if (id == null || consequences == null || biteHit == null || biteMiss == null
             || bitePreparation <= 0 || warning <= 0) throw new IllegalArgumentException("Invalid profile");
         EnumMap<Result, Consequence> copy = new EnumMap<>(Result.class);
         copy.putAll(consequences);
         for (Result result : Result.values()) {
+            if (id == Id.REGRESSION && (result == Result.UNPROTECTED_BODY_CONTACT
+                || isIntercept(result))) continue;
             if (copy.get(result) == null) throw new IllegalArgumentException("Missing consequence: " + result);
+        }
+        if (id == Id.V2) {
+            if (interceptionWeights == null || interceptionWeights.getOutcomes().size() != 3
+                || interceptionWeights.getOutcomes().stream().noneMatch(o -> o.getWeight() > 0)) {
+                throw new IllegalArgumentException("Positive interception weights are required");
+            }
+            for (int i = 0; i < 3; i++) {
+                if (!interceptionWeights.getOutcomes().get(i).getId().equals(
+                    new String[] {"INTERCEPT_SUCCESS", "INTERCEPT_TRADE", "INTERCEPT_FAILED"}[i])) {
+                    throw new IllegalArgumentException("Invalid interception outcome order");
+                }
+            }
         }
         this.id = id;
         this.consequences = Collections.unmodifiableMap(copy);
@@ -50,6 +75,7 @@ public final class SpearCombatProfile {
         this.biteMiss = biteMiss;
         this.bitePreparation = bitePreparation;
         this.warning = warning;
+        this.interceptionWeights = interceptionWeights;
     }
 
     public Id getId() { return id; }
@@ -58,6 +84,18 @@ public final class SpearCombatProfile {
     public Consequence bite(boolean hit) { return hit ? biteHit : biteMiss; }
     public long getBitePreparation() { return bitePreparation; }
     public long getWarning() { return warning; }
+    public OutcomeTable getInterceptionWeights() { return interceptionWeights; }
+
+    public static OutcomeTable interceptionTable(double success, double trade, double failed) {
+        return OutcomeTable.of(Arrays.asList(new WeightedOutcome(Result.INTERCEPT_SUCCESS.name(), success),
+            new WeightedOutcome(Result.INTERCEPT_TRADE.name(), trade),
+            new WeightedOutcome(Result.INTERCEPT_FAILED.name(), failed)));
+    }
+
+    private static boolean isIntercept(Result result) {
+        return result == Result.INTERCEPT_SUCCESS || result == Result.INTERCEPT_TRADE
+            || result == Result.INTERCEPT_FAILED;
+    }
 
     public static SpearCombatProfile regression() { return defaults(Id.REGRESSION); }
     public static SpearCombatProfile v2() { return defaults(Id.V2); }
@@ -72,6 +110,12 @@ public final class SpearCombatProfile {
         values.put(Result.MISS, new Consequence(0, 0, 0, 4));
         values.put(Result.BLOCKED, new Consequence(0, 0, 0, 4));
         values.put(Result.STOPPED, new Consequence(0, 0, 2, 4));
+        if (v2) {
+            values.put(Result.UNPROTECTED_BODY_CONTACT, values.get(Result.HIT));
+            values.put(Result.INTERCEPT_SUCCESS, new Consequence(0, 1, 0, 4));
+            values.put(Result.INTERCEPT_TRADE, new Consequence(1, 1, 2, 3));
+            values.put(Result.INTERCEPT_FAILED, new Consequence(1, 0, 4, 2));
+        }
         return new SpearCombatProfile(id, values, new Consequence(1, 0, 2, 2),
             new Consequence(0, 0, 0, 2), 1, 1);
     }

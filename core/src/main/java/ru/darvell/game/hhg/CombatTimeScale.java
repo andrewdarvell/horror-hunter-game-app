@@ -93,7 +93,8 @@ final class CombatTimeScale {
             if(until>prepare) hunter.add(new Segment(intent.getKind()==ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.Kind.BRACE
                 ?"Подготовка рогатины":intent.getKind().name(),prepare,until,true,false));
         } else {
-            segment(hunter,state.getHunterPhase(),now,state.getHunterUntil(),false);
+            segment(hunter,"ATTACK_SPENT".equals(state.getHunterPhase())
+                ? "Атака израсходована" : state.getHunterPhase(),now,state.getHunterUntil(),false);
             segment(hunter,"Recovery",now,state.getRecoveryUntil(),true);
         }
         segment(wolf,state.getWolfPhase(),now,state.getWolfUntil(),false);

@@ -70,7 +70,12 @@ final class SpearPlayback {
             if (seconds < contact + CONTACT_SECONDS) return "Контакт · " + CombatHud.contact(fact);
             if (seconds < contact + aftermathSeconds(fact)) {
                 return fact.getContact() == SpearClashState.Result.REPELLED ? "Отбрасывание"
-                    : fact.getContact() == SpearClashState.Result.GRAZED_PAST ? "Проскок" : "Завершение движения";
+                    : fact.getContact() == SpearClashState.Result.GRAZED_PAST ? "Проскок"
+                    : fact.getContact() == SpearClashState.Result.UNPROTECTED_BODY_CONTACT
+                        || fact.getContact() == SpearClashState.Result.INTERCEPT_SUCCESS
+                        || fact.getContact() == SpearClashState.Result.INTERCEPT_TRADE
+                        || fact.getContact() == SpearClashState.Result.INTERCEPT_FAILED
+                        ? "Отскок" : "Завершение движения";
             }
             shift += aftermathSeconds(fact);
         }

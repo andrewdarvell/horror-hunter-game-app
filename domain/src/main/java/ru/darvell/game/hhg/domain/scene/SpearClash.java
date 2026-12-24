@@ -24,6 +24,15 @@ import static ru.darvell.game.hhg.domain.tactical.SpearClashState.Result.*;
 
 /** Geometry and consequences of a wolf leap. The scene owns the clock and the commit. */
 final class SpearClash {
+    enum FirstContact { NONE, STATIC_OBSTACLE, READY_SPEAR, HUNTER_BODY }
+
+    @Value
+    static class LeapContactContext {
+        FirstContact first;
+        WorldPosition point;
+        boolean activeAttack;
+    }
+
     @Value
     static class Plan {
         WorldPosition start;
@@ -146,11 +155,27 @@ final class SpearClash {
 
     Impact resolve(Plan plan, HunterState hunter, CreaturePatrolState wolf, Facing facing, boolean braced,
                    OutcomeTable weights, DoubleSupplier random) {
+        return resolve(plan, hunter, wolf, facing, braced, false, weights, random);
+    }
+
+    Impact resolve(Plan plan, HunterState hunter, CreaturePatrolState wolf, Facing facing, boolean braced,
+                   boolean activeAttack, OutcomeTable weights, DoubleSupplier random) {
         WorldPosition start = wolf.getPosition();
         if (!start.equals(plan.start)) return stopped(BLOCKED, start, 0);
         if (plan.lunge) {
             boolean hit = hunter.getPosition().equals(plan.target) && geometry.hasLineOfSight(start, plan.target);
             return unprotected(hit, Collections.singletonList(start));
+        }
+        if (config.getProfile().isV2()) {
+            LeapContactContext first = firstContact(plan, hunter, wolf, facing, braced, activeAttack);
+            if (first.first == FirstContact.STATIC_OBSTACLE) return stopped(BLOCKED, start, 0);
+            if (first.first == FirstContact.HUNTER_BODY) {
+                List<WorldPosition> rebound = contactRebound(start, first.point, hunter, wolf);
+                Result result = activeAttack
+                    ? Result.valueOf(WeightedOutcomeResolver.resolve(config.getProfile().getInterceptionWeights(), random))
+                    : UNPROTECTED_BODY_CONTACT;
+                return impact(result, rebound, 1);
+            }
         }
         List<WorldPosition> approach = route(Collections.singletonList(start), hunter, wolf, plan.contact);
         if (approach == null) return stopped(BLOCKED, start, 0);
@@ -202,6 +227,112 @@ final class SpearClash {
             if (sideSample >= .5) return impact(GRAZED_PAST, otherBypass, approach.size() - 1);
         }
         return legal.get(selected);
+    }
+
+    private LeapContactContext firstContact(Plan plan, HunterState hunter, CreaturePatrolState wolf,
+                                            Facing facing, boolean braced, boolean activeAttack) {
+        WorldPosition start = plan.start;
+        WorldPosition contact = grid.cellToWorldCenter(plan.contact);
+        double reach = Math.hypot((long) plan.contact.getX() - plan.targetCell.getX(),
+            (long) plan.contact.getY() - plan.targetCell.getY());
+        boolean readySpear = braced && hunter.getPosition().equals(plan.target)
+            && inSector(facing, plan.lane) && reach >= config.getMinReachCells()
+            && geometry.hasLineOfSight(plan.target, contact);
+        CellCoordinates cell = grid.worldToCell(start);
+        CellCoordinates end = near(plan);
+        WorldPosition from = start;
+        while (!cell.equals(end)) {
+            cell = shift(cell, -plan.lane.getDx(), -plan.lane.getDy());
+            if (cell == null) throw new IllegalStateException("Invalid leap segment");
+            WorldPosition to = grid.cellToWorldCenter(cell);
+            if (!geometry.isCirclePathValid(from, to, wolf.getRadius())) {
+                return new LeapContactContext(FirstContact.STATIC_OBSTACLE, null, activeAttack);
+            }
+            if (readySpear && cell.equals(plan.contact)
+                && route(Collections.singletonList(start), hunter, wolf, plan.contact) != null) {
+                return new LeapContactContext(FirstContact.READY_SPEAR, contact, activeAttack);
+            }
+            if (!hunter.isDefeated() && bodyTouches(from, to, hunter.getPosition(),
+                wolf.getRadius() + hunter.getRadius())) {
+                double fraction = firstBodyFraction(from, to, hunter.getPosition(),
+                    wolf.getRadius() + hunter.getRadius());
+                WorldPosition point = safeContact(from, to, fraction, hunter, wolf);
+                return new LeapContactContext(FirstContact.HUNTER_BODY, point, activeAttack);
+            }
+            from = to;
+        }
+        return new LeapContactContext(FirstContact.NONE, null, activeAttack);
+    }
+
+    boolean bodyFirst(Plan plan, HunterState hunter, CreaturePatrolState wolf, Facing facing, boolean braced) {
+        return config.getProfile().isV2() && plan != null && !plan.isLunge()
+            && firstContact(plan, hunter, wolf, facing, braced, true).getFirst() == FirstContact.HUNTER_BODY;
+    }
+
+    private static boolean bodyTouches(WorldPosition from, WorldPosition to,
+                                       WorldPosition body, double radius) {
+        double dx = to.getX() - from.getX();
+        double dy = to.getY() - from.getY();
+        double lengthSquared = dx * dx + dy * dy;
+        double projection = lengthSquared == 0 ? 0 : Math.max(0, Math.min(1,
+            ((body.getX() - from.getX()) * dx + (body.getY() - from.getY()) * dy) / lengthSquared));
+        return Math.hypot(from.getX() + dx * projection - body.getX(),
+            from.getY() + dy * projection - body.getY()) <= radius;
+    }
+
+    private static double firstBodyFraction(WorldPosition from, WorldPosition to,
+                                            WorldPosition body, double radius) {
+        double dx = to.getX() - from.getX();
+        double dy = to.getY() - from.getY();
+        double bx = from.getX() - body.getX();
+        double by = from.getY() - body.getY();
+        double a = dx * dx + dy * dy;
+        if (a == 0) return Double.POSITIVE_INFINITY;
+        double c = bx * bx + by * by - radius * radius;
+        if (c < 0) throw new IllegalStateException("Leap begins inside hunter body");
+        double projection = -(bx * dx + by * dy) / a;
+        if (projection < 0) return Double.POSITIVE_INFINITY;
+        double normal = Math.hypot(bx + dx * projection, by + dy * projection);
+        if (normal > radius) return Double.POSITIVE_INFINITY;
+        double root = projection - Math.sqrt((radius - normal) * (radius + normal) / a);
+        return root >= 0 ? root : Double.POSITIVE_INFINITY;
+    }
+
+    private static WorldPosition interpolate(WorldPosition from, WorldPosition to, double fraction) {
+        return new WorldPosition(from.getX() + (to.getX() - from.getX()) * fraction,
+            from.getY() + (to.getY() - from.getY()) * fraction);
+    }
+
+    private WorldPosition safeContact(WorldPosition from, WorldPosition to, double fraction,
+                                      HunterState hunter, CreaturePatrolState wolf) {
+        double candidate = fraction;
+        for (int i = 0; i < 128; i++) {
+            WorldPosition point = interpolate(from, to, candidate);
+            if (geometry.isCirclePathValid(from, point, wolf.getRadius(),
+                hunter.getPosition(), hunter.getRadius())) return point;
+            double dx = to.getX() - from.getX();
+            double dy = to.getY() - from.getY();
+            double step = Math.ulp(candidate);
+            if (dx != 0) step = Math.max(step, Math.ulp(point.getX()) / Math.abs(dx));
+            if (dy != 0) step = Math.max(step, Math.ulp(point.getY()) / Math.abs(dy));
+            candidate = Math.nextAfter(Math.max(0, candidate - step), 0);
+        }
+        throw new IllegalStateException("Cannot represent a safe leap contact");
+    }
+
+    private List<WorldPosition> contactRebound(WorldPosition start, WorldPosition point,
+                                               HunterState hunter, CreaturePatrolState wolf) {
+        if (!geometry.isCirclePathValid(start, point, wolf.getRadius(), hunter.getPosition(), hunter.getRadius())
+            || !geometry.isCirclePathValid(point, start, wolf.getRadius(), hunter.getPosition(), hunter.getRadius())
+            || !geometry.isCirclePositionValid(start, wolf.getRadius())
+            || grid.worldToCell(start).equals(grid.worldToCell(hunter.getPosition()))) {
+            throw new IllegalStateException("Invalid leap contact rebound");
+        }
+        List<WorldPosition> path = new ArrayList<>();
+        path.add(start);
+        path.add(point);
+        path.add(start);
+        return Collections.unmodifiableList(path);
     }
 
     private List<WorldPosition> bypass(Plan plan, CellCoordinates near, Facing facing,

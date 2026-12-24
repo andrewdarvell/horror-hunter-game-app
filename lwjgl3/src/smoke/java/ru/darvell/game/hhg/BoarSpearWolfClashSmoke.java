@@ -81,6 +81,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     private boolean manualV2;
     private boolean sideEvidence;
     private boolean manualMelee;
+    private boolean manualIntercept;
     private boolean biteCaptured;
     private long launchSeed;
     private boolean flightCaptured, contactCaptured, motionCaptured;
@@ -101,7 +102,8 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         WorldGeometry geometry = scenario == Scenario.FLANK
             ? new WorldGeometry(Collections.singletonList(new StaticAabb(.9, -.1, .2, .2))) : WorldGeometry.empty();
         TacticalGrid grid = new TacticalGrid(-.5, -.5, 1);
-        WorldPosition start = manualMelee ? new WorldPosition(1, 0) : scenario.start;
+        WorldPosition start = manualIntercept ? new WorldPosition(2, 0)
+            : manualMelee ? new WorldPosition(1, 0) : scenario.start;
         HunterState hunter = new HunterState(new WorldPosition(0, 0), 1, .4, manualV2 ? 6 : 4)
             .withDamage((scenario == Scenario.LETHAL_SIDE || scenario == Scenario.MUTUAL) ? (manualV2 ? 5 : 3) : 0);
         CreaturePatrolState wolf = new CreaturePatrolState(Arrays.asList(start, start.translate(1, 0)),
@@ -334,6 +336,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         CombatDebugLog.Mode logMode=CombatDebugLog.Mode.COMPACT;
         boolean debug=false;
         double quantum=.25;
+        String interceptOutcome="failed";
         java.nio.file.Path directory=java.nio.file.Paths.get(System.getProperty("user.home"),".horror-hunter","playtest","traces");
         for(String arg:args) {
             if(arg.startsWith("--visual-quantum-ms=")) quantum=Double.parseDouble(arg.substring(20))/1000;
@@ -341,6 +344,7 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
             else if(arg.equals("--log=compact")) logMode=CombatDebugLog.Mode.COMPACT;
             else if(arg.equals("--log=trace")) logMode=CombatDebugLog.Mode.TRACE;
             else if(arg.startsWith("--trace-dir=")) directory=java.nio.file.Paths.get(arg.substring(12));
+            else if(arg.startsWith("--intercept-outcome=")) interceptOutcome=arg.substring(20);
             else if(arg.startsWith("--")) throw new IllegalArgumentException("Unknown option "+arg);
             else selectors.add(arg);
         }
@@ -368,9 +372,15 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         app.manualV2 = automatedV2 || (manual && !regression);
         app.sideEvidence = sideEvidence;
         app.manualMelee = manual && args[0].equals("melee");
+        app.manualIntercept = manual && selector.equals("p4-intercept");
         app.randomSeed = manual && args[0].equals("random");
-        app.launchSeed = app.manualMelee ? 0 : scenario.seed;
-        if (manual && !app.randomSeed && !app.manualMelee && Arrays.stream(Scenario.values()).noneMatch(v -> v.argument.equals(selector.startsWith("regression:")?selector.substring(11):selector))) {
+        if (app.manualIntercept && !Arrays.asList("success", "trade", "failed").contains(interceptOutcome))
+            throw new IllegalArgumentException("Use --intercept-outcome=success|trade|failed");
+        app.launchSeed = app.manualIntercept ? (interceptOutcome.equals("success") ? 3
+            : interceptOutcome.equals("trade") ? 4 : 2831069550922993898L)
+            : app.manualMelee ? 0 : scenario.seed;
+        if (manual && !app.randomSeed && !app.manualMelee && !app.manualIntercept
+            && Arrays.stream(Scenario.values()).noneMatch(v -> v.argument.equals(selector.startsWith("regression:")?selector.substring(11):selector))) {
             app.launchSeed = Long.parseLong(args[0]);
         }
         new Lwjgl3Application(app, configuration);

@@ -197,7 +197,7 @@ class GrazedPastGeometryTest {
             BEHAVIOR, .6, empty, 4);
         SpearClash clash = new SpearClash(GRID, empty, config);
         SpearClash.Plan plan = clash.plan(largeHunter.getPosition(), largeWolf.getPosition());
-        assertEquals(Result.BLOCKED, clash.resolve(plan, largeHunter, largeWolf, Facing.E, true,
+        assertEquals(Result.UNPROTECTED_BODY_CONTACT, clash.resolve(plan, largeHunter, largeWolf, Facing.E, true,
             config.getWeights(), new Samples()).getResult());
 
         // The side landing would leave the int grid, so no route may wrap around it.

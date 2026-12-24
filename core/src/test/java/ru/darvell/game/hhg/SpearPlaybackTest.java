@@ -10,6 +10,104 @@ import ru.darvell.game.hhg.domain.world.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpearPlaybackTest {
+    private WorldSceneState p4Scene(long seed, int hunterHp, int wolfHp) {
+        WorldGeometry geometry = WorldGeometry.empty();
+        TacticalGrid grid = new TacticalGrid(-.5, -.5, 1);
+        WorldSceneState scene = new WorldSceneState(
+            new HunterState(new WorldPosition(0, 0), 1, .4, 6).withDamage(6 - hunterHp),
+            new CreaturePatrolState(Arrays.asList(new WorldPosition(2, 0), new WorldPosition(3, 0)),
+                new CreatureBehaviorConfig(1, 1, 1, 1, 1, 2, 1.2, 10), .4, geometry, 4)
+                .withDamage(4 - wolfHp), grid, geometry, SpearClashConfig.v2(Facing.E, seed));
+        scene.enterTactical();
+        scene.tryMoveHunterTo(new CellCoordinates(1, 0));
+        return scene;
+    }
+
+    private TacticalAttackResult p4Result(long seed, int hunterHp, int wolfHp) {
+        WorldSceneState scene = p4Scene(seed, hunterHp, wolfHp);
+        TacticalAttackResult preview = scene.previewAttackCreature(new CellCoordinates(2, 0));
+        assertFalse(CombatHud.risk(preview).contains("INTERCEPT_"));
+        return scene.tryAttackCreature(new CellCoordinates(2, 0));
+    }
+
+    @Test void firstScreenAcceptsAllP4OutcomesWithoutEarlyReveal() throws Exception {
+        for (long seed : new long[] {3, 4, 2831069550922993898L}) {
+            WorldSceneState scene = p4Scene(seed, 6, 4);
+            TacticalAttackResult result = scene.tryAttackCreature(new CellCoordinates(2, 0));
+            TacticalGrid grid = new TacticalGrid(-.5, -.5, 1);
+            FirstScreen screen = new FirstScreen(scene, grid, WorldGeometry.empty(),
+                new com.badlogic.gdx.utils.viewport.FitViewport(20, 15, new com.badlogic.gdx.graphics.OrthographicCamera()), null);
+            java.util.concurrent.atomic.AtomicInteger published = new java.util.concurrent.atomic.AtomicInteger();
+            screen.setCombatDebugSink(r -> published.incrementAndGet());
+            java.lang.reflect.Method play = FirstScreen.class.getDeclaredMethod("playResolution",
+                TacticalAttackResult.class, double.class);
+            play.setAccessible(true);
+            play.invoke(screen, result, .24);
+            assertEquals(1, published.get());
+            assertTrue(screen.isBusy());
+            assertEquals(6, screen.visualHealth(true));
+            assertEquals(4, screen.visualHealth(false));
+            java.lang.reflect.Method gate = FirstScreen.class.getDeclaredMethod("inputLocked");
+            gate.setAccessible(true);
+            assertTrue((Boolean) gate.invoke(screen));
+            screen.pausePlayback();
+            double before = screen.playbackSeconds();
+            screen.combatPlayback().advance(1, screen.combatHistory());
+            assertEquals(before, screen.playbackSeconds());
+            screen.stepPlayback();
+            assertEquals(1, published.get());
+        }
+    }
+
+    @Test void p4PlaybackShowsContactReboundSpentAttackAndTerminal() {
+        for (long seed : new long[] {3, 4, 2831069550922993898L}) {
+            TacticalAttackResult result = p4Result(seed, 6, 4);
+            TacticalAttackResult.ClashFact contact = result.getClash().getLastContact();
+            assertEquals(2, contact.getOffset());
+            assertEquals(new WorldPosition(2, 0), SpearPlayback.wolfPosition(result.getClash(), 0));
+            assertEquals(new WorldPosition(1.8, 0), SpearPlayback.wolfPosition(result.getClash(),
+                2 * SpearPlayback.QUANTUM_SECONDS));
+            assertEquals(new WorldPosition(2, 0), SpearPlayback.wolfPosition(result.getClash(),
+                2 * SpearPlayback.QUANTUM_SECONDS + SpearPlayback.CONTACT_SECONDS + SpearPlayback.SEGMENT_SECONDS));
+            assertEquals(result.getHunterBefore(), SpearPlayback.health(result, .1, true));
+            assertEquals(result.getHunterAfter(), SpearPlayback.health(result, SpearPlayback.duration(result), true));
+            assertEquals(result.getCreatureAfter(), SpearPlayback.health(result, SpearPlayback.duration(result), false));
+            assertTrue(SpearPlayback.phase(result, .2).startsWith("Контакт"));
+            assertEquals("Отскок", SpearPlayback.phase(result, .4));
+            assertEquals("ATTACK_SPENT", contact.getObservation().getHunterPhase());
+            assertEquals(TacticalAttackResult.ContactCause.HUNTER_BODY, contact.getContactCause());
+            assertEquals(result.getOutcome(), contact.getAttackOutcome());
+            assertEquals(result.getHunterDamage(), contact.getHunterDamage());
+            assertEquals(result.getCreatureDamage(), contact.getWolfDamage());
+            assertEquals(Long.valueOf(6), contact.getOccupiedUntil());
+            assertEquals(result.getClash().getAfter().getContactGuard(), contact.getContactGuard());
+            CombatTimeScale scale = CombatTimeScale.from(contact.getObservation(), 4, null);
+            assertTrue(scale.tracks.get(0).segments.stream().anyMatch(s ->
+                s.phase.equals("Атака израсходована") && s.end == 6));
+            String trace = CombatDebugLog.format("V2", seed, result, CombatDebugLog.Mode.TRACE);
+            assertTrue(trace.contains("ATTACK_CONSUMED"));
+            assertTrue(trace.contains("contact=INTERCEPT_"));
+            assertFalse(trace.contains(" q=6 HIT "));
+            CombatPlayback playback = new CombatPlayback(result, SpearPlayback.duration(result));
+            CombatHistory history = new CombatHistory();
+            playback.paused = true;
+            playback.advance(10, history);
+            assertEquals(result.getHunterBefore(), playback.visible().getHunterHealth());
+            playback.step(history);
+            while (!playback.complete()) playback.step(history);
+            assertEquals(result.getHunterAfter(), playback.visible().getHunterHealth());
+        }
+        TacticalAttackResult success = p4Result(3, 6, 1);
+        TacticalAttackResult trade = p4Result(4, 1, 1);
+        TacticalAttackResult failed = p4Result(2831069550922993898L, 1, 4);
+        for (TacticalAttackResult terminal : Arrays.asList(success, trade, failed)) {
+            assertTrue(terminal.isAccepted());
+            assertEquals(4, terminal.getEndQuanta());
+            assertEquals(new WorldPosition(2, 0), terminal.getClash().getWolfAfter());
+            assertTrue(CombatDebugLog.format("V2", 0, terminal, CombatDebugLog.Mode.COMPACT)
+                .contains(terminal.getOutcome().name()));
+        }
+    }
     @Test void savedPlaytestsF12AndG10KeepPublishedResultsAcrossPresentationModes() {
         for(boolean f12:new boolean[]{true,false}) {
             WorldSceneState scene=v2(f12?2831069550922993898L:-4026542528460249369L,new WorldPosition(3,0),6,4);
@@ -25,9 +123,9 @@ class SpearPlaybackTest {
                 for(int[] move:new int[][]{{5,-5},{6,-6}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
-                // The first GRAZED_PAST consumes a side draw; the later contact is BROKE_THROUGH.
-                assertEquals(59,scene.getTacticalTimeQuanta()); assertEquals(3,scene.getHunterHealth()); assertEquals(1,scene.getCreatureHealth());
-                assertEquals(SpearClashState.Result.BROKE_THROUGH,
+                // P4 changes q31 to an intercept; the old commands now reach a later bite at q54.
+                assertEquals(54,scene.getTacticalTimeQuanta()); assertEquals(2,scene.getHunterHealth()); assertEquals(2,scene.getCreatureHealth());
+                assertEquals(SpearClashState.Result.HIT,
                     scene.getLastResolution().getClash().getLastContact().getContact());
             } else {
                 scene.tryMoveHunterTo(new CellCoordinates(0,1)); trace.add(scene.getLastResolution());
