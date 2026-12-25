@@ -59,8 +59,11 @@ public final class CombatDebugLog {
                             int hunter, int wolf, String contact, int previousHunter, int previousWolf) {
         String actor = type.name().startsWith("WOLF") || type.name().startsWith("LEAP")
             || type == TacticalAttackResult.EventType.BITE || type == TacticalAttackResult.EventType.BITE_MISS
-            || type == TacticalAttackResult.EventType.BITE_PREPARATION_STARTED ? "Волк" : "Охотник";
-        String line = actor + " · " + CombatHud.event(type) + " [" + type + "]" + (contact.isEmpty()?"":" "+contact);
+            || type == TacticalAttackResult.EventType.BITE_PREPARATION_STARTED
+            || type == TacticalAttackResult.EventType.GUARDED_APPROACH_CONTACT ? "Волк" : "Охотник";
+        String line = actor + " · " + CombatHud.event(type) + " [" + type + "]"
+            + (contact.isEmpty() ? "" : " · " + CombatHud.contact(SpearClashState.Result.valueOf(contact))
+                + " [" + contact + "]");
         if (observation!=null) {
             if(hunter>=0 && previousHunter>=0 && (hunter!=previousHunter || wolf!=previousWolf))
                 line += " · ΔHP " + (hunter-previousHunter)+"/"+(wolf-previousWolf);

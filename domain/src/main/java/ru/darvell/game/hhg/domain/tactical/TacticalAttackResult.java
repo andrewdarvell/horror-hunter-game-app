@@ -21,6 +21,7 @@ public final class TacticalAttackResult {
         LEAP_LAUNCHED, LEAP_CANCELLED, LEAP_CONTACT, LEAP_MISSED, LEAP_BLOCKED, ACTION_INTERRUPTED,
         BREAKOUT_BLOCKED, HUNTER_RECOVERY_STARTED, HUNTER_RECOVERY_ENDED, WOLF_RECOVERY_STARTED, WOLF_RECOVERY_ENDED,
         WOLF_STEP_STARTED, WOLF_FLANK_STARTED, WOLF_MOVED, WOLF_STEP_BLOCKED, WOLF_NO_ROUTE,
+        GUARDED_APPROACH_CONTACT,
         LEAP_PREPARATION_STARTED, BITE_PREPARATION_STARTED, STANCE_RELEASED,
         TURN_STARTED, BRACE_WAITING_RECOVERY, BRACE_PREPARATION_STARTED, ATTACK_CONSUMED
     }
@@ -143,7 +144,10 @@ public final class TacticalAttackResult {
             if (result == null || result == SpearClashState.Result.MISS) return ContactCause.NONE;
             if (result == SpearClashState.Result.BLOCKED) return ContactCause.STATIC_OBSTACLE;
             if (result == SpearClashState.Result.REPELLED || result == SpearClashState.Result.GRAZED_PAST
-                || result == SpearClashState.Result.BROKE_THROUGH || result == SpearClashState.Result.STOPPED)
+                || result == SpearClashState.Result.BROKE_THROUGH || result == SpearClashState.Result.STOPPED
+                || result == SpearClashState.Result.APPROACH_HELD
+                || result == SpearClashState.Result.APPROACH_PASSED
+                || result == SpearClashState.Result.APPROACH_BREACHED)
                 return ContactCause.READY_SPEAR;
             if (result == SpearClashState.Result.UNPROTECTED_BODY_CONTACT
                 || result == SpearClashState.Result.INTERCEPT_SUCCESS

@@ -118,6 +118,7 @@ final class CombatHud {
     private static String stop(SpearClashState.StopReason reason) {
         switch (reason) {
             case SIDE_THREAT: return "Угроза сбоку · выберите действие";
+            case GUARDED_APPROACH: return "Контроль дистанции · выберите действие";
             case LEAP_RESOLVED: return "Прыжок завершён";
             case GUARD_LIMIT: return "Лимит удержания";
             case NO_ROUTE: return "У волка нет пути";
@@ -140,6 +141,9 @@ final class CombatHud {
             case REPELLED: return "Отбросило";
             case GRAZED_PAST: return "Напоролся и проскочил";
             case BROKE_THROUGH: return "Прорвался вплотную";
+            case APPROACH_HELD: return "Удержал дистанцию";
+            case APPROACH_PASSED: return "Напоролся и прошёл";
+            case APPROACH_BREACHED: return "Прорвал защиту и атаковал";
             case HIT: return "Удар прыжком";
             case UNPROTECTED_BODY_CONTACT: return "Столкновение с охотником";
             case INTERCEPT_SUCCESS: return "Перехват: успех";
@@ -197,6 +201,7 @@ final class CombatHud {
             case WOLF_STEP_STARTED: return "Волк сближается";
             case WOLF_FLANK_STARTED: return "Волк заходит сбоку";
             case WOLF_MOVED: return "Волк сменил позицию";
+            case GUARDED_APPROACH_CONTACT: return "Контакт пешего сближения";
             case WOLF_STEP_BLOCKED: return "Шаг волка заблокирован";
             case WOLF_NO_ROUTE: return "Волку некуда идти";
             case BITE_PREPARATION_STARTED: return "Волк готовит укус";

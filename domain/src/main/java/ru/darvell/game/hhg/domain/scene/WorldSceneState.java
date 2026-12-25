@@ -4,6 +4,7 @@ import ru.darvell.game.hhg.domain.actor.CreaturePatrolState;
 import ru.darvell.game.hhg.domain.actor.CreaturePatrolState.Behavior;
 import ru.darvell.game.hhg.domain.actor.HunterState;
 import ru.darvell.game.hhg.domain.combat.timeline.CombatTimeline;
+import ru.darvell.game.hhg.domain.combat.outcome.WeightedOutcomeResolver;
 import ru.darvell.game.hhg.domain.tactical.CellCoordinates;
 import ru.darvell.game.hhg.domain.tactical.TacticalExitResult;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult;
@@ -571,6 +572,8 @@ public final class WorldSceneState {
         private boolean terminal;
         private boolean flankFinished;
         private boolean leapResolved;
+        private boolean guardedApproachFinished;
+        private boolean adjacentStepFinished;
         private StopReason stopReason;
         private String observationCause = "";
 
@@ -617,6 +620,8 @@ public final class WorldSceneState {
             if (before.clash == null) return offset == duration || hunter.isDefeated();
             if (terminal) stopReason = StopReason.TERMINAL;
             else if (commandActive() || hunterRecovery > 0) return false;
+            else if (guardedApproachFinished) stopReason = StopReason.GUARDED_APPROACH;
+            else if (adjacentStepFinished) stopReason = StopReason.SIDE_THREAT;
             else if (!braced) stopReason = StopReason.HUNTER_READY;
             else if (leapResolved && !spearConfig.getProfile().isV2()) stopReason = StopReason.LEAP_RESOLVED;
             else if (flankFinished && newSideThreat()) stopReason = StopReason.SIDE_THREAT;
@@ -793,11 +798,47 @@ public final class WorldSceneState {
                 record(EventType.WOLF_STEP_BLOCKED);
                 return false;
             }
+            if (spearConfig.getProfile().isV2() && braced
+                && spearClash.guardedApproach(step.getFrom(), step.getTo(), hunter, facing)) {
+                resolveGuardedApproach(step);
+                return true;
+            }
             creature = creature.withTacticalPosition(step.getTo());
             flankFinished = step.isFlank();
+            adjacentStepFinished = spearConfig.getProfile().isV2()
+                && !adjacent(grid.worldToCell(hunter.getPosition()), grid.worldToCell(step.getFrom()))
+                && canContact(hunter, creature);
             recordClashFact(EventType.WOLF_MOVED, step.getStart() - before.nowQuanta,
                 Arrays.asList(step.getFrom(), step.getTo()), null, 0, 0);
             return true;
+        }
+
+        private void resolveGuardedApproach(WolfTurn.Step step) {
+            SpearClashState.Result result = SpearClashState.Result.valueOf(WeightedOutcomeResolver.resolve(
+                spearConfig.getProfile().getGuardedApproachWeights(), () -> {
+                    double sample = clashSample.applyAsDouble(cursor);
+                    cursor = Math.incrementExact(cursor);
+                    return sample;
+                }));
+            Consequence consequence = spearConfig.getProfile().guardedApproachConsequence(result);
+            if (result != SpearClashState.Result.APPROACH_HELD) {
+                creature = creature.withTacticalPosition(step.getTo());
+                braced = false;
+            }
+            hunter = hunter.withDamage(consequence.getHunterDamage());
+            creature = creature.withDamage(consequence.getWolfDamage());
+            guardedApproachFinished = true;
+            List<WorldPosition> route = result == SpearClashState.Result.APPROACH_HELD
+                ? Collections.singletonList(step.getFrom()) : Arrays.asList(step.getFrom(), step.getTo());
+            recordClashFact(EventType.GUARDED_APPROACH_CONTACT, step.getStart() - before.nowQuanta,
+                route, result, 0, consequence.getWolfRecovery(), 0);
+            if (hunter.isDefeated() || creature.isDefeated()) {
+                terminal = true;
+                return;
+            }
+            wolf = WolfTurn.recovering(Math.addExact(Math.addExact(before.nowQuanta, offset),
+                consequence.getWolfRecovery()), wolf.isFlankUsed());
+            record(EventType.WOLF_RECOVERY_STARTED);
         }
 
         private boolean newSideThreat() {
@@ -1019,7 +1060,8 @@ public final class WorldSceneState {
             boolean detected = before.detected;
             boolean engaged = before.engaged;
             Outcome outcome = kind == Kind.ATTACK ? strike : interrupted ? Outcome.INTERRUPTED : Outcome.MOVE;
-            boolean victory = !hunter.isDefeated() && creature.isDefeated() && (strike == Outcome.HIT || leapResolved);
+            boolean victory = !hunter.isDefeated() && creature.isDefeated()
+                && (strike == Outcome.HIT || leapResolved || guardedApproachFinished);
             if (kind == Kind.BREAKOUT) {
                 if (hunter.isDefeated() || interrupted) {
                     outcome = Outcome.INTERRUPTED;

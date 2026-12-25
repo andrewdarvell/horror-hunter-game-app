@@ -129,6 +129,20 @@ final class SpearClash {
             grid.worldToCell(target)) != null;
     }
 
+    boolean guardedApproach(WorldPosition from, WorldPosition target, HunterState hunter, Facing facing) {
+        CellCoordinates home = grid.worldToCell(hunter.getPosition());
+        CellCoordinates start = grid.worldToCell(from);
+        CellCoordinates end = grid.worldToCell(target);
+        long startDistance = Math.max(Math.abs((long) start.getX() - home.getX()),
+            Math.abs((long) start.getY() - home.getY()));
+        long endDistance = Math.max(Math.abs((long) end.getX() - home.getX()),
+            Math.abs((long) end.getY() - home.getY()));
+        return startDistance > 1 && endDistance == 1
+            && facesPosition(facing, hunter.getPosition(), from)
+            && facesPosition(facing, hunter.getPosition(), target)
+            && geometry.hasLineOfSight(hunter.getPosition(), target);
+    }
+
     boolean inSector(Facing facing, Facing lane) {
         return facing.stepsTo(lane) < 2 && facing.stepsTo(lane) * 45 <= config.getHalfAngleDegrees();
     }
