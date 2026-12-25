@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import ru.darvell.game.hhg.domain.scene.GuardedApproachCoreFixture;
 import ru.darvell.game.hhg.domain.scene.WorldSceneState;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState;
+import ru.darvell.game.hhg.domain.tactical.Facing;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult;
 import ru.darvell.game.hhg.domain.tactical.TacticalGrid;
 import ru.darvell.game.hhg.domain.tactical.TacticalAttackResult.Kind;
@@ -17,6 +18,27 @@ import static org.junit.jupiter.api.Assertions.*;
 class GuardedApproachPresentationTest {
     private static final WorldPosition ORIGIN = new WorldPosition(2, 0);
     private static final WorldPosition ADJACENT = new WorldPosition(1, 0);
+
+    @Test void indirectStepPlaybackFollowsTheAttemptedSegmentForAllOutcomes() {
+        WorldPosition target = new WorldPosition(1, 1);
+        for (double sample : new double[] {.1, .7, .95}) {
+            WorldSceneState scene = GuardedApproachCoreFixture.create(sample, Facing.NE, target);
+            TacticalAttackResult result = scene.trySpearAction(Kind.WAIT, null);
+            TacticalAttackResult.ClashFact contact = result.getClash().getLastContact();
+            assertEquals(target, contact.getAttemptedStepTarget());
+            WorldPosition approaching = SpearPlayback.wolfPosition(result.getClash(), .1);
+            assertTrue(approaching.getX() < 2 && approaching.getY() > 0);
+            assertEquals(2, approaching.getX() + approaching.getY(), 1e-8);
+            WorldPosition impact = SpearPlayback.wolfPosition(result.getClash(), .18);
+            assertEquals(1.35, impact.getX(), 1e-8);
+            assertEquals(.65, impact.getY(), 1e-8);
+            assertEquals(impact, SpearPlayback.wolfPosition(result.getClash(), .3));
+            assertTrue(SpearPlayback.guardedImpact(result.getClash(), .3));
+            assertEquals(sample == .1 ? ORIGIN : target,
+                SpearPlayback.wolfPosition(result.getClash(), SpearPlayback.duration(result)));
+            assertEquals(.42, SpearPlayback.aftermathSeconds(contact), 1e-8);
+        }
+    }
 
     @Test void logsScaleAndPlaybackShowOnlyPublishedConsequences() {
         double[] samples = {.1, .7, .95};

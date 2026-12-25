@@ -73,6 +73,7 @@ public final class TacticalAttackResult {
         SpearClashState state;
         long motionStart;
         List<WorldPosition> route;
+        WorldPosition attemptedStepTarget;
         SpearClashState.Result contact;
         long hunterRecovery;
         long wolfRecovery;
@@ -113,7 +114,17 @@ public final class TacticalAttackResult {
                          List<WorldPosition> route, SpearClashState.Result contact,
                          long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
                          BraceStage braceStage, CombatObservation observation, int hunterDamage, int wolfDamage) {
+            this(type, offset, state, motionStart, route, contact, hunterRecovery, wolfRecovery,
+                contactIndex, hunterHealth, wolfHealth, braceStage, observation, hunterDamage, wolfDamage, null);
+        }
+
+        public ClashFact(EventType type, long offset, SpearClashState state, long motionStart,
+                         List<WorldPosition> route, SpearClashState.Result contact,
+                         long hunterRecovery, long wolfRecovery, int contactIndex, int hunterHealth, int wolfHealth,
+                         BraceStage braceStage, CombatObservation observation, int hunterDamage, int wolfDamage,
+                         WorldPosition attemptedStepTarget) {
             this.observation = observation;
+            this.attemptedStepTarget = attemptedStepTarget;
             if (hunterDamage < 0 || wolfDamage < 0) throw new IllegalArgumentException("Negative fact damage");
             this.hunterDamage = hunterDamage;
             this.wolfDamage = wolfDamage;

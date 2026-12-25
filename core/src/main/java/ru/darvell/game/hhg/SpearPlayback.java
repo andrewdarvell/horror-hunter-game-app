@@ -38,6 +38,7 @@ final class SpearPlayback {
     static final double SEGMENT_SECONDS = .16;
     private static final double APPROACH_CONTACT_SECONDS = .24;
     private static final double APPROACH_REACTION_SECONDS = .18;
+    private static final double APPROACH_IMPACT_PROGRESS = .65;
 
     private static boolean guardedApproach(ClashFact fact) {
         return fact.getType() == TacticalAttackResult.EventType.GUARDED_APPROACH_CONTACT;
@@ -155,8 +156,7 @@ final class SpearPlayback {
             if (seconds < start) return position;
             if (guardedApproach(fact)) {
                 WorldPosition origin = route.get(0);
-                WorldPosition hunter = fact.getObservation().getHunterPosition();
-                WorldPosition impact = towards(origin, hunter, .325);
+                WorldPosition impact = towards(origin, fact.getAttemptedStepTarget(), APPROACH_IMPACT_PROGRESS);
                 WorldPosition destination = route.get(route.size() - 1);
                 if (seconds < contact) return towards(origin, impact,
                     Math.min(1, (seconds - start) / Math.max(1e-9, contact - start)));

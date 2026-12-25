@@ -138,7 +138,6 @@ final class SpearClash {
         long endDistance = Math.max(Math.abs((long) end.getX() - home.getX()),
             Math.abs((long) end.getY() - home.getY()));
         return startDistance > 1 && endDistance == 1
-            && facesPosition(facing, hunter.getPosition(), from)
             && facesPosition(facing, hunter.getPosition(), target)
             && geometry.hasLineOfSight(hunter.getPosition(), target);
     }

@@ -831,7 +831,7 @@ public final class WorldSceneState {
             List<WorldPosition> route = result == SpearClashState.Result.APPROACH_HELD
                 ? Collections.singletonList(step.getFrom()) : Arrays.asList(step.getFrom(), step.getTo());
             recordClashFact(EventType.GUARDED_APPROACH_CONTACT, step.getStart() - before.nowQuanta,
-                route, result, 0, consequence.getWolfRecovery(), 0);
+                route, result, 0, consequence.getWolfRecovery(), 0, step.getTo());
             if (hunter.isDefeated() || creature.isDefeated()) {
                 terminal = true;
                 return;
@@ -998,6 +998,12 @@ public final class WorldSceneState {
         private void recordClashFact(EventType type, long motionStart, List<WorldPosition> route,
                                      SpearClashState.Result contact, long hunterDuration, long wolfDuration,
                                      int contactIndex) {
+            recordClashFact(type, motionStart, route, contact, hunterDuration, wolfDuration, contactIndex, null);
+        }
+
+        private void recordClashFact(EventType type, long motionStart, List<WorldPosition> route,
+                                     SpearClashState.Result contact, long hunterDuration, long wolfDuration,
+                                     int contactIndex, WorldPosition attemptedStepTarget) {
             if (offset > 0) events.add(new Event(type, offset));
             long now = Math.addExact(before.nowQuanta, offset);
             int previousHunter = clashFacts.isEmpty() ? before.hunter.getHealth()
@@ -1007,7 +1013,7 @@ public final class WorldSceneState {
             clashFacts.add(new ClashFact(type, offset, clashTiming().view(now, Math.max(0, hunterRecovery - offset), spearConfig.getProfile().getId()),
                 motionStart, route, contact, hunterDuration, wolfDuration, contactIndex,
                 hunter.getHealth(), creature.getHealth(), braceStage, observation(),
-                previousHunter - hunter.getHealth(), previousWolf - creature.getHealth()));
+                previousHunter - hunter.getHealth(), previousWolf - creature.getHealth(), attemptedStepTarget));
         }
 
         private Long observedAt(long relative) {

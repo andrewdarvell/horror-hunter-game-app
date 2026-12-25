@@ -15,14 +15,18 @@ public final class GuardedApproachCoreFixture {
     private GuardedApproachCoreFixture() { }
 
     public static WorldSceneState create(double sample, boolean side) {
+        return create(sample, side ? Facing.W : Facing.E, new WorldPosition(1, 0));
+    }
+
+    public static WorldSceneState create(double sample, Facing facing, WorldPosition target) {
         WorldPosition from = new WorldPosition(2, 0);
         WorldGeometry geometry = WorldGeometry.empty();
         WorldSceneState scene = new WorldSceneState(new HunterState(new WorldPosition(0, 0), 1, .4, 6),
             new CreaturePatrolState(Arrays.asList(from, new WorldPosition(3, 0)),
                 new CreatureBehaviorConfig(1, 1, 1, 1, 1, 2, 1.2, 10), .4, geometry, 4),
             new TacticalGrid(-.5, -.5, 1), geometry,
-            SpearClashConfig.v2(side ? Facing.W : Facing.E, 3), 0,
-            cursor -> sample, WolfTurn.stepping(new WolfTurn.Step(from, new WorldPosition(1, 0), 0, false), 2, false), true);
+            SpearClashConfig.v2(facing, 3), 0,
+            cursor -> sample, WolfTurn.stepping(new WolfTurn.Step(from, target, 0, false), 2, false), true);
         scene.enterTactical();
         return scene;
     }

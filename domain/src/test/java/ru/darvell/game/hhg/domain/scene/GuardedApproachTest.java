@@ -119,6 +119,21 @@ class GuardedApproachTest {
     }
 
     @Test
+    void entryFromOutsideSectorUsesProtectedDestination() {
+        WorldSceneState scene = scene(SpearCombatProfile.v2(), Facing.NE,
+            at(2, 0), at(1, 1), true, .1, 6, 4);
+        TacticalAttackResult result = scene.trySpearAction(Kind.WAIT, null);
+        TacticalAttackResult.ClashFact contact = facts(result, GUARDED_APPROACH_CONTACT).get(0);
+        assertEquals(SpearClashState.Result.APPROACH_HELD, contact.getContact());
+        assertEquals(at(1, 1), contact.getAttemptedStepTarget());
+        assertEquals(Arrays.asList(at(2, 0)), contact.getRoute());
+        assertEquals(at(2, 0), scene.getCreaturePosition());
+        assertEquals(2, result.getEndQuanta());
+        assertEquals(SpearClashState.StopReason.GUARDED_APPROACH, result.getClash().getStopReason());
+        assertEquals(1, scene.getSpearClashState().getRandomCursor());
+    }
+
+    @Test
     void heldContactOpensMoveAndAttackWindowWithoutFreeBite() {
         WorldSceneState scene = guarded(0);
         scene.trySpearAction(Kind.WAIT, null);
