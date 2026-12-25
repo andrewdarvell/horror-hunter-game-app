@@ -35,6 +35,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
     private final StringBuilder transcript = new StringBuilder();
     private int frames, blocks, command, scenario;
     private boolean held;
+    private boolean changingScenario;
     private final java.util.Set<String> captured = new java.util.HashSet<>();
     private static boolean failed;
     private static boolean manualWait;
@@ -68,6 +69,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
     }
 
     @Override public void render() {
+        if (changingScenario) return;
         try {
             if (manualWait) {
                 screen.render(Gdx.graphics.getDeltaTime());
@@ -119,10 +121,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
             capture("f12-p4-bite");
             Gdx.files.local("../lwjgl3/build/v2-followup-playtest.log").writeString(transcript.toString(), false, "UTF-8");
             System.out.println("V2_FOLLOWUP_TRACE_OK seed=" + SEED + " q=54 HP=2/2 commands=13 P4");
-            screen.dispose();
-            scenario = 1;
-            Gdx.graphics.setWindowedMode(800, 600);
-            start(true);
+            nextScenario(true);
             return;
         }
         int before = blocks;
@@ -180,10 +179,20 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
     }
 
     private void nextScenario() {
-        screen.dispose();
-        scenario++;
-        Gdx.graphics.setWindowedMode(scenario == 5 ? 480 : 800, scenario == 5 ? 800 : 600);
-        start(false);
+        nextScenario(false);
+    }
+
+    private void nextScenario(boolean wait) {
+        changingScenario = true;
+        try {
+            screen.dispose();
+            screen = null;
+            scenario++;
+            Gdx.graphics.setWindowedMode(scenario == 5 ? 480 : 800, scenario == 5 ? 800 : 600);
+            start(wait);
+        } finally {
+            changingScenario = false;
+        }
     }
 
     private void captureStages() {
@@ -216,7 +225,7 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
 
     private void p5Command() {
         if (scenario == 2) {
-            long[] ends = {8,10,14,16,18,20,22,24,26,32,34,36,43,47};
+            long[] ends = {8,10,14,16,18,20,22,24,26,29,31,33,40,47};
             if (command == ends.length) {
                 check(scene.getHunterHealth()==0 && scene.getCreatureHealth()==3, "G10 terminal HP");
                 check(scene.getSpearClashState().getFacing()==Facing.N, "G10 facing");
@@ -226,7 +235,10 @@ public final class V2CombatFollowupSmoke extends ApplicationAdapter {
             int[][] moves = {{0,1},{0,0},{-1,1},{-2,1},{-2,0},{-1,0},{-2,-1},{-3,-2},{-4,-2}};
             if (command==0 || command==2 || command==9 || command==12) spear(0);
             else if (command==13) {
-                check(scene.getTacticalTimeQuanta()==43 && scene.getHunterHealth()==2, "G10 prefix");
+                check(scene.getTacticalTimeQuanta()==40 && scene.getHunterHealth()==3
+                    && scene.getCreatureHealth()==3
+                    && scene.getCreaturePosition().equals(new WorldPosition(-5,-2))
+                    && scene.getSpearClashState().getRandomCursor()==2, "G10 prefix");
                 directed(0,Facing.N);
             } else {
                 int index = command==1 ? 0 : command<=8 ? command-2 : command-3;

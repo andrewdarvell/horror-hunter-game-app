@@ -703,6 +703,13 @@ public class FirstScreen implements Screen {
         if (scene.getPlacement() != null) {
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             drawSpearOverlay();
+            TacticalAttackResult resolution = scene.getLastResolution();
+            if (attackDisplay > 0 && resolution != null && resolution.getClash() != null
+                && SpearPlayback.guardedImpact(resolution.getClash(), playbackSeconds())) {
+                shapeRenderer.setColor(Color.ORANGE);
+                shapeRenderer.circle((float) visualCreaturePosition.getX(),
+                    (float) visualCreaturePosition.getY(), (float) scene.getCreatureRadius() + .15f, 24);
+            }
             drawOccupiedCell(scene.getPlacement().getHunterCell(), Color.GOLDENROD);
             if (scene.getSpearClashState() == null || attackDisplay == 0) {
                 scene.getPlacement().creatureCell().ifPresent(cell -> drawOccupiedCell(cell, Color.CYAN));
@@ -1004,8 +1011,15 @@ public class FirstScreen implements Screen {
         unclip();
         clip(layout.journal);
         y=layout.journal.y+layout.journal.height-3;
-        y=text(isBusy()?"Показ"+(playbackPaused?" · Пауза":""):scene.getLastResolution()==null?"Выбор действия":
-            CombatDebugLog.stop(scene.getLastResolution()).replace(" после показа",""),4,y,layout.journal.width-8);
+        TacticalAttackResult latest = scene.getLastResolution();
+        boolean guardedPlayback = attackDisplay > 0 && latest != null && latest.getClash() != null
+            && latest.getClash().getLastContact() != null
+            && latest.getClash().getLastContact().getType() == TacticalAttackResult.EventType.GUARDED_APPROACH_CONTACT;
+        String presentationPhase = guardedPlayback ? SpearPlayback.phase(latest, playbackSeconds())
+            : isBusy() ? "Показ" : latest == null ? "Выбор действия"
+            : CombatDebugLog.stop(latest).replace(" после показа", "");
+        y=text(presentationPhase + (guardedPlayback && playbackPaused ? " · Пауза" : ""),
+            4,y,layout.journal.width-8);
         if(historyExpanded && (history.removed()>0 || history.unread()>0))
             y=text("Удалено пакетов: "+history.removed()+" · Новых: "+history.unread(),4,y,layout.journal.width-8);
         if(intent!=null) {

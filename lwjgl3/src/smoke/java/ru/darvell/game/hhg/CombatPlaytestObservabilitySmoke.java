@@ -38,6 +38,7 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
     private int stage,wait;
     private long committedTime,committedCursor;
     private boolean sideVisibility;
+    private boolean changingScenario;
 
     @Override public void create() {
         try {
@@ -64,6 +65,7 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
     }
 
     @Override public void render() {
+        if (changingScenario) return;
         try {
             screen.render(1f/60f);
             verifyProjection();
@@ -139,9 +141,12 @@ public final class CombatPlaytestObservabilitySmoke extends ApplicationAdapter {
                     break;
                 case 9:
                     capture("09-square-window.png");
-                    trace.close();screen.dispose();sideVisibility=true;
-                    Gdx.graphics.setWindowedMode(800,600);create();
-                    press(screen.combatLayout().debug(0));
+                    changingScenario=true;
+                    try {
+                        trace.close();screen.dispose();screen=null;sideVisibility=true;
+                        Gdx.graphics.setWindowedMode(800,600);create();
+                        press(screen.combatLayout().debug(0));
+                    } finally { changingScenario=false; }
                     break;
                 case 10:
                     WorldPosition visibleWolf=screen.getVisualCreaturePosition();

@@ -36,10 +36,33 @@ final class SpearPlayback {
     static final double QUANTUM_SECONDS = .09;
     static final double CONTACT_SECONDS = .18;
     static final double SEGMENT_SECONDS = .16;
+    private static final double APPROACH_CONTACT_SECONDS = .24;
+    private static final double APPROACH_REACTION_SECONDS = .18;
+    private static final double APPROACH_IMPACT_PROGRESS = .65;
+
+    private static boolean guardedApproach(ClashFact fact) {
+        return fact.getType() == TacticalAttackResult.EventType.GUARDED_APPROACH_CONTACT;
+    }
+
+    private static double contactSeconds(ClashFact fact) {
+        return guardedApproach(fact) ? APPROACH_CONTACT_SECONDS : CONTACT_SECONDS;
+    }
 
     static double aftermathSeconds(ClashFact fact) {
         return fact.getContact() == null ? 0
+            : guardedApproach(fact) ? APPROACH_CONTACT_SECONDS + APPROACH_REACTION_SECONDS
             : CONTACT_SECONDS + (fact.getRoute().size() - 1 - fact.getContactIndex()) * SEGMENT_SECONDS;
+    }
+
+    static boolean guardedImpact(ClashFacts clash, double seconds) {
+        double shift = 0;
+        for (ClashFact fact : clash.getTimeline()) {
+            if (fact.getContact() == null) continue;
+            double contact = fact.getOffset() * QUANTUM_SECONDS + shift;
+            if (guardedApproach(fact) && seconds >= contact && seconds < contact + contactSeconds(fact)) return true;
+            shift += aftermathSeconds(fact);
+        }
+        return false;
     }
 
     static double duration(TacticalAttackResult result) {
@@ -66,11 +89,25 @@ final class SpearPlayback {
         for (ClashFact fact : result.getClash().getTimeline()) {
             if (fact.getContact() == null) continue;
             double contact = fact.getOffset() * QUANTUM_SECONDS + shift;
-            if (seconds < contact) break;
-            if (seconds < contact + CONTACT_SECONDS) return "Контакт · " + CombatHud.contact(fact);
+            if (seconds < contact) {
+                if (guardedApproach(fact) && seconds >= fact.getMotionStart() * QUANTUM_SECONDS + shift)
+                    return "Волк приближается к рогатине";
+                break;
+            }
+            if (seconds < contact + contactSeconds(fact)) return "Контакт · " + CombatHud.contact(fact);
             if (seconds < contact + aftermathSeconds(fact)) {
+                if (guardedApproach(fact)) {
+                    switch (fact.getContact()) {
+                        case APPROACH_HELD: return "Отдёрнут · восстановление " + fact.getWolfRecovery() + "q";
+                        case APPROACH_PASSED: return "Ранен, но прошёл вплотную";
+                        case APPROACH_BREACHED: return "Защита прорвана · волк вплотную";
+                        default: break;
+                    }
+                }
                 return fact.getContact() == SpearClashState.Result.REPELLED ? "Отбрасывание"
                     : fact.getContact() == SpearClashState.Result.GRAZED_PAST ? "Проскок"
+                    : fact.getContact() == SpearClashState.Result.APPROACH_PASSED
+                        || fact.getContact() == SpearClashState.Result.APPROACH_BREACHED ? "Сближение"
                     : fact.getContact() == SpearClashState.Result.UNPROTECTED_BODY_CONTACT
                         || fact.getContact() == SpearClashState.Result.INTERCEPT_SUCCESS
                         || fact.getContact() == SpearClashState.Result.INTERCEPT_TRADE
@@ -117,6 +154,20 @@ final class SpearPlayback {
             double start = Math.max(0, fact.getMotionStart()) * QUANTUM_SECONDS + shift;
             double contact = fact.getOffset() * QUANTUM_SECONDS + shift;
             if (seconds < start) return position;
+            if (guardedApproach(fact)) {
+                WorldPosition origin = route.get(0);
+                WorldPosition impact = towards(origin, fact.getAttemptedStepTarget(), APPROACH_IMPACT_PROGRESS);
+                WorldPosition destination = route.get(route.size() - 1);
+                if (seconds < contact) return towards(origin, impact,
+                    Math.min(1, (seconds - start) / Math.max(1e-9, contact - start)));
+                double reaction = seconds - contact - contactSeconds(fact);
+                if (reaction < 0) return impact;
+                if (reaction < APPROACH_REACTION_SECONDS)
+                    return towards(impact, destination, reaction / APPROACH_REACTION_SECONDS);
+                position = destination;
+                shift += aftermathSeconds(fact);
+                continue;
+            }
             int index = fact.getContact() == null ? route.size() - 1 : fact.getContactIndex();
             if (seconds < contact) {
                 return along(route.subList(0, index + 1), (seconds - start) / (contact - start));
@@ -131,6 +182,11 @@ final class SpearPlayback {
             shift += aftermathSeconds(fact);
         }
         return position;
+    }
+
+    private static WorldPosition towards(WorldPosition from, WorldPosition to, double progress) {
+        return from.translate((to.getX() - from.getX()) * progress,
+            (to.getY() - from.getY()) * progress);
     }
 
     private static WorldPosition along(List<WorldPosition> route, double progress) {

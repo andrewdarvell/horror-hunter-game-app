@@ -21,6 +21,7 @@ import ru.darvell.game.hhg.domain.actor.CreatureBehaviorConfig;
 import ru.darvell.game.hhg.domain.actor.CreaturePatrolState;
 import ru.darvell.game.hhg.domain.actor.HunterState;
 import ru.darvell.game.hhg.domain.scene.WorldSceneState;
+import ru.darvell.game.hhg.domain.scene.GuardedApproachSmokeFixture;
 import ru.darvell.game.hhg.domain.tactical.Facing;
 import ru.darvell.game.hhg.domain.tactical.SpearClashConfig;
 import ru.darvell.game.hhg.domain.tactical.SpearClashState;
@@ -82,6 +83,11 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
     private boolean sideEvidence;
     private boolean manualMelee;
     private boolean manualIntercept;
+    private boolean guardedFixture;
+    private boolean guardedOnce;
+    private int guardedSelection;
+    private boolean guardedSawApproach, guardedSawImpact, guardedSawReaction;
+    private boolean changingScenario;
     private boolean biteCaptured;
     private long launchSeed;
     private boolean flightCaptured, contactCaptured, motionCaptured;
@@ -102,19 +108,25 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         WorldGeometry geometry = scenario == Scenario.FLANK
             ? new WorldGeometry(Collections.singletonList(new StaticAabb(.9, -.1, .2, .2))) : WorldGeometry.empty();
         TacticalGrid grid = new TacticalGrid(-.5, -.5, 1);
-        WorldPosition start = manualIntercept ? new WorldPosition(2, 0)
+        WorldPosition start = manualIntercept || guardedFixture ? new WorldPosition(2, 0)
             : manualMelee ? new WorldPosition(1, 0) : scenario.start;
         HunterState hunter = new HunterState(new WorldPosition(0, 0), 1, .4, manualV2 ? 6 : 4)
             .withDamage((scenario == Scenario.LETHAL_SIDE || scenario == Scenario.MUTUAL) ? (manualV2 ? 5 : 3) : 0);
         CreaturePatrolState wolf = new CreaturePatrolState(Arrays.asList(start, start.translate(1, 0)),
             new CreatureBehaviorConfig(1, 1, 1, 1, 1, 2, 1.2, 10), .4, geometry, manualV2 ? 4 : 2).withDamage(scenario == Scenario.LETHAL_REPEL || (scenario == Scenario.LETHAL_PASS || scenario == Scenario.MUTUAL) ? (manualV2 ? 3 : 1) : 0);
-        SpearClashConfig config = manualV2 ? SpearClashConfig.v2(Facing.E, manual ? launchSeed : scenario.seed)
+        SpearClashConfig config = manualV2 ? SpearClashConfig.v2(
+            guardedFixture && guardedSelection == 3 ? Facing.W : Facing.E, manual ? launchSeed : scenario.seed)
             : new SpearClashConfig(Facing.E, manual ? launchSeed : scenario.seed);
+        if (guardedFixture) System.out.println("GUARDED_APPROACH=" + new String[] {
+            "1 удержал", "2 прошёл", "3 прорвал", "4 боковой вход"}[guardedSelection]
+            + " sample=" + new double[] {.1, .7, .95, .1}[guardedSelection]
+            + " · «Ждать» дважды: контакт · 1/2/3/4: вариант · R: повтор");
         System.out.println("SPEAR_PROFILE=" + config.getProfile().getId() + " HP="
             + hunter.getHealth() + "/" + hunter.getMaxHealth() + "," + wolf.getHealth() + "/" + wolf.getMaxHealth()
             + " PREPARE_Q=" + config.getPreparationQuanta() + " FLIGHT_Q=" + config.getFlightQuanta()
             + " BITE_Q=" + config.getProfile().getBitePreparation() + " WARNING_Q=" + config.getProfile().getWarning());
-        scene = new WorldSceneState(hunter, wolf, grid, geometry, config);
+        scene = guardedFixture ? GuardedApproachSmokeFixture.create(hunter, wolf, grid, geometry,
+            config, guardedSelection) : new WorldSceneState(hunter, wolf, grid, geometry, config);
         viewport = new FitViewport(20, 15, new OrthographicCamera());
         screen = new FirstScreen(scene, grid, geometry, viewport, new ShapeRenderer());
         if (manual || logMode == CombatDebugLog.Mode.TRACE) {
@@ -141,14 +153,24 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         screen.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         screen.updateScene(0, 0, 0, true);
         stage = 0;
+        guardedSawApproach = guardedSawImpact = guardedSawReaction = false;
         frames = 0;
         flightCaptured = contactCaptured = motionCaptured = biteCaptured = false;
     }
 
     @Override public void render() {
+        if (changingScenario) return;
         try {
             screen.render(scenario.ordinal() % 2 == 1 ? .037f : 1f / 60);
             if (manual) {
+                if (guardedOnce) { verifyGuardedOnce(); return; }
+                if (guardedFixture) {
+                    int selection = Gdx.input.isKeyJustPressed(Input.Keys.NUM_1) ? 0
+                        : Gdx.input.isKeyJustPressed(Input.Keys.NUM_2) ? 1
+                        : Gdx.input.isKeyJustPressed(Input.Keys.NUM_3) ? 2
+                        : Gdx.input.isKeyJustPressed(Input.Keys.NUM_4) ? 3 : -1;
+                    if (selection >= 0) { guardedSelection = selection; reset(); return; }
+                }
                 if (Gdx.input.isKeyJustPressed(Input.Keys.R)) reset();
                 return;
             }
@@ -220,6 +242,61 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         }
     }
 
+    private void verifyGuardedOnce() {
+        if (screen.isBusy()) {
+            if (stage == 2) {
+                double seconds = screen.playbackSeconds();
+                double x = screen.getVisualCreaturePosition().getX();
+                if (guardedSelection == 0) check(x >= 1.35 - 1e-6, "Held wolf entered adjacent cell visually");
+                if (seconds > 0 && seconds < 2 * SpearPlayback.QUANTUM_SECONDS && x < 2)
+                    guardedSawApproach = true;
+                if (SpearPlayback.guardedImpact(scene.getLastResolution().getClash(), seconds))
+                    guardedSawImpact = true;
+                if (seconds > 2 * SpearPlayback.QUANTUM_SECONDS + .24
+                    && seconds < SpearPlayback.duration(scene.getLastResolution()) - .2)
+                    guardedSawReaction = true;
+            }
+            return;
+        }
+        if (stage == 0) {
+            clickSpear();
+            check(scene.getTacticalTimeQuanta() == 0, "Preview advanced time");
+            check(!screen.spearPreviewText().contains("APPROACH_"), "Preview revealed outcome");
+            stage = 1;
+            return;
+        }
+        if (stage == 1) {
+            clickSpear();
+            check(screen.isBusy(), "Playback gate did not close");
+            stage = 2;
+            return;
+        }
+        TacticalAttackResult result = scene.getLastResolution();
+        SpearClashState state = scene.getSpearClashState();
+        check(result != null && result.getEndQuanta() == 2, "Contact deadline");
+        if (guardedSelection != 3)
+            check(guardedSawApproach && guardedSawImpact && guardedSawReaction,
+                "Missing approach, impact or reaction frames");
+        check(result.getClash().getTimeline().stream().noneMatch(f -> f.getType() == TacticalAttackResult.EventType.BITE),
+            "Unexpected bite");
+        check(scene.getHunterPosition().equals(new WorldPosition(0, 0)), "Hunter position");
+        check(scene.getCreaturePosition().equals(new WorldPosition(guardedSelection == 0 ? 2 : 1, 0)), "Wolf position");
+        check(scene.getHunterHealth() == (guardedSelection == 2 ? 5 : 6), "Hunter HP");
+        check(scene.getCreatureHealth() == (guardedSelection == 1 ? 3 : 4), "Wolf HP");
+        check(state.isBraced() == (guardedSelection == 0 || guardedSelection == 3), "Stance");
+        check(state.getRandomCursor() == (guardedSelection == 3 ? 0 : 1), "RNG cursor");
+        check(result.getClash().getStopReason() == (guardedSelection == 3 ? StopReason.SIDE_THREAT
+            : StopReason.GUARDED_APPROACH), "Return of control");
+        System.out.println("GUARDED_FIXTURE_OK variant=" + guardedSelection + " q=2 HP="
+            + scene.getHunterHealth() + "/" + scene.getCreatureHealth() + " W="
+            + scene.getCreaturePosition() + " recovery=" + state.getWolfRemaining()
+            + " cursor=" + state.getRandomCursor());
+        if (++guardedSelection == 4) {
+            System.out.println("GUARDED_APPROACH_SMOKE_OK");
+            Gdx.app.exit();
+        } else reset();
+    }
+
     private void nextScenario() {
         if (sideEvidence && scenario == Scenario.PASS_NORTH) {
             System.out.println("P3_SIDE_EVIDENCE_OK north/south");
@@ -236,16 +313,36 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         scenario = Scenario.values()[next];
         boolean portrait = scenario == Scenario.PASS || scenario == Scenario.PASS_NORTH
             || scenario == Scenario.FLANK || scenario == Scenario.MUTUAL;
-        Gdx.graphics.setWindowedMode(portrait ? 480 : 800, portrait ? 800 : 600);
-        reset();
+        changingScenario = true;
+        try {
+            Gdx.graphics.setWindowedMode(portrait ? 480 : 800, portrait ? 800 : 600);
+            reset();
+        } finally {
+            changingScenario = false;
+        }
     }
 
     private void verifyOutcome(Result expected, long decision, WorldPosition endpoint) {
-        // The old flank fixture reaches diagonal adjacency at q2; v2 must prefer its bite.
+        // This diagonal step is inside the sector and now resolves a guarded approach before the old bite.
         if (manualV2 && scenario == Scenario.FLANK) {
-            expected = Result.HIT;
-            decision = 5;
-            endpoint = new WorldPosition(1, 1);
+            TacticalAttackResult side = scene.getLastResolution();
+            SpearClashState state = scene.getSpearClashState();
+            check(side.getClash().getLastContact() != null
+                && side.getClash().getLastContact().getContact() == Result.APPROACH_HELD,
+                "Diagonal guarded outcome");
+            check(scene.getTacticalTimeQuanta() == 2, "Diagonal contact decision time");
+            check(scene.getCreaturePosition().equals(new WorldPosition(2, 1)), "Held wolf position");
+            check(scene.getHunterHealth() == 6 && scene.getCreatureHealth() == 4, "Held contact HP");
+            check(state.getRandomCursor() == 1, "Diagonal contact RNG cursor");
+            check(state.isBraced() && state.getWolfRemaining() == 6, "Diagonal contact stance and recovery");
+            check(side.getClash().getStopReason() == StopReason.GUARDED_APPROACH,
+                "Diagonal contact did not return control");
+            check(side.getClash().getTimeline().stream().noneMatch(fact ->
+                fact.getType() == TacticalAttackResult.EventType.BITE), "Diagonal contact included a bite");
+            System.out.println("SPEAR FLANK/APPROACH_HELD q2 W=" + scene.getCreaturePosition()
+                + " HP=" + scene.getHunterHealth() + "/" + scene.getCreatureHealth()
+                + " cursor=" + state.getRandomCursor());
+            return;
         }
         if (manualV2 && expected == Result.GRAZED_PAST && scenario != Scenario.PASS_NORTH) {
             // Seed 1 spends a second draw on the southern P3 route.
@@ -270,10 +367,6 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
             long moves = result.getClash().getTimeline().stream()
                 .filter(fact -> fact.getType() == TacticalAttackResult.EventType.WOLF_MOVED).count();
             check(moves == 2, "Approach moves");
-        }
-        if (scenario == Scenario.FLANK && manualV2) {
-            check(contact.getType() == TacticalAttackResult.EventType.BITE, "Adjacent v2 must bite");
-            check(!clash.isBraced(), "Bite hit must release stance");
         }
         if (manualV2 && scenario == Scenario.MUTUAL) {
             check(scene.getHunterHealth() == 0 && scene.getCreatureHealth() == 0, "Mutual damage");
@@ -335,12 +428,14 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         java.util.List<String> selectors=new java.util.ArrayList<>();
         CombatDebugLog.Mode logMode=CombatDebugLog.Mode.COMPACT;
         boolean debug=false;
+        boolean guardedOnce=false;
         double quantum=.25;
         String interceptOutcome="failed";
         java.nio.file.Path directory=java.nio.file.Paths.get(System.getProperty("user.home"),".horror-hunter","playtest","traces");
         for(String arg:args) {
             if(arg.startsWith("--visual-quantum-ms=")) quantum=Double.parseDouble(arg.substring(20))/1000;
             else if(arg.equals("--playback-debug")) debug=true;
+            else if(arg.equals("--guarded-once")) guardedOnce=true;
             else if(arg.equals("--log=compact")) logMode=CombatDebugLog.Mode.COMPACT;
             else if(arg.equals("--log=trace")) logMode=CombatDebugLog.Mode.TRACE;
             else if(arg.startsWith("--trace-dir=")) directory=java.nio.file.Paths.get(arg.substring(12));
@@ -373,13 +468,16 @@ public final class BoarSpearWolfClashSmoke extends ApplicationAdapter {
         app.sideEvidence = sideEvidence;
         app.manualMelee = manual && args[0].equals("melee");
         app.manualIntercept = manual && selector.equals("p4-intercept");
+        app.guardedFixture = manual && selector.equals("guarded-approach");
+        app.guardedOnce = app.guardedFixture && guardedOnce;
+        if (guardedOnce && !app.guardedFixture) throw new IllegalArgumentException("--guarded-once requires guarded-approach");
         app.randomSeed = manual && args[0].equals("random");
         if (app.manualIntercept && !Arrays.asList("success", "trade", "failed").contains(interceptOutcome))
             throw new IllegalArgumentException("Use --intercept-outcome=success|trade|failed");
         app.launchSeed = app.manualIntercept ? (interceptOutcome.equals("success") ? 3
             : interceptOutcome.equals("trade") ? 4 : 2831069550922993898L)
             : app.manualMelee ? 0 : scenario.seed;
-        if (manual && !app.randomSeed && !app.manualMelee && !app.manualIntercept
+        if (manual && !app.randomSeed && !app.manualMelee && !app.manualIntercept && !app.guardedFixture
             && Arrays.stream(Scenario.values()).noneMatch(v -> v.argument.equals(selector.startsWith("regression:")?selector.substring(11):selector))) {
             app.launchSeed = Long.parseLong(args[0]);
         }

@@ -38,6 +38,7 @@ public final class SpearCombatProfile {
     private final long bitePreparation;
     private final long warning;
     private final OutcomeTable interceptionWeights;
+    private final OutcomeTable guardedApproachWeights;
 
     public SpearCombatProfile(Id id, Map<Result, Consequence> consequences,
                               Consequence biteHit, Consequence biteMiss, long bitePreparation, long warning) {
@@ -52,7 +53,13 @@ public final class SpearCombatProfile {
             || bitePreparation <= 0 || warning <= 0) throw new IllegalArgumentException("Invalid profile");
         EnumMap<Result, Consequence> copy = new EnumMap<>(Result.class);
         copy.putAll(consequences);
+        if (id == Id.V2) {
+            copy.putIfAbsent(Result.APPROACH_HELD, new Consequence(0, 0, 0, 6));
+            copy.putIfAbsent(Result.APPROACH_PASSED, new Consequence(0, 1, 0, 2));
+            copy.putIfAbsent(Result.APPROACH_BREACHED, new Consequence(1, 0, 0, 2));
+        }
         for (Result result : Result.values()) {
+            if (isApproach(result)) continue;
             if (id == Id.REGRESSION && (result == Result.UNPROTECTED_BODY_CONTACT
                 || isIntercept(result))) continue;
             if (copy.get(result) == null) throw new IllegalArgumentException("Missing consequence: " + result);
@@ -76,6 +83,10 @@ public final class SpearCombatProfile {
         this.bitePreparation = bitePreparation;
         this.warning = warning;
         this.interceptionWeights = interceptionWeights;
+        this.guardedApproachWeights = id == Id.V2 ? OutcomeTable.of(Arrays.asList(
+            new WeightedOutcome(Result.APPROACH_HELD.name(), 60),
+            new WeightedOutcome(Result.APPROACH_PASSED.name(), 30),
+            new WeightedOutcome(Result.APPROACH_BREACHED.name(), 10))) : null;
     }
 
     public Id getId() { return id; }
@@ -85,6 +96,20 @@ public final class SpearCombatProfile {
     public long getBitePreparation() { return bitePreparation; }
     public long getWarning() { return warning; }
     public OutcomeTable getInterceptionWeights() { return interceptionWeights; }
+    public OutcomeTable getGuardedApproachWeights() { return guardedApproachWeights; }
+    public Consequence guardedApproachConsequence(Result result) {
+        if (!isV2() || !isApproach(result)) throw new IllegalArgumentException("Invalid guarded approach result");
+        return consequences.get(result);
+    }
+
+    public SpearCombatProfile withGuardedApproachConsequence(Result result, Consequence consequence) {
+        if (!isV2() || !isApproach(result) || consequence == null || consequence.getHunterRecovery() != 0) {
+            throw new IllegalArgumentException("Invalid guarded approach consequence");
+        }
+        EnumMap<Result, Consequence> updated = new EnumMap<>(consequences);
+        updated.put(result, consequence);
+        return new SpearCombatProfile(id, updated, biteHit, biteMiss, bitePreparation, warning, interceptionWeights);
+    }
 
     public static OutcomeTable interceptionTable(double success, double trade, double failed) {
         return OutcomeTable.of(Arrays.asList(new WeightedOutcome(Result.INTERCEPT_SUCCESS.name(), success),
@@ -95,6 +120,11 @@ public final class SpearCombatProfile {
     private static boolean isIntercept(Result result) {
         return result == Result.INTERCEPT_SUCCESS || result == Result.INTERCEPT_TRADE
             || result == Result.INTERCEPT_FAILED;
+    }
+
+    private static boolean isApproach(Result result) {
+        return result == Result.APPROACH_HELD || result == Result.APPROACH_PASSED
+            || result == Result.APPROACH_BREACHED;
     }
 
     public static SpearCombatProfile regression() { return defaults(Id.REGRESSION); }

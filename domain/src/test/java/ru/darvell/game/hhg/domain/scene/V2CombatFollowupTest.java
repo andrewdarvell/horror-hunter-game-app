@@ -52,6 +52,11 @@ class V2CombatFollowupTest {
             .map(ClashFact::getOffset).collect(Collectors.toList());
     }
 
+    private static List<ClashFact> facts(TacticalAttackResult result, EventType event) {
+        return result.getClash().getTimeline().stream().filter(f -> f.getType() == event)
+            .collect(Collectors.toList());
+    }
+
     private static void samePreview(TacticalAttackResult preview, TacticalAttackResult result) {
         assertEquals(preview.getClash(), result.getClash());
         assertEquals(preview.getEndQuanta(), result.getEndQuanta());
@@ -362,13 +367,27 @@ class V2CombatFollowupTest {
         for (int[] move : new int[][]{{0,0},{-1,1},{-2,1},{-2,0},{-1,0},{-2,-1}}) {
             assertEquals(TacticalMoveResult.SUCCESS, scene.tryMoveHunterTo(cell(move[0], move[1])));
         }
-        scene.trySpearAction(Kind.BRACE, null);
+        TacticalAttackResult sideEntry = scene.trySpearAction(Kind.BRACE, null);
+        // Раньше q29 WOLF_MOVED продолжался до BITE q30 и решения q32.
+        // Теперь свободный охотник получает решение на q29 до укуса.
+        assertEquals(29, sideEntry.getEndQuanta());
+        assertEquals(SpearClashState.StopReason.SIDE_THREAT, sideEntry.getClash().getStopReason());
+        assertEquals(Arrays.asList(3L), times(sideEntry, WOLF_MOVED));
+        assertTrue(times(sideEntry, BITE).isEmpty());
+        assertEquals(at(-2, -1), scene.getHunterPosition());
+        assertEquals(at(-2, 0), scene.getCreaturePosition());
+        assertEquals(4, scene.getHunterHealth());
+        assertEquals(4, scene.getCreatureHealth());
+        assertEquals(1, scene.getSpearClashState().getRandomCursor());
         scene.tryMoveHunterTo(cell(-3, -2));
         scene.tryMoveHunterTo(cell(-4, -2));
         scene.trySpearAction(Kind.BRACE, null);
-        assertEquals(43, scene.getTacticalTimeQuanta());
-        assertEquals(2, scene.getHunterHealth());
+        // Исторический префикс: q43, H/W=(-4,-2)/(-6,-2), HP 2/3, cursor 2.
+        assertEquals(40, scene.getTacticalTimeQuanta());
+        assertEquals(3, scene.getHunterHealth());
         assertEquals(3, scene.getCreatureHealth());
+        assertEquals(at(-4, -2), scene.getHunterPosition());
+        assertEquals(at(-5, -2), scene.getCreaturePosition());
         assertEquals(2, scene.getSpearClashState().getRandomCursor());
         return scene;
     }
@@ -389,23 +408,32 @@ class V2CombatFollowupTest {
     void g10SavedSeedTurnAndDirectedBrace() {
         WorldSceneState scene = g10Prefix();
         TacticalAttackResult r = verified(scene, Kind.TURN, Facing.N);
-        // The earlier GRAZED_PAST now lands adjacent; the saved G10 prefix prepares a bite.
+        // Нелетальный укус на q41 не прерывает TURN; q44 завершает поворот до второго укуса.
         assertEquals(Arrays.asList(1L, 4L), times(r, BITE));
         assertTrue(times(r, LEAP_CONTACT).isEmpty());
         assertEquals(Arrays.asList(4L), times(r, TURN_COMPLETED));
         assertTrue(times(r, ACTION_INTERRUPTED).isEmpty());
-        assertEquals(47, r.getEndQuanta());
-        assertEquals(0, r.getHunterAfter());
+        assertTrue(r.getClash().getTimeline().indexOf(facts(r, TURN_COMPLETED).get(0))
+            < r.getClash().getTimeline().indexOf(facts(r, BITE).get(1)));
+        assertEquals(46, r.getEndQuanta());
+        assertEquals(1, r.getHunterAfter());
+        assertEquals(3, r.getCreatureAfter());
+        assertEquals(SpearClashState.StopReason.HUNTER_READY, r.getClash().getStopReason());
+        assertEquals(2, scene.getSpearClashState().getRandomCursor());
         assertEquals(Facing.N, scene.getSpearClashState().getFacing());
         scene = g10Prefix();
         r = verified(scene, Kind.BRACE, Facing.N);
         assertEquals(47, r.getEndQuanta());
         assertEquals(6, r.getPlannedDurationQuanta());
         assertEquals(Arrays.asList(4L), times(r, TURN_COMPLETED));
-        assertEquals(Arrays.asList(1L, 4L), times(r, BITE));
-        assertEquals(Arrays.asList(4L), times(r, ACTION_INTERRUPTED));
+        assertEquals(Arrays.asList(1L, 4L, 7L), times(r, BITE));
+        assertEquals(Arrays.asList(6L), times(r, BRACE_PREPARATION_STARTED));
+        assertEquals(Arrays.asList(7L), times(r, ACTION_INTERRUPTED));
         assertTrue(times(r, BRACE_READY).isEmpty());
         assertEquals(0, r.getHunterAfter());
+        assertEquals(3, r.getCreatureAfter());
+        assertEquals(SpearClashState.StopReason.TERMINAL, r.getClash().getStopReason());
+        assertEquals(2, scene.getSpearClashState().getRandomCursor());
     }
 
     @Test

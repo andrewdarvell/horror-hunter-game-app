@@ -134,7 +134,8 @@ class SpearPlaybackTest {
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
                 for(int[] move:new int[][]{{-3,-2},{-4,-2}}) { scene.tryMoveHunterTo(new CellCoordinates(move[0],move[1])); trace.add(scene.getLastResolution()); }
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,null));
-                assertEquals(43,scene.getTacticalTimeQuanta());
+                // Пеший боковой вход q29 теперь возвращает управление до укуса; префикс короче.
+                assertEquals(40,scene.getTacticalTimeQuanta());
                 trace.add(scene.trySpearAction(TacticalAttackResult.Kind.BRACE,Facing.N));
                 // The earlier side landing makes the saved G10 continuation a normal bite.
                 assertEquals(47,scene.getTacticalTimeQuanta()); assertEquals(0,scene.getHunterHealth()); assertEquals(3,scene.getCreatureHealth());
