@@ -39,7 +39,7 @@
 
 | ID | Исходное состояние и действие | Ожидание |
 | --- | --- | --- |
-| F12 | Seed `2831069550922993898`, [историческая трасса](../p3-grazed-past-geometry/evidence/f12-p3.trace): q29 H=(4,-4)/4 HP, W=(3,-3)/3 HP, IN_FLIGHT→(5,-5), cursor=2; `ATTACK` 4q | q31 B≈(3,4343,-3,4343), sample(cursor 2)=0,04868819122861501, success; H/W=4/2, W=(3,-3), cursor=3, W recovery до q35, первое решение q33, нет `HIT` q33. |
+| F12 | Seed `2831069550922993898`, [историческая трасса](../2026-12-25-p3-grazed-past-geometry/evidence/f12-p3.trace): q29 H=(4,-4)/4 HP, W=(3,-3)/3 HP, IN_FLIGHT→(5,-5), cursor=2; `ATTACK` 4q | q31 B≈(3,4343,-3,4343), sample(cursor 2)=0,04868819122861501, success; H/W=4/2, W=(3,-3), cursor=3, W recovery до q35, первое решение q33, нет `HIT` q33. |
 | P4-I | Seed тот же, q0 H=(0,0), W=(2,0); enter tactical, `MOVE` H→(1,0) | PREPARING/2q к (0,0) на q0; IN_FLIGHT/2q на q2, `ATTACK` доступен по W=(2,0), срок q6; q4 B=(1,8,0), sample(cursor 0)=0,5584766335706095, failed; H/W=5/4, W=(2,0), cursor=1, H recovery до q8, первое решение q8. |
 | P4-O1 | q2 H=(1,0)/6, W=(2,0)/4, полёт к (0,0), контакт q4, ATTACK срок q6; sample=0,0 и 0,19999999999999998 | success: H/W=6/3, W=(2,0), H recovery 0, W recovery до q8, решение q6. |
 | P4-O2 | Та же база, sample=0,2 и 0,49999999999999994 | trade: H/W=5/3, W=(2,0), H recovery до q6, W до q7, решение q6. |

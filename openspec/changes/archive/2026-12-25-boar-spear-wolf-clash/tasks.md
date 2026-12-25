@@ -4,7 +4,7 @@
 
 ## P6. Наблюдаемость
 
-Новые задачи P6 ведутся только в [combat-playtest-observability/tasks.md](../combat-playtest-observability/tasks.md). F01–F18 и G01–G15 сохраняются как регрессии. Отдельно в P6 проверяются режимы показа, которые не изменяют причинные факты и доменные результаты этих сценариев.
+Новые задачи P6 ведутся только в [combat-playtest-observability/tasks.md](../2026-12-25-combat-playtest-observability/tasks.md). F01–F18 и G01–G15 сохраняются как регрессии. Отдельно в P6 проверяются режимы показа, которые не изменяют причинные факты и доменные результаты этих сценариев.
 
 ## 11. P5 — domain и приёмочные сценарии
 
@@ -265,7 +265,7 @@ OPENSPEC_TELEMETRY=0 /tmp/hhg-openspec-cli/node_modules/.bin/openspec validate -
 
 ## Контроль обычного профиля
 
-Использовать полное сравнение `TacticalTimelineTraceTest` с `tactical-timeline-baseline.txt`. Контрольные значения после PR #48 приведены в [отчёте](../tactical-timeline-integration/verification.md). W побеждает в q18 или q16 при HP 4/0; D проигрывает в q26 при HP 0/2, безопасная альтернатива побеждает в q40 с HP 1/0; C после трёх соседних шагов получает HIT→BITE в q10 и HP 2/1; две атаки дают победу q8 с HP 3/0; шаг между двумя атаками даёт победу q10 с HP 3/0, совпавший укус отменён. F3 оставляет origin в q2, F6 оставляет endpoint в q4, видимый раненый прорыв возвращается из exploration на шаге 38 с HP 3/2, q4 и остатком 4 кванта. Проверить существующие `TacticalExitTest`, `CreaturePursuitTest`, `WorldSceneStateTest` и `TacticalBreakoutTest`, включая CHASE/SEARCH/RETURN и отделение detection от engagement.
+Использовать полное сравнение `TacticalTimelineTraceTest` с `tactical-timeline-baseline.txt`. Контрольные значения после PR #48 приведены в [отчёте](../2026-12-25-tactical-timeline-integration/verification.md). W побеждает в q18 или q16 при HP 4/0; D проигрывает в q26 при HP 0/2, безопасная альтернатива побеждает в q40 с HP 1/0; C после трёх соседних шагов получает HIT→BITE в q10 и HP 2/1; две атаки дают победу q8 с HP 3/0; шаг между двумя атаками даёт победу q10 с HP 3/0, совпавший укус отменён. F3 оставляет origin в q2, F6 оставляет endpoint в q4, видимый раненый прорыв возвращается из exploration на шаге 38 с HP 3/2, q4 и остатком 4 кванта. Проверить существующие `TacticalExitTest`, `CreaturePursuitTest`, `WorldSceneStateTest` и `TacticalBreakoutTest`, включая CHASE/SEARCH/RETURN и отделение detection от engagement.
 
 ## Архив PR #54
 

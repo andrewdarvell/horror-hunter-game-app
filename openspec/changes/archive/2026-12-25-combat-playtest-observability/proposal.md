@@ -23,14 +23,14 @@
 
 - `tactical-breakout` — точное детерминированное предупреждение ordinary сохраняется при выключенной шкале; при включённой шкале и в профилях рогатины показ ограничивается известной информацией и ценой.
 
-Изменения существующего активного `combat-debug-log` согласованы в [v2-melee-interruptions-log](../v2-melee-interruptions-log/specs/combat-debug-log/spec.md). Он остаётся владельцем контракта полного TRACE, включая один блок на команду. P6 добавляет режимы и presentation отдельной capability без повторного объявления того же требования. Уточнения прогноза обычного удара и визуального gate внесены в существующие delta-requirements [tactical-timeline-integration](../tactical-timeline-integration/specs/tactical-attack/spec.md), чтобы избежать двух конкурирующих MODIFIED для одних требований.
+Изменения существующего активного `combat-debug-log` согласованы в [v2-melee-interruptions-log](../2026-12-25-v2-melee-interruptions-log/specs/combat-debug-log/spec.md). Он остаётся владельцем контракта полного TRACE, включая один блок на команду. P6 добавляет режимы и presentation отдельной capability без повторного объявления того же требования. Уточнения прогноза обычного удара и визуального gate внесены в существующие delta-requirements [tactical-timeline-integration](../2026-12-25-tactical-timeline-integration/specs/tactical-attack/spec.md), чтобы избежать двух конкурирующих MODIFIED для одних требований.
 
 ## Impact
 
 - `domain`: только неизменяемые выходные данные TacticalAttackResult, ClashFacts, SpearClashState и существующих фактов ordinary. Дополнить известные дедлайны и причинные сведения в точке их формирования, без новых правил разрешения боя.
 - `core`: CombatDebugLog, CombatHud, FirstScreen, SpearPlayback, общий источник видимого пакета, ограниченная модель истории, расширяемая модель временных дорожек из известных проекций и ввод presentation. Не добавлять второй CombatTimeline.
 - `lwjgl3`: ручные launcher/fixtures, настройка режима, жизненный цикл TRACE-файла и Desktop smoke. Android сохраняет совместимость, файловый журнал Desktop там не включается.
-- Приёмка по [tasks.md](tasks.md) включает расширенные тесты, существующие JUnit и smoke, сборку APK, strict OpenSpec 1.17.0, примеры журналов и кадры landscape/portrait. Основные контрольные трассы — F12, F17, G03, G06, G10 и G14 из [P1/P2/P5](../boar-spear-wolf-clash/tasks.md).
+- Приёмка по [tasks.md](tasks.md) включает расширенные тесты, существующие JUnit и smoke, сборку APK, strict OpenSpec 1.17.0, примеры журналов и кадры landscape/portrait. Основные контрольные трассы — F12, F17, G03, G06, G10 и G14 из [P1/P2/P5](../2026-12-25-boar-spear-wolf-clash/tasks.md).
 
 ## Границы и зависимости
 
