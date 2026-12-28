@@ -19,7 +19,6 @@ import ru.darvell.game.hhg.domain.tactical.TacticalGrid;
 import ru.darvell.game.hhg.domain.world.WorldGeometry;
 import ru.darvell.game.hhg.domain.world.WorldPosition;
 
-import static ru.darvell.game.hhg.domain.tactical.SpearClashConfig.HALF_ANGLE_DEGREES;
 import static ru.darvell.game.hhg.domain.tactical.SpearClashState.Result.*;
 
 /** Geometry and consequences of a wolf leap. The scene owns the clock and the commit. */
@@ -30,7 +29,6 @@ final class SpearClash {
     static class LeapContactContext {
         FirstContact first;
         WorldPosition point;
-        boolean activeAttack;
     }
 
     @Value
@@ -146,10 +144,6 @@ final class SpearClash {
         return facing.stepsTo(lane) < 2 && facing.stepsTo(lane) * 45 <= config.getHalfAngleDegrees();
     }
 
-    static boolean covers(Facing facing, Facing lane) {
-        return facing.stepsTo(lane) * 45 <= HALF_ANGLE_DEGREES;
-    }
-
     private boolean facesPosition(Facing facing, WorldPosition from, WorldPosition to) {
         double dx = to.getX() - from.getX();
         double dy = to.getY() - from.getY();
@@ -174,14 +168,14 @@ final class SpearClash {
     Impact resolve(Plan plan, HunterState hunter, CreaturePatrolState wolf, Facing facing, boolean braced,
                    boolean activeAttack, OutcomeTable weights, DoubleSupplier random) {
         WorldPosition start = wolf.getPosition();
-        if (!start.equals(plan.start)) return stopped(BLOCKED, start, 0);
+        if (!start.equals(plan.start)) return stopped(BLOCKED, start);
         if (plan.lunge) {
             boolean hit = hunter.getPosition().equals(plan.target) && geometry.hasLineOfSight(start, plan.target);
             return unprotected(hit, Collections.singletonList(start));
         }
         if (config.getProfile().isV2()) {
-            LeapContactContext first = firstContact(plan, hunter, wolf, facing, braced, activeAttack);
-            if (first.first == FirstContact.STATIC_OBSTACLE) return stopped(BLOCKED, start, 0);
+            LeapContactContext first = firstContact(plan, hunter, wolf, facing, braced);
+            if (first.first == FirstContact.STATIC_OBSTACLE) return stopped(BLOCKED, start);
             if (first.first == FirstContact.HUNTER_BODY) {
                 List<WorldPosition> rebound = contactRebound(start, first.point, hunter, wolf);
                 Result result = activeAttack
@@ -191,7 +185,7 @@ final class SpearClash {
             }
         }
         List<WorldPosition> approach = route(Collections.singletonList(start), hunter, wolf, plan.contact);
-        if (approach == null) return stopped(BLOCKED, start, 0);
+        if (approach == null) return stopped(BLOCKED, start);
 
         Facing lane = plan.lane;
         CellCoordinates near = near(plan);
@@ -202,7 +196,7 @@ final class SpearClash {
             (long) plan.contact.getY() - plan.targetCell.getY());
         if (!braced || !targetPresent || !inSector(facing, lane)
             || reach < config.getMinReachCells() || !geometry.hasLineOfSight(plan.target, contact)) {
-            if (close == null) return stopped(BLOCKED, start, 0);
+            if (close == null) return stopped(BLOCKED, start);
             boolean hit = targetPresent && geometry.hasLineOfSight(last(close), hunter.getPosition());
             return unprotected(hit, close);
         }
@@ -243,7 +237,7 @@ final class SpearClash {
     }
 
     private LeapContactContext firstContact(Plan plan, HunterState hunter, CreaturePatrolState wolf,
-                                            Facing facing, boolean braced, boolean activeAttack) {
+                                            Facing facing, boolean braced) {
         WorldPosition start = plan.start;
         WorldPosition contact = grid.cellToWorldCenter(plan.contact);
         double reach = Math.hypot((long) plan.contact.getX() - plan.targetCell.getX(),
@@ -259,27 +253,27 @@ final class SpearClash {
             if (cell == null) throw new IllegalStateException("Invalid leap segment");
             WorldPosition to = grid.cellToWorldCenter(cell);
             if (!geometry.isCirclePathValid(from, to, wolf.getRadius())) {
-                return new LeapContactContext(FirstContact.STATIC_OBSTACLE, null, activeAttack);
+                return new LeapContactContext(FirstContact.STATIC_OBSTACLE, null);
             }
             if (readySpear && cell.equals(plan.contact)
                 && route(Collections.singletonList(start), hunter, wolf, plan.contact) != null) {
-                return new LeapContactContext(FirstContact.READY_SPEAR, contact, activeAttack);
+                return new LeapContactContext(FirstContact.READY_SPEAR, contact);
             }
             if (!hunter.isDefeated() && bodyTouches(from, to, hunter.getPosition(),
                 wolf.getRadius() + hunter.getRadius())) {
                 double fraction = firstBodyFraction(from, to, hunter.getPosition(),
                     wolf.getRadius() + hunter.getRadius());
                 WorldPosition point = safeContact(from, to, fraction, hunter, wolf);
-                return new LeapContactContext(FirstContact.HUNTER_BODY, point, activeAttack);
+                return new LeapContactContext(FirstContact.HUNTER_BODY, point);
             }
             from = to;
         }
-        return new LeapContactContext(FirstContact.NONE, null, activeAttack);
+        return new LeapContactContext(FirstContact.NONE, null);
     }
 
     boolean bodyFirst(Plan plan, HunterState hunter, CreaturePatrolState wolf, Facing facing, boolean braced) {
         return config.getProfile().isV2() && plan != null && !plan.isLunge()
-            && firstContact(plan, hunter, wolf, facing, braced, true).getFirst() == FirstContact.HUNTER_BODY;
+            && firstContact(plan, hunter, wolf, facing, braced).getFirst() == FirstContact.HUNTER_BODY;
     }
 
     private static boolean bodyTouches(WorldPosition from, WorldPosition to,
@@ -407,7 +401,7 @@ final class SpearClash {
         return impact(hit ? HIT : MISS, path, path.size() - 1);
     }
 
-    private Impact stopped(Result result, WorldPosition at, long hunterRecovery) {
+    private Impact stopped(Result result, WorldPosition at) {
         return impact(result, Collections.singletonList(at), 0);
     }
 
