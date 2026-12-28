@@ -106,8 +106,6 @@ final class SpearPlayback {
                 }
                 return fact.getContact() == SpearClashState.Result.REPELLED ? "Отбрасывание"
                     : fact.getContact() == SpearClashState.Result.GRAZED_PAST ? "Проскок"
-                    : fact.getContact() == SpearClashState.Result.APPROACH_PASSED
-                        || fact.getContact() == SpearClashState.Result.APPROACH_BREACHED ? "Сближение"
                     : fact.getContact() == SpearClashState.Result.UNPROTECTED_BODY_CONTACT
                         || fact.getContact() == SpearClashState.Result.INTERCEPT_SUCCESS
                         || fact.getContact() == SpearClashState.Result.INTERCEPT_TRADE

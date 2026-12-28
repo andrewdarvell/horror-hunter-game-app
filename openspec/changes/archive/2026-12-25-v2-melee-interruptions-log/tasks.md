@@ -1,12 +1,12 @@
-Задачи 1–3 закрыты для #62. P1/P2 реализованы в #65, см. [отчёт](../boar-spear-wolf-clash/verification-p1-p2.md) и задачи 8–10. Оба changes остаются активными до игровой приёмки.
+Задачи 1–3 закрыты для #62. P1/P2 реализованы в #65, см. [отчёт](../2026-12-25-boar-spear-wolf-clash/verification-p1-p2.md) и задачи 8–10. Оба changes остаются активными до игровой приёмки.
 
 ## P6. Наблюдаемость
 
-Все открытые задачи P6 находятся в [combat-playtest-observability/tasks.md](../combat-playtest-observability/tasks.md). Контракт LOG/TRACE этого change остаётся основой регрессионных проверок H01–H05/H14. Здесь не дублировать checklist.
+Все открытые задачи P6 находятся в [combat-playtest-observability/tasks.md](../2026-12-25-combat-playtest-observability/tasks.md). Контракт LOG/TRACE этого change остаётся основой регрессионных проверок H01–H05/H14. Здесь не дублировать checklist.
 
 ## P5. План после #65
 
-Единый [checklist P5](../boar-spear-wolf-clash/tasks.md) находится в разделах 11–13 соседнего change. Реализация P5 проверена отдельно, см. [отчёт](../boar-spear-wolf-clash/verification-p5.md).
+Единый [checklist P5](../2026-12-25-boar-spear-wolf-clash/tasks.md) находится в разделах 11–13 соседнего change. Реализация P5 проверена отдельно, см. [отчёт](../2026-12-25-boar-spear-wolf-clash/verification-p5.md).
 
 - Раздел 11 покрывает `tactical-attack` обоих changes, общий пакет, границы прерывания по стадиям, смерть, overflow и воспроизведение q43/q45, включая смену стойки G13–G15.
 - Раздел 12 проверяет `combat-debug-log`, один блок на весь BRACE, отсутствие вывода при preview/отказе и причинный показ без промежуточного ввода, включая STANCE_RELEASED в блоке смены.
